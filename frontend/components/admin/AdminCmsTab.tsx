@@ -1,0 +1,1486 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import {
+  ArrowDown,
+  ArrowUp,
+  Award,
+  BellRing,
+  BookHeart,
+  CheckCircle2,
+  Facebook,
+  Film,
+  Gift,
+  Grid,
+  HelpCircle,
+  History,
+  Image as ImageIcon,
+  Instagram,
+  LayoutGrid,
+  Linkedin,
+  Mail,
+  MessageCircle,
+  MessageSquareQuote,
+  PhoneCall,
+  Plus,
+  Save,
+  Share2,
+  ShieldCheck,
+  Sliders,
+  Sparkles,
+  Trash2,
+  Upload,
+  Youtube,
+} from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { prepareImageForUpload } from '@/lib/imageUpload';
+import { notifyStorefrontSettingsUpdated } from '@/lib/storefrontSync';
+import { Banner, CmsPageData, FAQ, WebsiteSettings } from '@/types';
+import { LuxurySelect } from '@/components/ui/LuxurySelect';
+import { useAdminToast } from './AdminToastContext';
+import { AdminPagination } from './AdminPagination';
+import { AdminTextarea } from './AdminTextarea';
+import { DEFAULT_INQUIRY_SUBJECTS, InquirySubjectsEditor } from './InquirySubjectsEditor';
+
+const HOMEPAGE_SECTION_META: Array<{
+  key: string;
+  label: string;
+  desc: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  {
+    key: 'showCollections',
+    label: 'Signature Flavour Collections',
+    desc: 'Shows Mango, Vanilla & Rose boxes on Home',
+    icon: Sparkles,
+  },
+  {
+    key: 'showBestSellers',
+    label: 'Featured Products Grid',
+    desc: 'Displays top 3 featured products with pricing',
+    icon: Grid,
+  },
+  {
+    key: 'showBrandStory',
+    label: 'Brand Story Section',
+    desc: 'Shows heritage story beside chocolatier photo',
+    icon: BookHeart,
+  },
+  {
+    key: 'showHowWeStarted',
+    label: 'How We Started Block',
+    desc: 'Displays founding note & timeline shortcut',
+    icon: History,
+  },
+  {
+    key: 'showCraftsmanship',
+    label: 'Craftsmanship Banner',
+    desc: 'Dark chocolate band highlighting batch quality',
+    icon: Award,
+  },
+  {
+    key: 'showWhyChooseUs',
+    label: 'Why Choose Us Pillars',
+    desc: 'Four quality & delivery highlights grid',
+    icon: ShieldCheck,
+  },
+  {
+    key: 'showGifting',
+    label: 'Premium Gifting Block',
+    desc: 'Showcases 180g / 360g / 720g gifting boxes',
+    icon: Gift,
+  },
+  {
+    key: 'showTestimonials',
+    label: 'Customer Testimonials',
+    desc: 'Displays verified tasting quotes on Home',
+    icon: MessageSquareQuote,
+  },
+  {
+    key: 'showInstagramGallery',
+    label: 'Atelier Visual Gallery',
+    desc: '4-photo square showcase linking to Instagram',
+    icon: Instagram,
+  },
+  {
+    key: 'showNewsletter',
+    label: 'Newsletter Sign-Up Box',
+    desc: 'Email signup box for tasting releases',
+    icon: Mail,
+  },
+  {
+    key: 'showContactCta',
+    label: 'Concierge Contact Box',
+    desc: 'Direct event / bulk inquiry button to /contact',
+    icon: PhoneCall,
+  },
+];
+
+function XIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+export function AdminCmsTab() {
+  const { showToast } = useAdminToast();
+  const [settings, setSettings] = useState<WebsiteSettings | null>(null);
+  const [banners, setBanners] = useState<Banner[]>([]);
+  const [faqs, setFaqs] = useState<FAQ[]>([]);
+  const [pages, setPages] = useState<CmsPageData[]>([]);
+  const [savedMsg, setSavedMsg] = useState('');
+  const [uploading, setUploading] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState('');
+  const [savingAction, setSavingAction] = useState<string | null>(null);
+
+  const [newFaqQ, setNewFaqQ] = useState('');
+  const [newFaqA, setNewFaqA] = useState('');
+  const [faqPage, setFaqPage] = useState(1);
+  const faqPageSize = 6;
+  const faqPageCount = Math.max(1, Math.ceil(faqs.length / faqPageSize));
+  const pagedFaqs = faqs.slice((faqPage - 1) * faqPageSize, faqPage * faqPageSize);
+
+  const loadCms = async () => {
+    try {
+      const res = await apiFetch<{
+        settings: WebsiteSettings;
+        banners: Banner[];
+        faqs: FAQ[];
+        pages: CmsPageData[];
+      }>('/admin/cms', { isAdmin: true });
+      const loadedSettings = res.settings
+        ? {
+          ...res.settings,
+          heroCarousel: {
+            enabled: res.settings.heroCarousel?.enabled !== false,
+            autoPlayMs: res.settings.heroCarousel?.autoPlayMs || 4500,
+            animationStyle: res.settings.heroCarousel?.animationStyle || 'kenburns',
+            backgroundOpacity:
+              typeof res.settings.heroCarousel?.backgroundOpacity === 'number'
+                ? res.settings.heroCarousel.backgroundOpacity
+                : 0.16,
+            carouselSize: res.settings.heroCarousel?.carouselSize || 'standard',
+            slides:
+              res.settings.heroCarousel?.slides && res.settings.heroCarousel.slides.length > 0
+                ? res.settings.heroCarousel.slides
+                : [
+                    {
+                      imageUrl: '/images/hero/hero-dates-chocolate.jpg',
+                      caption: 'Hand-Pitted Royal Medjool Chocolate Dates',
+                    },
+                    {
+                      imageUrl: '/images/hero/hero-trio-flavours.jpg',
+                      caption: 'Three Signature Flavours — Mango, Vanilla & Rose',
+                    },
+                    {
+                      imageUrl: '/images/hero/hero-tempering-craft.jpg',
+                      caption: 'Small-Batch Marble Tempering Craftsmanship',
+                    },
+                    {
+                      imageUrl: '/images/hero/hero-royal-gifting.jpg',
+                      caption: 'Bespoke Gifting & Presentation Boxes',
+                    },
+                  ],
+          },
+            inquirySubjects:
+              res.settings.inquirySubjects && res.settings.inquirySubjects.length > 0
+                ? res.settings.inquirySubjects
+                : DEFAULT_INQUIRY_SUBJECTS,
+          }
+        : res.settings;
+      setSettings(loadedSettings);
+      setBanners(res.banners);
+      setFaqs(res.faqs);
+      setFaqPage(1);
+      setPages(res.pages);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not load website content.', 'error');
+    }
+  };
+
+  useEffect(() => {
+    void loadCms();
+  }, []);
+
+  const flashSaved = (msg: string) => {
+    setSavedMsg(msg);
+    setTimeout(() => setSavedMsg(''), 3000);
+  };
+
+  const handleSaveBanner = async (b: Banner) => {
+    setSavingAction(`banner:${b._id}`);
+    try {
+      await apiFetch(`/admin/banners/${b._id}`, {
+        method: 'PUT',
+        body: JSON.stringify(b),
+        isAdmin: true,
+      });
+      flashSaved('Hero Banner updated live on storefront');
+      showToast('Hero banner saved live.', 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not save hero banner.', 'error');
+    } finally {
+      setSavingAction(null);
+    }
+  };
+
+  const handleBannerImageUpload = async (bannerId: string, file: File) => {
+    setUploading(`banner:${bannerId}`);
+    setUploadError('');
+    try {
+      const fd = new FormData();
+      fd.append('images', await prepareImageForUpload(file));
+      const uploaded = await apiFetch<Array<{ url: string }>>('/admin/upload', {
+        method: 'POST',
+        body: fd,
+        isAdmin: true,
+      });
+      if (uploaded[0]) {
+        setBanners((prev) =>
+          prev.map((b) => (b._id === bannerId ? { ...b, imageUrl: uploaded[0].url } : b))
+        );
+        flashSaved('Hero photo uploaded — click Save Hero Banner to publish');
+      }
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Hero photo upload failed. Please try again.');
+    } finally {
+      setUploading(null);
+    }
+  };
+
+  const handleCarouselSlideUpload = async (idx: number, file: File) => {
+    setUploading(`slide:${idx}`);
+    setUploadError('');
+    try {
+      const fd = new FormData();
+      fd.append('images', await prepareImageForUpload(file));
+      const uploaded = await apiFetch<Array<{ url: string }>>('/admin/upload', {
+        method: 'POST',
+        body: fd,
+        isAdmin: true,
+      });
+      if (uploaded[0] && settings) {
+        const nextSlides = (settings.heroCarousel?.slides || []).map((s, i) =>
+          i === idx ? { ...s, imageUrl: uploaded[0].url } : s
+        );
+        setSettings({
+          ...settings,
+          heroCarousel: {
+            enabled: settings.heroCarousel?.enabled !== false,
+            autoPlayMs: settings.heroCarousel?.autoPlayMs || 4500,
+            animationStyle: settings.heroCarousel?.animationStyle || 'kenburns',
+            backgroundOpacity:
+              typeof settings.heroCarousel?.backgroundOpacity === 'number'
+                ? settings.heroCarousel.backgroundOpacity
+                : 0.16,
+            slides: nextSlides,
+          },
+        });
+        flashSaved('Carousel slide photo uploaded — click Save Carousel to publish');
+      }
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Carousel photo upload failed. Please try again.');
+    } finally {
+      setUploading(null);
+    }
+  };
+
+  const handleSaveSettings = async () => {
+    if (!settings) return;
+    setSavingAction('settings');
+    try {
+      const updated = await apiFetch<WebsiteSettings>('/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify({
+          announcementBar: settings.announcementBar,
+          footer: settings.footer,
+          socialLinks: settings.socialLinks,
+          testimonials: settings.testimonials,
+          homepageSections: settings.homepageSections,
+          editorialContent: settings.editorialContent,
+          heroCarousel: settings.heroCarousel,
+          inquirySubjects: settings.inquirySubjects,
+        }),
+        isAdmin: true,
+      });
+      if (updated) {
+        notifyStorefrontSettingsUpdated(updated);
+      } else {
+        notifyStorefrontSettingsUpdated();
+      }
+      flashSaved('Website design, carousel & social settings saved');
+      showToast('Website settings saved live.', 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not save website settings.', 'error');
+    } finally {
+      setSavingAction(null);
+    }
+  };
+
+  const handleAddFaq = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingAction('faq');
+    try {
+      await apiFetch('/admin/faqs', {
+        method: 'POST',
+        body: JSON.stringify({
+          question: newFaqQ,
+          answer: newFaqA,
+          category: 'general',
+          showOnHome: true,
+        }),
+        isAdmin: true,
+      });
+      setNewFaqQ('');
+      setNewFaqA('');
+      await loadCms();
+      showToast('FAQ added live.', 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not add FAQ.', 'error');
+    } finally {
+      setSavingAction(null);
+    }
+  };
+
+  const handleSavePage = async (p: CmsPageData) => {
+    setSavingAction(`page:${p._id}`);
+    try {
+      await apiFetch(`/admin/pages/${p._id}`, {
+        method: 'PUT',
+        body: JSON.stringify(p),
+        isAdmin: true,
+      });
+      flashSaved(`Saved "${p.title}" page`);
+      showToast(`${p.title} page saved live.`, 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : `Could not save ${p.title} page.`, 'error');
+    } finally {
+      setSavingAction(null);
+    }
+  };
+
+  const aboutPage = pages.find((p) => p.slug === 'about');
+  const policyPage = pages.find((p) => p.slug === 'brand-policy');
+
+  const updateAboutPage = (updater: (page: CmsPageData) => CmsPageData) => {
+    setPages((prev) => prev.map((p) => (p.slug === 'about' ? updater(p) : p)));
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-3xl text-[#472807]">Website Design, Content &amp; Social</h1>
+          <p className="text-xs text-[#946B4A] mt-1">
+            Control header notice banners, homepage sections, brand stories, footer social links, About Us timeline, and store policy.
+          </p>
+        </div>
+        {savedMsg && (
+          <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-800 text-white text-xs font-medium">
+            <CheckCircle2 className="w-3.5 h-3.5" /> {savedMsg}
+          </span>
+        )}
+        {uploadError && (
+          <span role="alert" className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-medium text-red-800">
+            {uploadError}
+          </span>
+        )}
+      </div>
+
+      {/* 1. Notice Banner, Section Visibility & Social Media Accounts */}
+      {settings && (
+        <div className="space-y-6">
+          {/* Header Notice Bar Control */}
+          <div className="bg-[#FFFDF9] border border-[#E3BE9E] rounded-2xl p-6 space-y-4 shadow-[0_6px_20px_rgba(71,40,7,0.04)]">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#FFDEC1] pb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#FFDEC1] flex items-center justify-center text-[#7A2326]">
+                  <BellRing className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="font-serif text-xl text-[#472807]">Top Header Notice Bar</h2>
+                  <p className="text-xs text-[#946B4A]">
+                    Optional promotional strip at the top of every page. Disabled by default.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={Boolean(settings.announcementBar?.enabled)}
+                onClick={() =>
+                  setSettings({
+                    ...settings,
+                    announcementBar: {
+                      ...settings.announcementBar,
+                      enabled: !Boolean(settings.announcementBar?.enabled),
+                    },
+                  })
+                }
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-colors ${
+                  settings.announcementBar?.enabled
+                    ? 'bg-[#7A2326] text-[#FFFDF9]'
+                    : 'bg-[#FFDEC1] text-[#472807] border border-[#E3BE9E]'
+                }`}
+              >
+                {settings.announcementBar?.enabled ? 'Visible on Website (ON)' : 'Hidden (OFF)'}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+              <div className="md:col-span-2">
+                <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                  Notice Message
+                </label>
+                <input
+                  type="text"
+                  value={settings.announcementBar?.text || ''}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      announcementBar: { ...settings.announcementBar, text: e.target.value },
+                    })
+                  }
+                  placeholder="Complimentary Insulated Pan-India Delivery..."
+                  className="w-full px-3.5 py-2.5 bg-[#FFDEC1]/25 border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+                />
+              </div>
+              <div>
+                <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                  CTA Button Label
+                </label>
+                <input
+                  type="text"
+                  value={settings.announcementBar?.linkText || ''}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      announcementBar: { ...settings.announcementBar, linkText: e.target.value },
+                    })
+                  }
+                  placeholder="Explore Products"
+                  className="w-full px-3.5 py-2.5 bg-[#FFDEC1]/25 border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+                />
+              </div>
+              <div>
+                <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                  CTA Page Link
+                </label>
+                <input
+                  type="text"
+                  value={settings.announcementBar?.linkHref || ''}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      announcementBar: { ...settings.announcementBar, linkHref: e.target.value },
+                    })
+                  }
+                  placeholder="/products"
+                  className="w-full px-3.5 py-2.5 bg-[#FFDEC1]/25 border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Homepage Story Texts */}
+          <div className="bg-[#FFFDF9] border border-[#E3BE9E] rounded-2xl p-6 space-y-5 shadow-[0_6px_20px_rgba(71,40,7,0.04)]">
+            <div className="flex items-center gap-3 border-b border-[#FFDEC1] pb-4">
+              <div className="w-9 h-9 rounded-xl bg-[#FFDEC1] flex items-center justify-center text-[#7A2326]">
+                <BookHeart className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="font-serif text-xl text-[#472807]">
+                  Homepage Story, Craftsmanship &amp; Footer Summary
+                </h2>
+                <p className="text-xs text-[#946B4A]">
+                  Edit the exact headings and story paragraphs shown on your Home page and Footer.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                  Brand Story Heading
+                </label>
+                <input
+                  type="text"
+                  value={settings.editorialContent?.brandStoryHeading || ''}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      editorialContent: {
+                        ...settings.editorialContent,
+                        brandStoryHeading: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3.5 py-2.5 bg-[#FFDEC1]/25 border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+                />
+              </div>
+              <div>
+                <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                  How We Started Heading
+                </label>
+                <input
+                  type="text"
+                  value={settings.editorialContent?.howWeStartedHeading || ''}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      editorialContent: {
+                        ...settings.editorialContent,
+                        howWeStartedHeading: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3.5 py-2.5 bg-[#FFDEC1]/25 border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+                />
+              </div>
+              <div>
+                <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1.5">
+                  Brand Story Paragraph
+                </label>
+                <AdminTextarea
+                  rows={3}
+                  maxLength={600}
+                  value={settings.editorialContent?.brandStoryBody || ''}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      editorialContent: {
+                        ...settings.editorialContent,
+                        brandStoryBody: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Write your atelier story paragraph..."
+                  helperText="Shown in the Our Brand Story section on the homepage."
+                />
+              </div>
+              <div>
+                <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1.5">
+                  How We Started Paragraph
+                </label>
+                <AdminTextarea
+                  rows={3}
+                  maxLength={600}
+                  value={settings.editorialContent?.howWeStartedBody || ''}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      editorialContent: {
+                        ...settings.editorialContent,
+                        howWeStartedBody: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Share how Dark Power started..."
+                  helperText="Shown directly beneath Brand Story on the homepage."
+                />
+              </div>
+              <div>
+                <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                  Craftsmanship Banner Title
+                </label>
+                <input
+                  type="text"
+                  value={settings.editorialContent?.craftsmanshipHeading || ''}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      editorialContent: {
+                        ...settings.editorialContent,
+                        craftsmanshipHeading: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3.5 py-2.5 bg-[#FFF5EC]/60 border border-[#E3BE9E] rounded-xl text-sm text-[#472807] focus:bg-[#FFFDF9] focus:border-[#7A2326] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                  Gifting Section Heading
+                </label>
+                <input
+                  type="text"
+                  value={settings.editorialContent?.giftingHeading || ''}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      editorialContent: {
+                        ...settings.editorialContent,
+                        giftingHeading: e.target.value,
+                      },
+                    })
+                  }
+                  className="w-full px-3.5 py-2.5 bg-[#FFF5EC]/60 border border-[#E3BE9E] rounded-xl text-sm text-[#472807] focus:bg-[#FFFDF9] focus:border-[#7A2326] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1.5">
+                  Craftsmanship Narrative Paragraph
+                </label>
+                <AdminTextarea
+                  rows={3}
+                  maxLength={500}
+                  value={settings.editorialContent?.craftsmanshipBody || ''}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      editorialContent: {
+                        ...settings.editorialContent,
+                        craftsmanshipBody: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Describe your tempering & grading craft..."
+                />
+              </div>
+              <div>
+                <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1.5">
+                  Footer Brand Introduction Text
+                </label>
+                <AdminTextarea
+                  rows={3}
+                  maxLength={400}
+                  value={settings.footer?.aboutText || ''}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      footer: { ...settings.footer, aboutText: e.target.value },
+                    })
+                  }
+                  placeholder="Short brand summary displayed in the website Footer..."
+                  helperText="Displayed under the logo in the dark espresso Footer."
+                />
+              </div>
+              <div className="md:col-span-2 flex justify-end pt-1">
+                <button
+                  type="button"
+                  onClick={handleSaveSettings}
+                  disabled={savingAction === 'settings'}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807] disabled:cursor-wait disabled:opacity-60"
+                >
+                  <Save className="w-3.5 h-3.5" /> {savingAction === 'settings' ? 'Saving...' : 'Save Story & Footer Copy'}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Show / Hide Homepage Sections with Plain Descriptions & Icons */}
+          <div className="bg-[#FFFDF9] border border-[#E3BE9E] rounded-2xl p-6 space-y-4 shadow-[0_6px_20px_rgba(71,40,7,0.04)]">
+            <div className="flex items-center gap-3 border-b border-[#FFDEC1] pb-4">
+              <div className="w-9 h-9 rounded-xl bg-[#FFDEC1] flex items-center justify-center text-[#7A2326]">
+                <LayoutGrid className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="font-serif text-xl text-[#472807]">Homepage Sections Visibility</h2>
+                <p className="text-xs text-[#946B4A]">
+                  Turn individual Home page blocks ON or OFF without editing any code.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {HOMEPAGE_SECTION_META.map((sec) => {
+                const isOn = settings.homepageSections?.[sec.key] !== false;
+                return (
+                  <button
+                    key={sec.key}
+                    type="button"
+                    onClick={() =>
+                      setSettings({
+                        ...settings,
+                        homepageSections: {
+                          ...settings.homepageSections,
+                          [sec.key]: !isOn,
+                        },
+                      })
+                    }
+                    className={`p-3.5 rounded-xl border text-left flex items-start gap-3 transition-colors ${
+                      isOn
+                        ? 'bg-[#FFDEC1]/45 border-[#7A2326]/40'
+                        : 'bg-[#FFFDF9] border-[#E3BE9E] opacity-70'
+                    }`}
+                  >
+                    <div
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                        isOn ? 'bg-[#7A2326] text-[#FFFDF9]' : 'bg-[#FFDEC1] text-[#946B4A]'
+                      }`}
+                    >
+                      <sec.icon className="w-4 h-4" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold text-[#472807] truncate">{sec.label}</p>
+                        <span
+                          className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full font-semibold ${
+                            isOn ? 'bg-emerald-100 text-emerald-800' : 'bg-[#E3BE9E]/50 text-[#472807]'
+                          }`}
+                        >
+                          {isOn ? 'ON' : 'OFF'}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#946B4A] mt-0.5 leading-snug">{sec.desc}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Social Media Links Connected to Footer */}
+          <div className="bg-[#FFFDF9] border border-[#E3BE9E] rounded-2xl p-6 space-y-5 shadow-[0_6px_20px_rgba(71,40,7,0.04)]">
+            <div className="flex items-center gap-3 border-b border-[#FFDEC1] pb-4">
+              <div className="w-9 h-9 rounded-xl bg-[#FFDEC1] flex items-center justify-center text-[#7A2326]">
+                <Share2 className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="font-serif text-xl text-[#472807]">
+                  Footer Social Media Accounts
+                </h2>
+                <p className="text-xs text-[#946B4A]">
+                  Every URL saved below renders its icon logo in your website Footer and opens directly when clicked.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+              {[
+                {
+                  key: 'instagram',
+                  label: 'Instagram URL',
+                  placeholder: 'https://instagram.com/darkpowerchocolates',
+                  icon: <Instagram className="w-4 h-4 text-[#7A2326]" />,
+                },
+                {
+                  key: 'facebook',
+                  label: 'Facebook URL',
+                  placeholder: 'https://facebook.com/darkpowerchocolates',
+                  icon: <Facebook className="w-4 h-4 text-[#7A2326]" />,
+                },
+                {
+                  key: 'youtube',
+                  label: 'YouTube URL',
+                  placeholder: 'https://youtube.com/@darkpowerchocolates',
+                  icon: <Youtube className="w-4 h-4 text-[#7A2326]" />,
+                },
+                {
+                  key: 'twitter',
+                  label: 'X (Twitter) URL',
+                  placeholder: 'https://x.com/darkpowerchoco',
+                  icon: <XIcon className="w-3.5 h-3.5 text-[#7A2326]" />,
+                },
+                {
+                  key: 'linkedin',
+                  label: 'LinkedIn URL',
+                  placeholder: 'https://linkedin.com/company/darkpowerchocolates',
+                  icon: <Linkedin className="w-4 h-4 text-[#7A2326]" />,
+                },
+                {
+                  key: 'whatsapp',
+                  label: 'WhatsApp URL',
+                  placeholder: 'https://wa.me/919800000000',
+                  icon: <MessageCircle className="w-4 h-4 text-[#7A2326]" />,
+                },
+              ].map((item) => (
+                <div key={item.key}>
+                  <label className="text-[11px] uppercase tracking-wider text-[#946B4A] font-semibold flex items-center gap-1.5 mb-1.5">
+                    {item.icon}
+                    {item.label}
+                  </label>
+                  <input
+                    type="url"
+                    value={settings.socialLinks?.[item.key] || ''}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        socialLinks: {
+                          ...settings.socialLinks,
+                          [item.key]: e.target.value,
+                        },
+                      })
+                    }
+                    placeholder={item.placeholder}
+                    className="w-full px-3.5 py-2.5 bg-[#FFDEC1]/25 border border-[#E3BE9E] rounded-xl text-xs text-[#472807]"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-2 flex justify-end">
+              <button
+                type="button"
+                onClick={handleSaveSettings}
+                disabled={savingAction === 'settings'}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807] transition-colors disabled:cursor-wait disabled:opacity-60"
+              >
+                <Save className="w-4 h-4" /> {savingAction === 'settings' ? 'Saving...' : 'Save Website &amp; Social Changes'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 2. About Us Company Profile & Timeline */}
+      {aboutPage && (
+        <div className="bg-[#FFFDF9] border border-[#E3BE9E] rounded-2xl p-6 space-y-6 shadow-[0_6px_20px_rgba(71,40,7,0.04)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#FFDEC1] pb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#FFDEC1] flex items-center justify-center text-[#7A2326]">
+                <History className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="font-serif text-xl text-[#472807]">
+                  About Us Page &amp; Company Timeline (/about)
+                </h2>
+                <p className="text-xs text-[#946B4A]">
+                  Edit all 8 company story cards and vertical timeline milestones displayed on your About page.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleSavePage(aboutPage)}
+              disabled={savingAction === `page:${aboutPage._id}`}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807] disabled:cursor-wait disabled:opacity-60"
+            >
+              <Save className="w-3.5 h-3.5" /> {savingAction === `page:${aboutPage._id}` ? 'Saving...' : 'Save About Page'}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            {(aboutPage.sections || []).map((sec, idx) => (
+              <div key={idx} className="p-4 bg-[#FFDEC1]/30 border border-[#E3BE9E] rounded-xl space-y-2">
+                <input
+                  type="text"
+                  value={sec.heading}
+                  onChange={(e) =>
+                    updateAboutPage((p) => ({
+                      ...p,
+                      sections: (p.sections || []).map((s, i) =>
+                        i === idx ? { ...s, heading: e.target.value } : s
+                      ),
+                    }))
+                  }
+                  className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-lg font-semibold text-[#472807]"
+                />
+                <AdminTextarea
+                  rows={3}
+                  maxLength={500}
+                  value={sec.body}
+                  onChange={(e) =>
+                    updateAboutPage((p) => ({
+                      ...p,
+                      sections: (p.sections || []).map((s, i) =>
+                        i === idx ? { ...s, body: e.target.value } : s
+                      ),
+                    }))
+                  }
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-3 pt-4 border-t border-[#E3BE9E]">
+            <div className="flex items-center justify-between">
+              <h3 className="font-serif text-lg text-[#472807]">Company Timeline Milestones</h3>
+              <button
+                type="button"
+                onClick={() =>
+                  updateAboutPage((p) => ({
+                    ...p,
+                    timeline: [
+                      ...(p.timeline || []),
+                      { year: '2026', title: 'New Milestone', description: '' },
+                    ],
+                  }))
+                }
+                className="inline-flex items-center gap-1 px-4 py-1.5 bg-[#FFDEC1] border border-[#E3BE9E] rounded-full text-xs font-medium text-[#472807]"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Milestone
+              </button>
+            </div>
+            {(aboutPage.timeline || []).map((item, idx) => (
+              <div
+                key={idx}
+                className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 bg-[#FFDEC1]/30 border border-[#E3BE9E] rounded-xl text-xs items-start"
+              >
+                <input
+                  type="text"
+                  placeholder="Year"
+                  value={item.year}
+                  onChange={(e) =>
+                    updateAboutPage((p) => ({
+                      ...p,
+                      timeline: (p.timeline || []).map((t, i) =>
+                        i === idx ? { ...t, year: e.target.value } : t
+                      ),
+                    }))
+                  }
+                  className="sm:col-span-2 px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-lg"
+                />
+                <input
+                  type="text"
+                  placeholder="Milestone Title"
+                  value={item.title}
+                  onChange={(e) =>
+                    updateAboutPage((p) => ({
+                      ...p,
+                      timeline: (p.timeline || []).map((t, i) =>
+                        i === idx ? { ...t, title: e.target.value } : t
+                      ),
+                    }))
+                  }
+                  className="sm:col-span-4 px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-lg"
+                />
+                <input
+                  type="text"
+                  placeholder="Description"
+                  value={item.description}
+                  onChange={(e) =>
+                    updateAboutPage((p) => ({
+                      ...p,
+                      timeline: (p.timeline || []).map((t, i) =>
+                        i === idx ? { ...t, description: e.target.value } : t
+                      ),
+                    }))
+                  }
+                  className="sm:col-span-5 px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-lg"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateAboutPage((p) => ({
+                      ...p,
+                      timeline: (p.timeline || []).filter((_, i) => i !== idx),
+                    }))
+                  }
+                  className="p-2 text-red-700 hover:text-red-900"
+                  aria-label="Remove milestone"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 3. Hero Background Carousel & Animation Settings */}
+      {settings && (
+        <div className="bg-[#FFFDF9] border border-[#E3BE9E] rounded-2xl p-4 sm:p-6 space-y-5 shadow-[0_6px_20px_rgba(71,40,7,0.04)]">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#FFDEC1] pb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#FFDEC1] flex items-center justify-center text-[#7A2326] shrink-0">
+                <Film className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="font-serif text-xl text-[#472807]">
+                  Hero Background Carousel &amp; Animation
+                </h2>
+                <p className="text-xs text-[#946B4A]">
+                  Control the full-width automated photo carousel directly below the navigation header (slides, speed, animation, and height).
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                setSettings({
+                  ...settings,
+                  heroCarousel: {
+                    enabled: settings.heroCarousel?.enabled === false,
+                    autoPlayMs: settings.heroCarousel?.autoPlayMs || 4500,
+                    animationStyle: settings.heroCarousel?.animationStyle || 'kenburns',
+                    carouselSize: settings.heroCarousel?.carouselSize || 'standard',
+                    backgroundOpacity:
+                      typeof settings.heroCarousel?.backgroundOpacity === 'number'
+                        ? settings.heroCarousel.backgroundOpacity
+                        : 0.16,
+                    slides: settings.heroCarousel?.slides || [],
+                  },
+                })
+              }
+              className={`px-4 py-2 rounded-full text-xs font-semibold tracking-wide transition-colors ${
+                settings.heroCarousel?.enabled !== false
+                  ? 'bg-[#7A2326] text-[#FFFDF9]'
+                  : 'bg-[#FFDEC1] text-[#472807]'
+              }`}
+            >
+              {settings.heroCarousel?.enabled !== false ? 'Carousel ON' : 'Carousel OFF'}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            <div>
+              <label className="flex items-center gap-1.5 uppercase tracking-wider text-[#946B4A] font-semibold mb-1.5">
+                <Sliders className="w-3.5 h-3.5 text-[#7A2326]" />
+                Animation Style
+              </label>
+              <LuxurySelect
+                variant="field"
+                value={settings.heroCarousel?.animationStyle || 'kenburns'}
+                onChange={(val) =>
+                  setSettings({
+                    ...settings,
+                    heroCarousel: {
+                      enabled: settings.heroCarousel?.enabled !== false,
+                      autoPlayMs: settings.heroCarousel?.autoPlayMs || 4500,
+                      animationStyle: val as 'kenburns' | 'crossfade' | 'slide',
+                      carouselSize: settings.heroCarousel?.carouselSize || 'standard',
+                      backgroundOpacity:
+                        typeof settings.heroCarousel?.backgroundOpacity === 'number'
+                          ? settings.heroCarousel.backgroundOpacity
+                          : 0.16,
+                      slides: settings.heroCarousel?.slides || [],
+                    },
+                  })
+                }
+                options={[
+                  { value: 'kenburns', label: 'Slow Zoom & Fade (Ken Burns)' },
+                  { value: 'crossfade', label: 'Soft Crossfade' },
+                  { value: 'slide', label: 'Smooth Horizontal Slide' },
+                ]}
+                ariaLabel="Carousel animation style"
+              />
+            </div>
+
+            <div>
+              <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1.5">
+                Slide Duration
+              </label>
+              <LuxurySelect
+                variant="field"
+                value={String(settings.heroCarousel?.autoPlayMs || 4500)}
+                onChange={(val) =>
+                  setSettings({
+                    ...settings,
+                    heroCarousel: {
+                      enabled: settings.heroCarousel?.enabled !== false,
+                      autoPlayMs: Number(val),
+                      animationStyle: settings.heroCarousel?.animationStyle || 'kenburns',
+                      carouselSize: settings.heroCarousel?.carouselSize || 'standard',
+                      backgroundOpacity:
+                        typeof settings.heroCarousel?.backgroundOpacity === 'number'
+                          ? settings.heroCarousel.backgroundOpacity
+                          : 0.16,
+                      slides: settings.heroCarousel?.slides || [],
+                    },
+                  })
+                }
+                options={[
+                  { value: '3000', label: 'Fast (3 Seconds)' },
+                  { value: '4500', label: 'Balanced (4.5 Seconds)' },
+                  { value: '6000', label: 'Relaxed (6 Seconds)' },
+                  { value: '8000', label: 'Editorial Slow (8 Seconds)' },
+                ]}
+                ariaLabel="Slide interval duration"
+              />
+            </div>
+
+            <div>
+              <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1.5">
+                Carousel Banner Height / Size
+              </label>
+              <LuxurySelect
+                variant="field"
+                value={settings.heroCarousel?.carouselSize || 'standard'}
+                onChange={(val) =>
+                  setSettings({
+                    ...settings,
+                    heroCarousel: {
+                      enabled: settings.heroCarousel?.enabled !== false,
+                      autoPlayMs: settings.heroCarousel?.autoPlayMs || 4500,
+                      animationStyle: settings.heroCarousel?.animationStyle || 'kenburns',
+                      carouselSize: val as 'compact' | 'standard' | 'grand',
+                      backgroundOpacity:
+                        typeof settings.heroCarousel?.backgroundOpacity === 'number'
+                          ? settings.heroCarousel.backgroundOpacity
+                          : 0.16,
+                      slides: settings.heroCarousel?.slides || [],
+                    },
+                  })
+                }
+                options={[
+                  { value: 'compact', label: 'Compact Banner (Max 460px)' },
+                  { value: 'standard', label: 'Full Screen 16:9 Banner (Recommended)' },
+                  { value: 'grand', label: 'Full Width Natural 16:9 Height' },
+                ]}
+                ariaLabel="Carousel banner height size"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-3 pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#946B4A]">
+                Carousel Slides ({settings.heroCarousel?.slides?.length || 0})
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  setSettings({
+                    ...settings,
+                    heroCarousel: {
+                      enabled: settings.heroCarousel?.enabled !== false,
+                      autoPlayMs: settings.heroCarousel?.autoPlayMs || 4500,
+                      animationStyle: settings.heroCarousel?.animationStyle || 'kenburns',
+                      backgroundOpacity:
+                        typeof settings.heroCarousel?.backgroundOpacity === 'number'
+                          ? settings.heroCarousel.backgroundOpacity
+                          : 0.16,
+                      slides: [
+                        ...(settings.heroCarousel?.slides || []),
+                        {
+                          imageUrl: '/images/hero/hero-dates-chocolate.jpg',
+                          caption: 'Dark Power Signature Chocolate Dates',
+                        },
+                      ],
+                    },
+                  })
+                }
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFDEC1] text-[#472807] text-xs font-semibold hover:bg-[#E3BE9E]"
+              >
+                <Plus className="w-3.5 h-3.5" /> Add Slide
+              </button>
+            </div>
+
+            {(settings.heroCarousel?.slides || []).map((slide, idx, arr) => (
+              <div
+                key={idx}
+                className="p-3.5 rounded-xl border border-[#E3BE9E] bg-[#FFDEC1]/20 grid grid-cols-1 md:grid-cols-12 gap-3 items-center text-xs"
+              >
+                <div className="md:col-span-2 flex items-center gap-2.5">
+                  <img
+                    src={slide.imageUrl || '/images/hero/hero-dates-chocolate.jpg'}
+                    alt={slide.caption || `Slide ${idx + 1}`}
+                    className="w-16 h-12 object-cover rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] shrink-0"
+                  />
+                  <span className="font-semibold text-[#7A2326]">#{idx + 1}</span>
+                </div>
+
+                <div className="md:col-span-4">
+                  <label className="text-[10px] uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                    Image Path / URL
+                  </label>
+                  <input
+                    type="text"
+                    value={slide.imageUrl}
+                    onChange={(e) => {
+                      const nextSlides = arr.map((s, i) =>
+                        i === idx ? { ...s, imageUrl: e.target.value } : s
+                      );
+                      setSettings({
+                        ...settings,
+                        heroCarousel: {
+                          ...settings.heroCarousel!,
+                          slides: nextSlides,
+                        },
+                      });
+                    }}
+                    className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-xs text-[#472807]"
+                  />
+                </div>
+
+                <div className="md:col-span-3">
+                  <label className="text-[10px] uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                    Slide Caption
+                  </label>
+                  <input
+                    type="text"
+                    value={slide.caption || ''}
+                    placeholder="e.g., Small-Batch Couverture"
+                    onChange={(e) => {
+                      const nextSlides = arr.map((s, i) =>
+                        i === idx ? { ...s, caption: e.target.value } : s
+                      );
+                      setSettings({
+                        ...settings,
+                        heroCarousel: {
+                          ...settings.heroCarousel!,
+                          slides: nextSlides,
+                        },
+                      });
+                    }}
+                    className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-xs text-[#472807]"
+                  />
+                </div>
+
+                <div className="md:col-span-3 flex flex-wrap items-center justify-end gap-1.5">
+                  <label className={`cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 bg-[#472807] text-[#FFDEC1] rounded-full hover:bg-[#7A2326] transition-colors ${uploading === 'slide:' + idx ? 'pointer-events-none opacity-60' : ''}`}>
+                    <Upload className="w-3 h-3" /> {uploading === 'slide:' + idx ? 'Uploading...' : 'Upload'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={uploading !== null}
+                      className="hidden"
+                      onChange={(e) =>
+                        e.target.files?.[0] && handleCarouselSlideUpload(idx, e.target.files[0])
+                      }
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={idx === 0}
+                    onClick={() => {
+                      const copy = [...arr];
+                      [copy[idx - 1], copy[idx]] = [copy[idx], copy[idx - 1]];
+                      setSettings({
+                        ...settings,
+                        heroCarousel: { ...settings.heroCarousel!, slides: copy },
+                      });
+                    }}
+                    aria-label="Move slide up"
+                    className="p-1.5 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] disabled:opacity-40"
+                  >
+                    <ArrowUp className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === arr.length - 1}
+                    onClick={() => {
+                      const copy = [...arr];
+                      [copy[idx], copy[idx + 1]] = [copy[idx + 1], copy[idx]];
+                      setSettings({
+                        ...settings,
+                        heroCarousel: { ...settings.heroCarousel!, slides: copy },
+                      });
+                    }}
+                    aria-label="Move slide down"
+                    className="p-1.5 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] disabled:opacity-40"
+                  >
+                    <ArrowDown className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextSlides = arr.filter((_, i) => i !== idx);
+                      setSettings({
+                        ...settings,
+                        heroCarousel: { ...settings.heroCarousel!, slides: nextSlides },
+                      });
+                    }}
+                    aria-label="Remove slide"
+                    className="p-1.5 rounded-lg text-red-700 hover:bg-red-50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSaveSettings}
+            disabled={savingAction === 'settings'}
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807] disabled:cursor-wait disabled:opacity-60"
+          >
+            <Save className="w-3.5 h-3.5" /> {savingAction === 'settings' ? 'Saving...' : 'Save Carousel &amp; Animation'}
+          </button>
+        </div>
+      )}
+
+      {/* 4. Hero Banner */}
+      <div className="bg-[#FFFDF9] border border-[#E3BE9E] rounded-2xl p-6 space-y-5 shadow-[0_6px_20px_rgba(71,40,7,0.04)]">
+        <div className="flex items-center gap-3 border-b border-[#FFDEC1] pb-4">
+          <div className="w-9 h-9 rounded-xl bg-[#FFDEC1] flex items-center justify-center text-[#7A2326]">
+            <ImageIcon className="w-4 h-4" />
+          </div>
+          <div>
+            <h2 className="font-serif text-xl text-[#472807]">Hero Showcase Banner (Home Top)</h2>
+            <p className="text-xs text-[#946B4A]">
+              Change your main Home headline, subtitle, CTA link, or upload a new hero chocolate photo.
+            </p>
+          </div>
+        </div>
+
+        {banners.map((b) => (
+          <div key={b._id} className="border border-[#E3BE9E] rounded-xl p-4 space-y-4 text-xs bg-[#FFDEC1]/20">
+            <div className="flex flex-wrap justify-between items-center gap-2">
+              <span className="uppercase tracking-wider font-semibold text-[#7A2326]">
+                Placement: {b.placement}
+              </span>
+              <label className={`cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 bg-[#7A2326] text-[#FFFDF9] rounded-full hover:bg-[#472807] transition-colors ${uploading === 'banner:' + b._id ? 'pointer-events-none opacity-60' : ''}`}>
+                <Upload className="w-3.5 h-3.5" /> {uploading === 'banner:' + b._id ? 'Uploading...' : 'Upload New Hero Photo'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={uploading !== null}
+                  className="hidden"
+                  onChange={(e) =>
+                    e.target.files?.[0] && handleBannerImageUpload(b._id, e.target.files[0])
+                  }
+                />
+              </label>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                  Hero Headline
+                </label>
+                <input
+                  type="text"
+                  value={b.title}
+                  onChange={(e) =>
+                    setBanners((prev) =>
+                      prev.map((x) => (x._id === b._id ? { ...x, title: e.target.value } : x))
+                    )
+                  }
+                  className="w-full px-3.5 py-2.5 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+                />
+              </div>
+              <div>
+                <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                  Hero Image Path / URL
+                </label>
+                <input
+                  type="text"
+                  value={b.imageUrl}
+                  onChange={(e) =>
+                    setBanners((prev) =>
+                      prev.map((x) => (x._id === b._id ? { ...x, imageUrl: e.target.value } : x))
+                    )
+                  }
+                  className="w-full px-3.5 py-2.5 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                  Hero Subtitle Copy
+                </label>
+                <input
+                  type="text"
+                  value={b.subtitle}
+                  onChange={(e) =>
+                    setBanners((prev) =>
+                      prev.map((x) => (x._id === b._id ? { ...x, subtitle: e.target.value } : x))
+                    )
+                  }
+                  className="w-full px-3.5 py-2.5 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+                />
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleSaveBanner(b)}
+              disabled={savingAction === `banner:${b._id}`}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807] disabled:cursor-wait disabled:opacity-60"
+            >
+              <Save className="w-3.5 h-3.5" /> {savingAction === `banner:${b._id}` ? 'Saving...' : 'Save Hero Banner'}
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {/* 4. Enquire Page Subject Dropdown (/contact) */}
+      {settings && (
+        <InquirySubjectsEditor
+          subjects={settings.inquirySubjects || DEFAULT_INQUIRY_SUBJECTS}
+          onChange={(next) => setSettings({ ...settings, inquirySubjects: next })}
+        />
+      )}
+
+      {/* 5. Chocolate Care & Brand Policy (/policies/brand-policy) */}
+      {policyPage && (
+        <div className="bg-[#FFFDF9] border border-[#E3BE9E] rounded-2xl p-6 space-y-4 shadow-[0_6px_20px_rgba(71,40,7,0.04)]">
+          <div className="flex items-center gap-3 border-b border-[#FFDEC1] pb-4">
+            <div className="w-9 h-9 rounded-xl bg-[#FFDEC1] flex items-center justify-center text-[#7A2326]">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="font-serif text-xl text-[#472807]">
+                Chocolate Care &amp; Brand Policy (/policies/brand-policy)
+              </h2>
+              <p className="text-xs text-[#946B4A]">
+                Single unified policy shown in your website footer covering storage, freshness, allergens &amp; privacy.
+              </p>
+            </div>
+          </div>
+
+          <AdminTextarea
+            rows={7}
+            maxLength={6000}
+            value={policyPage.content}
+            onChange={(e) =>
+              setPages((prev) =>
+                prev.map((x) =>
+                  x._id === policyPage._id ? { ...x, content: e.target.value } : x
+                )
+              )
+            }
+            helperText="Supports clear multi-paragraph formatting shown on /policies/brand-policy."
+          />
+          <button
+            type="button"
+            onClick={() => handleSavePage(policyPage)}
+            disabled={savingAction === `page:${policyPage._id}`}
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807] disabled:cursor-wait disabled:opacity-60"
+          >
+            <Save className="w-3.5 h-3.5" /> {savingAction === `page:${policyPage._id}` ? 'Saving...' : 'Save Brand Policy'}
+          </button>
+        </div>
+      )}
+
+      {/* 5. Storefront FAQs */}
+      <div className="bg-[#FFFDF9] border border-[#E3BE9E] rounded-2xl p-6 space-y-4 shadow-[0_6px_20px_rgba(71,40,7,0.04)]">
+        <div className="flex items-center gap-3 border-b border-[#FFDEC1] pb-4">
+          <div className="w-9 h-9 rounded-xl bg-[#FFDEC1] flex items-center justify-center text-[#7A2326]">
+            <HelpCircle className="w-4 h-4" />
+          </div>
+          <div>
+            <h2 className="font-serif text-xl text-[#472807]">Frequently Asked Questions</h2>
+            <p className="text-xs text-[#946B4A]">Quick storage, delivery, and box size answers.</p>
+          </div>
+        </div>
+
+        <form onSubmit={handleAddFaq} className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <input
+            type="text"
+            required
+            placeholder="Question (e.g. How do I store Mango Chocolate Dates?)"
+            value={newFaqQ}
+            onChange={(e) => setNewFaqQ(e.target.value)}
+            className="px-3.5 py-2.5 bg-[#FFDEC1]/25 border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+          />
+          <input
+            type="text"
+            required
+            placeholder="Answer"
+            value={newFaqA}
+            onChange={(e) => setNewFaqA(e.target.value)}
+            className="px-3.5 py-2.5 bg-[#FFDEC1]/25 border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+          />
+          <button
+            type="submit"
+            disabled={savingAction === 'faq'}
+            className="sm:col-span-2 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807] disabled:cursor-wait disabled:opacity-60"
+          >
+            {savingAction === 'faq' ? 'Adding FAQ...' : '+ Add FAQ Entry'}
+          </button>
+        </form>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          {pagedFaqs.map((f) => (
+            <div key={f._id} className="p-3.5 bg-[#FFDEC1]/30 border border-[#E3BE9E] rounded-xl">
+              <p className="font-semibold text-[#472807]">{f.question}</p>
+              <p className="text-[#946B4A] mt-1">{f.answer}</p>
+            </div>
+          ))}
+        </div>
+        <AdminPagination
+          page={faqPage}
+          pageCount={faqPageCount}
+          totalItems={faqs.length}
+          pageSize={faqPageSize}
+          onPageChange={setFaqPage}
+        />
+      </div>
+    </div>
+  );
+}

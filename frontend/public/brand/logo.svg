@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 150" fill="none">
+  <!-- Outer crimson oval -->
+  <ellipse cx="130" cy="72" rx="122" ry="62" fill="#C41E22"/>
+  <!-- Inner orange-red ring -->
+  <ellipse cx="130" cy="72" rx="112" ry="54" stroke="#E85A1B" stroke-width="5" fill="none"/>
+  <!-- Smile arc & cheeky red tongue -->
+  <path d="M84 102 Q130 124 180 100 Q132 117 84 102 Z" fill="#FFFFFF"/>
+  <path d="M90 104 Q130 121 174 102" stroke="#E32629" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M155 107 C160 120 165 135 174 136 C183 137 187 125 180 112 C175 104 166 102 155 107 Z" fill="#FF1E27" stroke="#FFFFFF" stroke-width="3"/>
+  <path d="M167 109 C170 116 172 122 173 127" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <!-- White outline behind Dark Power -->
+  <text x="130" y="64" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="900" font-size="42" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" fill="#FFFFFF">Dark</text>
+  <text x="130" y="100" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="900" font-size="44" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round" fill="#FFFFFF">Power</text>
+  <!-- Bold black lettering -->
+  <text x="130" y="64" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="900" font-size="42" fill="#140C0A">Dark</text>
+  <text x="130" y="100" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="900" font-size="44" fill="#140C0A">Power</text>
+</svg>
