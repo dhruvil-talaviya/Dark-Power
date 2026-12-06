@@ -26,7 +26,7 @@ function setAuthCookies(
 ) {
   const cookieOpts = {
     httpOnly: true,
-    sameSite: 'lax' as const,
+    sameSite: env.cookie.secure ? ('none' as const) : ('lax' as const),
     secure: env.cookie.secure,
     path: '/',
   };
@@ -38,8 +38,14 @@ function setAuthCookies(
 }
 
 function clearAuthCookies(res: Response, prefix: 'mt_customer' | 'mt_admin') {
-  res.clearCookie(`${prefix}_access`, { path: '/' });
-  res.clearCookie(`${prefix}_refresh`, { path: '/' });
+  const clearOpts = {
+    httpOnly: true,
+    sameSite: env.cookie.secure ? ('none' as const) : ('lax' as const),
+    secure: env.cookie.secure,
+    path: '/',
+  };
+  res.clearCookie(`${prefix}_access`, clearOpts);
+  res.clearCookie(`${prefix}_refresh`, clearOpts);
 }
 
 export const registerCustomer = asyncHandler(async (req: Request, res: Response) => {
