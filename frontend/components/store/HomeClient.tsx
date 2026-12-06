@@ -7,16 +7,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   CheckCircle2,
-  Flame,
   Mail,
   MessageSquareQuote,
-  ShieldCheck,
-  Sparkles,
   Star,
 } from 'lucide-react';
 import { Banner, Category, FAQ, Product, Review, WebsiteSettings } from '@/types';
-import { apiFetch, formatINR } from '@/lib/api';
-import { useStore } from '@/context/StoreContext';
+import { formatINR } from '@/lib/api';
 import { LazyVideo } from '@/components/ui/LazyVideo';
 
 interface HomeClientProps {
@@ -134,9 +130,6 @@ export function HomeClient({
   topReviews = [],
   totalReviewsCount = 0,
 }: HomeClientProps) {
-  const { showToast } = useStore();
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [subscribing, setSubscribing] = useState(false);
   const [activeTastingKey, setActiveTastingKey] = useState<'mango' | 'vanilla' | 'rose'>('mango');
   const [reviewsPaused, setReviewsPaused] = useState(false);
 
@@ -206,24 +199,6 @@ export function HomeClient({
     }, autoPlayMs);
     return () => clearInterval(timer);
   }, [carouselEnabled, carouselPaused, effectiveSlides.length, autoPlayMs]);
-
-  const handleNewsletter = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newsletterEmail.trim()) return;
-    setSubscribing(true);
-    try {
-      await apiFetch('/newsletter/subscribe', {
-        method: 'POST',
-        body: JSON.stringify({ email: newsletterEmail.trim(), source: 'home_section' }),
-      });
-      setNewsletterEmail('');
-      showToast('Subscribed to the Dark Power Atelier List');
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Unable to subscribe', 'error');
-    } finally {
-      setSubscribing(false);
-    }
-  };
 
   return (
     <div className="bg-[#FFDEC1] text-[#472807]">
@@ -306,7 +281,7 @@ export function HomeClient({
 
       {/* 4, 5. ABOUT DARK POWER & SIGNATURE INTRODUCTION (Clean Mobile & Desktop Spacing) */}
       <section className="bg-[#FFFDF9] border-b border-[#E3BE9E]">
-        <div className="luxury-container py-7 sm:py-16 lg:py-20">
+        <div className="luxury-container py-7 sm:py-12 lg:py-14">
           <div className="max-w-4xl mx-auto text-center space-y-4 sm:space-y-6">
             <p className="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-[#946B4A] font-semibold">
               About Dark Power Chocolates
@@ -333,8 +308,8 @@ export function HomeClient({
 
       {/* 6. THREE SIGNATURE PRODUCT COLLECTION SECTIONS (MANGO, VANILLA, ROSE) */}
       {sections.showCollections !== false && (
-        <section id="collections" className="py-10 sm:py-24 bg-[#FFDEC1]">
-          <div className="luxury-container space-y-6 sm:space-y-12">
+        <section id="collections" className="py-8 sm:py-14 bg-[#FFDEC1]">
+          <div className="luxury-container space-y-6 sm:space-y-9">
             <div className="text-center max-w-2xl mx-auto space-y-2">
               <p className="text-[11px] sm:text-xs uppercase tracking-[0.24em] text-[#946B4A] font-semibold">
                 Three Signature Flavour Collections
@@ -470,14 +445,14 @@ export function HomeClient({
             >
               {[0, 1].map((dup) => (
                 <div key={dup} className="flex items-center gap-8 pr-8">
-                  <span className="inline-flex items-center gap-2 text-[#FF8AA2]">
-                    <Sparkles className="w-3.5 h-3.5" /> Small-Batch Marble Tempered
+                  <span className="text-[#FF8AA2]">
+                    Small-Batch Marble Tempered
                   </span>
                   <span>•</span>
                   <span>Hand-Pitted Royal Medjool Dates</span>
                   <span>•</span>
-                  <span className="inline-flex items-center gap-2 text-[#E9B84A]">
-                    <Flame className="w-3.5 h-3.5" /> Zero Refined Sugar Added
+                  <span className="text-[#E9B84A]">
+                    Zero Refined Sugar Added
                   </span>
                   <span>•</span>
                   <span>Mango • Vanilla • Rose</span>
@@ -489,7 +464,7 @@ export function HomeClient({
             </motion.div>
           </div>
 
-          <div className="luxury-container py-10 sm:py-20 space-y-8 sm:space-y-12">
+          <div className="luxury-container py-8 sm:py-14 space-y-6 sm:space-y-10">
             {/* Editorial Header + Clean Single-Row Underline Tabs (Zero Wrapping on Mobile) */}
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <p className="text-[11px] uppercase tracking-[0.26em] text-[#946B4A] font-semibold">
@@ -596,144 +571,58 @@ export function HomeClient({
         </section>
       )}
 
-      {/* 8. OUR BRAND STORY & 9. HOW WE STARTED */}
-      {(sections.showBrandStory !== false || sections.showHowWeStarted !== false) && (
-        <section className="py-10 sm:py-24 bg-[#FFDEC1]">
-          <div className="luxury-container grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-14 items-center">
-            <div className="lg:col-span-6">
-              <div className="relative aspect-[16/10] sm:aspect-[4/3] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E3BE9E]">
+      {/* 8. CONCISE OUR STORY */}
+      {sections.showBrandStory !== false && (
+        <section className="py-8 sm:py-14 bg-[#FFDEC1]">
+          <div className="luxury-container grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-center">
+            <div className="lg:col-span-5">
+              <div className="relative aspect-[16/10] sm:aspect-[4/3] rounded-2xl overflow-hidden border border-[#E3BE9E]">
                 <Image
                   src="/images/story/cacao-craftsmanship.jpg"
                   alt="Dark Power chocolatiers tempering couverture"
                   fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 42vw"
+                  className="object-cover object-center"
                 />
               </div>
             </div>
-            <div className="lg:col-span-6 space-y-8">
-              {sections.showBrandStory !== false && (
-                <div className="space-y-3">
-                  <p className="text-xs uppercase tracking-[0.24em] text-[#946B4A] font-semibold">
-                    Our Brand Story
-                  </p>
-                  <h2 className="font-serif text-3xl text-[#472807]">
-                    {editorial.brandStoryHeading ||
-                      'An Atelier Devoted to the Art of Chocolate-Coated Dates'}
-                  </h2>
-                  <p className="text-sm sm:text-base text-[#946B4A] leading-relaxed">
-                    {editorial.brandStoryBody ||
-                      'Dark Power began with a pursuit of balance—pairing velvet Medjool dates with finely tempered chocolate and delicate botanicals.'}
-                  </p>
-                </div>
-              )}
-
-              {sections.showHowWeStarted !== false && (
-                <div className="pt-6 border-t border-[#E3BE9E] space-y-3">
-                  <p className="text-xs uppercase tracking-[0.24em] text-[#946B4A] font-semibold">
-                    How We Started
-                  </p>
-                  <h3 className="font-serif text-2xl text-[#472807]">
-                    {editorial.howWeStartedHeading ||
-                      'From One Copper Tempering Bowl to Three Signature Flavours'}
-                  </h3>
-                  <p className="text-sm sm:text-base text-[#946B4A] leading-relaxed">
-                    {editorial.howWeStartedBody ||
-                      'What started as weekend tastings among family in Mumbai grew into a dedicated chocolaterie centred on Mango, Vanilla, and Rose.'}
-                  </p>
-                  <Link
-                    href="/about"
-                    className="inline-flex items-center gap-2 pt-2 text-xs uppercase tracking-[0.18em] font-semibold text-[#7A2326] underline underline-offset-4"
-                  >
-                    Explore Our Company Timeline <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              )}
+            <div className="lg:col-span-7 space-y-4">
+              <p className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#946B4A] font-semibold">
+                Our Story
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#472807] leading-tight">
+                {editorial.brandStoryHeading ||
+                  'An Atelier Devoted to Chocolate-Coated Dates'}
+              </h2>
+              <p className="text-xs sm:text-base text-[#472807]/80 leading-relaxed max-w-2xl line-clamp-3">
+                {editorial.brandStoryBody ||
+                  'Dark Power pairs hand-pitted Royal Medjool dates with marble-tempered chocolate across three perfected flavours—Mango, Vanilla, and Rose.'}
+              </p>
+              <div className="flex flex-wrap gap-2 pt-0.5 text-[11px] sm:text-xs text-[#7A2326] font-medium">
+                <span className="px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#E3BE9E]">
+                  Hand-Pitted Royal Medjool
+                </span>
+                <span className="px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#E3BE9E]">
+                  Small-Batch Couverture
+                </span>
+                <span className="px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#E3BE9E]">
+                  Chilled Pan-India Dispatch
+                </span>
+              </div>
+              <div className="pt-1">
+                <Link
+                  href="/about"
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#7A2326] hover:text-[#472807] underline underline-offset-4 transition-colors"
+                >
+                  Read Our Full Story <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
             </div>
           </div>
         </section>
       )}
 
-      {/* 10. OUR CRAFTSMANSHIP AND PRODUCT QUALITY + 11. WHY CHOOSE US */}
-      {(sections.showCraftsmanship !== false || sections.showWhyChooseUs !== false) && (
-        <section className="py-10 sm:py-24 bg-[#472807] text-[#FFDEC1]">
-          <div className="luxury-container space-y-10 sm:space-y-14">
-            {sections.showCraftsmanship !== false && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center pb-8 sm:pb-12 border-b border-[#946B4A]/40">
-                <div className="lg:col-span-7 space-y-4">
-                  <p className="text-xs uppercase tracking-[0.24em] text-[#FF8AA2] font-semibold">
-                    Our Craftsmanship & Product Quality
-                  </p>
-                  <h2 className="font-serif text-3xl sm:text-4xl text-[#FFFDF9]">
-                    {editorial.craftsmanshipHeading ||
-                      'Small-Batch Tempering & Hand-Selected Harvests'}
-                  </h2>
-                  <p className="text-sm sm:text-base text-[#FFDEC1]/85 leading-relaxed max-w-2xl">
-                    {editorial.craftsmanshipBody ||
-                      'Each date is graded by hand, pitted individually, filled with slow-prepared centres, and enrobed in marble-tempered couverture.'}
-                  </p>
-                </div>
-                <div className="lg:col-span-5 flex lg:justify-end">
-                  <Link
-                    href="/about"
-                    className="px-7 py-3.5 bg-[#FF8AA2] text-[#472807] rounded-full text-sm tracking-wide font-semibold hover:bg-[#FFDEC1] transition-colors h-fit"
-                  >
-                    Discover Our Process
-                  </Link>
-                </div>
-              </div>
-            )}
-
-            {sections.showWhyChooseUs !== false && (
-              <div className="space-y-8">
-                <div className="max-w-xl">
-                  <p className="text-xs uppercase tracking-[0.24em] text-[#FF8AA2] font-semibold mb-2">
-                    Why Choose Us
-                  </p>
-                  <h3 className="font-serif text-2xl sm:text-3xl text-[#FFFDF9]">
-                    Quiet Restraint, Memorable Detail
-                  </h3>
-                </div>
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-                  {[
-                    {
-                      num: '01',
-                      title: 'Three Perfected Flavours',
-                      desc: 'Focused dedication to Mango, Vanilla, and Rose rather than crowded catalogues.',
-                    },
-                    {
-                      num: '02',
-                      title: 'Whole Medjool Selection',
-                      desc: 'Individually pitted whole Royal Medjool dates inspected before every batch.',
-                    },
-                    {
-                      num: '03',
-                      title: 'Marble-Tempered Snap',
-                      desc: 'Small-batch tempering delivers a clean satin sheen and balanced mouthfeel.',
-                    },
-                    {
-                      num: '04',
-                      title: 'Insulated Pan-India Delivery',
-                      desc: 'Thermal packaging and cooling packs keep every box protected in transit.',
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.num}
-                      className="p-3.5 sm:p-6 rounded-2xl bg-[#7A2326]/30 border border-[#946B4A]/45 space-y-1.5 sm:space-y-2.5"
-                    >
-                      <span className="font-serif text-base sm:text-lg text-[#FF8AA2]">{item.num}</span>
-                      <h4 className="font-serif text-sm sm:text-lg text-[#FFFDF9] leading-snug">{item.title}</h4>
-                      <p className="text-[11px] sm:text-sm text-[#FFDEC1]/85 leading-relaxed">{item.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* 13. ANIMATED CUSTOMER TESTIMONIALS & LIVE TOP REVIEWS */}
+      {/* 9. ANIMATED CUSTOMER TESTIMONIALS & LIVE TOP REVIEWS */}
       {sections.showTestimonials !== false &&
         (() => {
           const liveCards = topReviews.map((r) => ({
@@ -767,28 +656,22 @@ export function HomeClient({
 
           return (
             <section
-              className="py-14 sm:py-20 bg-[#FFDEC1] overflow-hidden"
+              className="py-8 sm:py-14 bg-[#FFFDF9] border-t border-[#E3BE9E] overflow-hidden"
               onMouseEnter={() => setReviewsPaused(true)}
               onMouseLeave={() => setReviewsPaused(false)}
             >
-              <div className="luxury-container mb-8 sm:mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div className="space-y-2">
-                  <p className="text-xs uppercase tracking-[0.24em] text-[#946B4A] font-semibold flex items-center gap-2">
-                    <motion.span
-                      animate={{ scale: [1, 1.15, 1] }}
-                      transition={{ duration: 2.5, repeat: Infinity }}
-                      className="inline-flex"
-                    >
-                      <MessageSquareQuote className="w-4 h-4 text-[#7A2326]" />
-                    </motion.span>
+              <div className="luxury-container mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="space-y-1.5">
+                  <p className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#946B4A] font-semibold flex items-center gap-2">
+                    <MessageSquareQuote className="w-4 h-4 text-[#7A2326]" />
                     Client Impressions
                   </p>
-                  <h2 className="font-serif text-3xl sm:text-4xl text-[#472807]">
+                  <h2 className="font-serif text-2xl sm:text-4xl text-[#472807]">
                     Loved by Dark Power Customers
                   </h2>
                   <p className="text-xs sm:text-sm text-[#946B4A]">
                     {totalReviewsCount > 0
-                      ? `Highlighting our top-rated tasting stories from ${totalReviewsCount} customer review${totalReviewsCount === 1 ? '' : 's'
+                      ? `Top-rated tasting notes from ${totalReviewsCount} customer review${totalReviewsCount === 1 ? '' : 's'
                       }.`
                       : 'Verified tasting notes shared by Dark Power customers across India.'}
                   </p>
@@ -796,7 +679,7 @@ export function HomeClient({
 
                 <Link
                   href="/feedback"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#FFFDF9] border border-[#E3BE9E] text-xs sm:text-sm font-semibold text-[#7A2326] hover:bg-[#7A2326] hover:text-[#FFFDF9] transition-colors self-start sm:self-auto shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#FFDEC1]/45 border border-[#E3BE9E] text-xs sm:text-sm font-semibold text-[#7A2326] hover:bg-[#7A2326] hover:text-[#FFFDF9] transition-colors self-start sm:self-auto shrink-0"
                 >
                   Read All &amp; Share Feedback <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -804,8 +687,8 @@ export function HomeClient({
 
               {/* Continuous Sliding Review Track (Pause on hover/touch) */}
               <div className="relative w-full overflow-hidden">
-                <div className="hidden sm:block pointer-events-none absolute inset-y-0 left-0 w-16 z-10 bg-gradient-to-r from-[#FFDEC1] to-transparent" />
-                <div className="hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-16 z-10 bg-gradient-to-l from-[#FFDEC1] to-transparent" />
+                <div className="hidden sm:block pointer-events-none absolute inset-y-0 left-0 w-16 z-10 bg-gradient-to-r from-[#FFFDF9] to-transparent" />
+                <div className="hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-16 z-10 bg-gradient-to-l from-[#FFFDF9] to-transparent" />
 
                 <motion.div
                   animate={reviewsPaused ? undefined : { x: ['0%', '-50%'] }}
@@ -814,51 +697,49 @@ export function HomeClient({
                     ease: 'linear',
                     repeat: Infinity,
                   }}
-                  className="flex gap-5 sm:gap-6 w-max px-4 sm:px-6"
+                  className="flex gap-4 sm:gap-6 w-max px-4 sm:px-6"
                 >
                   {[0, 1].map((dup) => (
-                    <div key={dup} className="flex gap-5 sm:gap-6 shrink-0">
+                    <div key={dup} className="flex gap-4 sm:gap-6 shrink-0">
                       {reviewCards.map((rev) => (
                         <motion.article
                           key={`${dup}-${rev.id}`}
                           whileHover={{ y: -4 }}
-                          className="w-[265px] sm:w-[360px] bg-[#FFFDF9] border border-[#E3BE9E] rounded-2xl p-4 sm:p-6 flex flex-col justify-between space-y-4 sm:space-y-5 shadow-[0_8px_24px_rgba(71,40,7,0.05)] shrink-0"
+                          className="w-[260px] sm:w-[340px] bg-[#FFDEC1]/25 border border-[#E3BE9E] rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3 sm:space-y-4 shadow-[0_6px_18px_rgba(71,40,7,0.04)] shrink-0"
                         >
-                          <div className="space-y-3">
+                          <div className="space-y-2.5">
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex gap-1">
                                 {Array.from({ length: rev.rating }).map((_, i) => (
                                   <Star
                                     key={i}
-                                    className="w-4 h-4 fill-[#FF8AA2] text-[#7A2326]"
+                                    className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-[#FF8AA2] text-[#7A2326]"
                                   />
                                 ))}
                               </div>
                               {rev.verified && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-800">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
                                   <CheckCircle2 className="w-3 h-3" /> Verified
                                 </span>
                               )}
                             </div>
                             {rev.title && (
-                              <h3 className="font-serif text-base font-semibold text-[#472807] line-clamp-1">
+                              <h3 className="font-serif text-sm sm:text-base font-semibold text-[#472807] line-clamp-1">
                                 {rev.title}
                               </h3>
                             )}
-                            <p className="text-sm text-[#946B4A] leading-relaxed italic line-clamp-4">
+                            <p className="text-xs sm:text-sm text-[#946B4A] leading-relaxed italic line-clamp-3">
                               “{rev.quote}”
                             </p>
                           </div>
 
-                          <div className="pt-4 border-t border-[#FFDEC1] flex items-center justify-between gap-2">
-                            <div className="min-w-0">
-                              <p className="font-serif text-base text-[#472807] truncate">
-                                {rev.name}
-                              </p>
-                              <p className="text-xs text-[#946B4A] truncate">
-                                {rev.city} • {rev.productName}
-                              </p>
-                            </div>
+                          <div className="pt-3 border-t border-[#E3BE9E]/70">
+                            <p className="font-serif text-sm sm:text-base text-[#472807] truncate">
+                              {rev.name}
+                            </p>
+                            <p className="text-[11px] text-[#946B4A] truncate">
+                              {rev.city} • {rev.productName}
+                            </p>
                           </div>
                         </motion.article>
                       ))}
@@ -870,112 +751,29 @@ export function HomeClient({
           );
         })()}
 
-      {/* 14. INSTAGRAM GALLERY */}
-      {sections.showInstagramGallery !== false && settings?.instagramGallery?.length ? (
-        <section className="py-10 sm:py-20 bg-[#FFFDF9] border-t border-[#E3BE9E]">
+      {/* 10. CONCISE CONCIERGE BANNER */}
+      {sections.showContactCta !== false && (
+        <section className="py-8 sm:py-12 bg-[#FFDEC1] border-t border-[#E3BE9E]">
           <div className="luxury-container">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-3 mb-6 sm:mb-10">
-              <div>
-                <p className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#946B4A] font-semibold mb-1">
-                  Atelier Journal
+            <div className="bg-[#7A2326] text-[#FFFDF9] rounded-2xl sm:rounded-3xl p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
+              <div className="space-y-1.5">
+                <p className="text-[11px] uppercase tracking-[0.2em] text-[#FF8AA2] font-semibold flex items-center gap-1.5">
+                  <Mail className="w-3.5 h-3.5" /> Concierge &amp; Bulk Gifting
                 </p>
-                <h2 className="font-serif text-2xl sm:text-3xl text-[#472807]">@darkpowerchocolates</h2>
-              </div>
-              <a
-                href={settings.socialLinks?.instagram || 'https://instagram.com'}
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs sm:text-sm font-semibold text-[#7A2326] underline underline-offset-4"
-              >
-                Follow on Instagram
-              </a>
-            </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-              {settings.instagramGallery.map((post, idx) => (
-                <div
-                  key={idx}
-                  className="group relative aspect-square rounded-2xl overflow-hidden border border-[#E3BE9E] bg-[#FFDEC1]"
-                >
-                  <Image
-                    src={post.imageUrl}
-                    alt={post.caption}
-                    fill
-                    sizes="(max-width: 768px) 50vw, 25vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#472807]/85 via-[#472807]/40 to-transparent sm:bg-[#472807]/70 sm:inset-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity p-2.5 sm:p-4 flex items-end">
-                    <p className="text-[10px] sm:text-xs text-[#FFFDF9] leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
-                      {post.caption}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {/* 15. NEWSLETTER SUBSCRIPTION & 16. CONTACT CTA */}
-      {(sections.showNewsletter !== false || sections.showContactCta !== false) && (
-        <section className="py-10 sm:py-20 bg-[#FFDEC1] border-t border-[#E3BE9E]">
-          <div className="luxury-container grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8">
-            {sections.showNewsletter !== false && (
-              <div className="lg:col-span-7 bg-[#FFFDF9] border border-[#E3BE9E] rounded-3xl p-5 sm:p-10 space-y-4 sm:space-y-5">
-                <div className="flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-[#946B4A] font-semibold">
-                  <ShieldCheck className="w-4 h-4" /> Newsletter Subscription
-                </div>
-                <h2 className="font-serif text-2xl sm:text-3xl text-[#472807]">
-                  Join the Dark Power Private Tasting List
+                <h2 className="font-serif text-xl sm:text-3xl text-[#FFFDF9]">
+                  Planning Bespoke Event or Festive Boxes?
                 </h2>
-                <p className="text-sm text-[#946B4A]">
-                  Receive fresh batch announcements and use code{' '}
-                  <strong className="text-[#7A2326]">DARKPOWER10</strong> on orders above ₹999.
+                <p className="text-xs sm:text-sm text-[#FFDEC1]/85 max-w-xl">
+                  Connect with our team for custom presentation hampers and chilled pan-India delivery.
                 </p>
-                <form
-                  onSubmit={handleNewsletter}
-                  className="flex flex-col sm:flex-row gap-3 pt-1"
-                >
-                  <input
-                    type="email"
-                    required
-                    value={newsletterEmail}
-                    onChange={(e) => setNewsletterEmail(e.target.value)}
-                    placeholder="Your email address"
-                    className="flex-1 px-5 py-3 bg-[#FFF8F2] border border-[#E3BE9E] rounded-full text-sm text-[#472807] focus:outline-none focus:border-[#7A2326]"
-                  />
-                  <button
-                    type="submit"
-                    disabled={subscribing}
-                    className="px-7 py-3 bg-[#7A2326] text-[#FFFDF9] rounded-full text-sm tracking-wide font-semibold hover:bg-[#472807] transition-colors"
-                  >
-                    {subscribing ? 'Joining...' : 'Subscribe'}
-                  </button>
-                </form>
               </div>
-            )}
-
-            {sections.showContactCta !== false && (
-              <div className="lg:col-span-5 bg-[#7A2326] text-[#FFFDF9] rounded-3xl p-5 sm:p-10 flex flex-col justify-between space-y-5 sm:space-y-6">
-                <div className="space-y-3">
-                  <p className="text-xs uppercase tracking-[0.22em] text-[#FF8AA2] font-semibold flex items-center gap-2">
-                    <Mail className="w-4 h-4" /> Concierge Assistance
-                  </p>
-                  <h2 className="font-serif text-2xl sm:text-3xl text-[#FFFDF9]">
-                    Planning Bespoke Event Boxes?
-                  </h2>
-                  <p className="text-sm text-[#FFDEC1]/90 leading-relaxed">
-                    Connect with our Mumbai atelier for custom presentation boxes, bulk tasting
-                    orders, or delivery concierge across India.
-                  </p>
-                </div>
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#FF8AA2] text-[#472807] rounded-full text-sm tracking-wide font-semibold hover:bg-[#FFDEC1] transition-colors w-full sm:w-fit"
-                >
-                  Contact Our Concierge <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            )}
+              <Link
+                href="/contact"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#FFFDF9] text-[#7A2326] rounded-full text-xs sm:text-sm font-semibold hover:bg-[#FFDEC1] transition-colors w-full md:w-auto shrink-0"
+              >
+                Contact Us <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
         </section>
       )}
