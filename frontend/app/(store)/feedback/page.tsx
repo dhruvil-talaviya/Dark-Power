@@ -166,74 +166,67 @@ function FeedbackContent() {
 
   return (
     <main className="bg-[#FFDEC1] text-[#472807]">
-      <section className="relative overflow-hidden bg-[#472807] text-[#FFFDF9]">
-        <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[#E9B84A]/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-[#FF8AA2]/10 blur-3xl" />
-        <div className="luxury-container relative grid grid-cols-1 items-center gap-10 py-12 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:py-24">
-          <div className="lg:col-span-7">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E9B84A]/45 bg-[#FFFDF9]/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E9B84A]">
-              <Sparkles className="h-3.5 w-3.5" /> The tasting journal
-            </div>
-            <h1 className="max-w-3xl font-serif text-4xl leading-[1.02] text-[#FFFDF9] sm:text-6xl lg:text-7xl">
-              Every box has a story.
-            </h1>
-            <p className="mt-5 max-w-2xl text-sm leading-7 text-[#FFDEC1]/80 sm:text-lg sm:leading-8">
-              Discover honest tasting notes from the Dark Power community, then leave your own
-              note for the next chocolate-date lover.
+      <section className="bg-[#FFFDF9] border-b border-[#E3BE9E]">
+        <div className="luxury-container py-8 sm:py-14 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-center">
+          <div className="lg:col-span-8 space-y-3 sm:space-y-4">
+            <p className="text-[11px] sm:text-xs uppercase tracking-[0.24em] text-[#946B4A] font-semibold">
+              Customer Reviews &amp; Tasting Notes
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <h1 className="font-serif text-3xl sm:text-5xl lg:text-[52px] text-[#472807] leading-[1.12]">
+              Stories Behind Every Box
+            </h1>
+            <p className="max-w-2xl text-xs sm:text-base leading-relaxed text-[#946B4A]">
+              Read honest tasting notes from customers across India, or add your own impressions
+              for our Mango, Vanilla, and Rose creations.
+            </p>
+            <div className="pt-1 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={scrollToReviewForm}
-                className="inline-flex items-center gap-2 rounded-full bg-[#E9B84A] px-5 py-3 text-sm font-semibold text-[#472807] transition-transform hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 rounded-full bg-[#7A2326] px-6 py-3 text-xs sm:text-sm font-semibold text-[#FFFDF9] transition-colors hover:bg-[#472807]"
               >
-                Share your tasting note <ArrowRight className="h-4 w-4" />
+                Share Your Tasting Note <ArrowRight className="h-4 w-4" />
               </button>
-              <span className="text-xs text-[#FFDEC1]/65">No account required</span>
+              <span className="text-xs text-[#946B4A]">No account required</span>
             </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="rounded-[2rem] border border-[#FFFDF9]/15 bg-[#FFFDF9]/10 p-5 shadow-[0_24px_70px_rgba(0,0,0,0.16)] backdrop-blur-sm sm:p-7">
-              <div className="flex items-start justify-between gap-4 border-b border-[#FFFDF9]/15 pb-5">
+          <div className="lg:col-span-4">
+            <div className="rounded-2xl border border-[#E3BE9E] bg-[#FFDEC1]/25 p-5 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-[#E3BE9E] pb-4">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E9B84A]">
-                    Community score
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#946B4A]">
+                    Average Rating
                   </p>
-                  <div className="mt-2 flex items-end gap-2">
-                    <span className="font-serif text-5xl leading-none text-[#FFFDF9]">
+                  <div className="mt-1 flex items-baseline gap-1.5">
+                    <span className="font-serif text-4xl leading-none text-[#472807]">
                       {summary.averageRating.toFixed(1)}
                     </span>
-                    <span className="pb-1 text-xs text-[#FFDEC1]/70">out of 5</span>
+                    <span className="text-xs text-[#946B4A]">/ 5.0</span>
                   </div>
                 </div>
-                <div className="flex gap-1 pt-1" aria-label={`${summary.averageRating.toFixed(1)} out of 5 stars`}>
+                <div
+                  className="flex gap-1"
+                  aria-label={`${summary.averageRating.toFixed(1)} out of 5 stars`}
+                >
                   {Array.from({ length: 5 }).map((_, index) => (
-                    <Star key={index} className="h-4 w-4 fill-[#FF8AA2] text-[#FF8AA2]" />
+                    <Star key={index} className="h-4 w-4 fill-[#7A2326] text-[#7A2326]" />
                   ))}
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-5 sm:grid-cols-3">
-                <div>
-                  <p className="font-serif text-2xl text-[#FFFDF9]">{summary.totalReviews}</p>
-                  <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-[#FFDEC1]/65">
-                    Tasting notes
-                  </p>
+              <dl className="divide-y divide-[#E3BE9E]/70 text-xs sm:text-sm">
+                <div className="flex items-center justify-between py-2">
+                  <dt className="text-[#946B4A] font-medium">Published Notes</dt>
+                  <dd className="font-serif text-base text-[#472807] font-semibold">
+                    {summary.totalReviews}
+                  </dd>
                 </div>
-                <div>
-                  <p className="font-serif text-2xl text-[#FFFDF9]">3</p>
-                  <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-[#FFDEC1]/65">
-                    Signature flavours
-                  </p>
+                <div className="flex items-center justify-between pt-2">
+                  <dt className="text-[#946B4A] font-medium">Collections</dt>
+                  <dd className="text-[#472807] font-medium">Mango • Vanilla • Rose</dd>
                 </div>
-                <div className="col-span-2 sm:col-span-1">
-                  <p className="font-serif text-2xl text-[#FFFDF9]">Pan-India</p>
-                  <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-[#FFDEC1]/65">
-                    Customer voices
-                  </p>
-                </div>
-              </div>
+              </dl>
             </div>
           </div>
         </div>
