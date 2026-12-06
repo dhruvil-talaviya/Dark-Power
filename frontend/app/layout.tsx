@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
 import { API_BASE_URL, SITE_URL } from '@/lib/api';
 import { SEOSettings } from '@/types';
@@ -157,6 +158,7 @@ export default async function RootLayout({
         )}
 
         {children}
+        <SpeedInsights />
       </body>
     </html>
   );
