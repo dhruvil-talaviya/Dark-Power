@@ -130,7 +130,7 @@ export function Header() {
         )}
 
         {/* Main Navigation */}
-        <div className="luxury-container h-[66px] sm:h-[88px] grid grid-cols-3 lg:flex items-center justify-between gap-2 sm:gap-4">
+        <div className="luxury-container min-h-[68px] sm:h-[88px] py-1.5 sm:py-0 grid grid-cols-[auto_1fr_auto] lg:flex items-center justify-between gap-2 sm:gap-4">
             <div className="flex items-center justify-start lg:hidden">
               <button
                 type="button"
@@ -144,11 +144,11 @@ export function Header() {
 
             <Link
               href="/"
-              className="inline-flex flex-col items-center justify-center shrink-0 py-1 justify-self-center lg:justify-self-auto"
+              className="inline-flex flex-col items-center justify-center min-w-0 py-1 justify-self-center lg:justify-self-auto px-1"
               aria-label={`${settings?.brandName || 'Dark Power'} Home`}
             >
               <DarkPowerLogo size="sm" />
-              <span className="font-sans font-semibold text-[7.5px] sm:text-[9px] tracking-[0.18em] sm:tracking-[0.22em] text-[#946B4A] uppercase mt-1 leading-none whitespace-nowrap max-w-[140px] sm:max-w-[260px] truncate">
+              <span className="font-sans font-semibold text-[7px] sm:text-[9px] tracking-[0.11em] sm:tracking-[0.22em] text-[#946B4A] uppercase mt-1 leading-tight text-center">
                 {settings?.slogan?.trim() || 'Luxury Chocolate Dates'}
               </span>
             </Link>
@@ -394,7 +394,7 @@ export function Header() {
               <div className="flex items-center justify-between pb-4 border-b border-[#E3BE9E]">
                 <div className="inline-flex flex-col items-center">
                   <DarkPowerLogo size="sm" />
-                  <span className="font-sans font-semibold text-[8px] tracking-[0.2em] text-[#946B4A] uppercase mt-1 leading-none max-w-[170px] truncate">
+                  <span className="font-sans font-semibold text-[7.5px] tracking-[0.14em] text-[#946B4A] uppercase mt-1 leading-snug text-center">
                     {settings?.slogan?.trim() || 'Luxury Chocolate Dates'}
                   </span>
                 </div>

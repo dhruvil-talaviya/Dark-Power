@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Heart,
   Mail,
+  MessageCircle,
   Minus,
   Plus,
   ShieldCheck,
@@ -408,9 +409,9 @@ export function ProductDetailClient({
                   type="button"
                   disabled={adding || !selectedVariant || selectedVariant.stock <= 0}
                   onClick={() => handleAddToCart(false)}
-                  className="flex-1 min-w-[160px] h-12 bg-[#7A2326] text-[#FFFDF9] rounded-full text-sm tracking-wide font-semibold hover:bg-[#472807] transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full sm:w-auto sm:flex-1 min-w-[160px] min-h-[48px] px-6 py-3 bg-[#7A2326] text-[#FFFDF9] rounded-full text-sm tracking-wide font-semibold hover:bg-[#472807] transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-50"
                 >
-                  <ShoppingBag className="w-4 h-4" />
+                  <ShoppingBag className="w-4 h-4 shrink-0" />
                   {adding ? 'Adding...' : 'Add to Bag'}
                 </button>
 
@@ -418,7 +419,7 @@ export function ProductDetailClient({
                   type="button"
                   disabled={adding || !selectedVariant || selectedVariant.stock <= 0}
                   onClick={() => handleAddToCart(true)}
-                  className="h-12 px-7 bg-[#946B4A] text-[#472807] rounded-full text-sm tracking-wide font-semibold hover:bg-[#472807] hover:text-[#FFFDF9] transition-colors disabled:opacity-50"
+                  className="w-full sm:w-auto min-h-[48px] px-7 py-3 bg-[#946B4A] text-[#472807] rounded-full text-sm tracking-wide font-semibold hover:bg-[#472807] hover:text-[#FFFDF9] transition-colors disabled:opacity-50"
                 >
                   Buy Now
                 </button>
@@ -443,13 +444,14 @@ export function ProductDetailClient({
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 min-w-[190px] h-12 px-7 bg-[#7A2326] text-[#FFFDF9] rounded-full text-sm tracking-wide font-semibold hover:bg-[#472807] transition-colors inline-flex items-center justify-center"
+                className="w-full sm:w-auto sm:flex-1 min-h-[48px] px-7 py-3 bg-[#7A2326] text-[#FFFDF9] rounded-full text-sm tracking-wide font-semibold hover:bg-[#472807] transition-colors inline-flex items-center justify-center gap-2 shadow-sm"
               >
-                Order on WhatsApp
+                <MessageCircle className="w-4 h-4 shrink-0" />
+                <span>Order on WhatsApp</span>
               </a>
               <Link
                 href="/contact"
-                className="h-12 px-7 border border-[#7A2326] text-[#7A2326] rounded-full text-sm tracking-wide font-semibold hover:bg-[#FFDEC1] transition-colors inline-flex items-center justify-center"
+                className="w-full sm:w-auto min-h-[48px] px-7 py-3 border border-[#7A2326] text-[#7A2326] rounded-full text-sm tracking-wide font-semibold hover:bg-[#FFDEC1] transition-colors inline-flex items-center justify-center"
               >
                 Contact Us
               </Link>
