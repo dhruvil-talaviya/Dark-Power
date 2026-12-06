@@ -12,10 +12,18 @@ import {
   WebsiteSettings,
 } from '../models';
 import { AppError } from '../utils/AppError';
+import { getCachedBootstrap, setCachedBootstrap } from '../utils/bootstrapCache';
 import { asyncHandler } from '../utils/helpers';
 import { notificationService } from '../services/notificationService';
 
 export const getStorefrontBootstrap = asyncHandler(async (_req: Request, res: Response) => {
+  const cachedData = getCachedBootstrap<Record<string, unknown>>();
+  if (cachedData) {
+    res.setHeader('Cache-Control', 'public, max-age=10, stale-while-revalidate=30');
+    res.json({ success: true, data: cachedData });
+    return;
+  }
+
   const [settings, seo, banners, categories, faqs, bestSellers, featured, topReviews, totalReviewsCount] =
     await Promise.all([
       WebsiteSettings.findOne({ key: 'global' }).lean(),
@@ -60,20 +68,23 @@ export const getStorefrontBootstrap = asyncHandler(async (_req: Request, res: Re
       variants: variantsByProduct.get(String(p._id)) || [],
     }));
 
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  const responseData = {
+    settings,
+    seo,
+    banners,
+    categories,
+    faqs,
+    bestSellers: attachVariants(bestSellers),
+    featured: attachVariants(featured),
+    topReviews,
+    totalReviewsCount,
+  };
+
+  setCachedBootstrap(responseData);
+  res.setHeader('Cache-Control', 'public, max-age=10, stale-while-revalidate=30');
   res.json({
     success: true,
-    data: {
-      settings,
-      seo,
-      banners,
-      categories,
-      faqs,
-      bestSellers: attachVariants(bestSellers),
-      featured: attachVariants(featured),
-      topReviews,
-      totalReviewsCount,
-    },
+    data: responseData,
   });
 });
 

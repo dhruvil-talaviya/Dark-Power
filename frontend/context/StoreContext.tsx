@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
 import {
@@ -102,7 +102,13 @@ export function StoreProvider({
     }
   }, []);
 
+  const hasSkippedInitialSync = useRef(Boolean(initialSettings));
+
   useEffect(() => {
+    if (hasSkippedInitialSync.current) {
+      hasSkippedInitialSync.current = false;
+      return;
+    }
     void refreshSettings();
   }, [pathname, refreshSettings]);
 

@@ -17,6 +17,7 @@ import {
 import { Banner, Category, FAQ, Product, Review, WebsiteSettings } from '@/types';
 import { apiFetch, formatINR } from '@/lib/api';
 import { useStore } from '@/context/StoreContext';
+import { LazyVideo } from '@/components/ui/LazyVideo';
 
 interface HomeClientProps {
   settings: WebsiteSettings | null;
@@ -233,50 +234,73 @@ export function HomeClient({
         onMouseLeave={() => setCarouselPaused(false)}
       >
         <div className={`relative w-full ${heroHeightClass} overflow-hidden`}>
-          {(carouselEnabled ? effectiveSlides : [effectiveSlides[0]]).map((slide, idx) => {
-            const isActive = idx === activeSlideIndex;
-            const slideOffset =
-              animationStyle === 'slide'
-                ? idx === activeSlideIndex
-                  ? '0%'
-                  : idx < activeSlideIndex
-                    ? '-4%'
-                    : '4%'
-                : '0%';
+          {(() => {
+            const visibleSlides = carouselEnabled ? effectiveSlides : [effectiveSlides[0]];
+            const len = visibleSlides.length;
+            const nextSlideIdx = (activeSlideIndex + 1) % len;
+            const prevSlideIdx = (activeSlideIndex - 1 + len) % len;
 
-            return (
-              <motion.div
-                key={`${slide.imageUrl}-${idx}`}
-                initial={false}
-                animate={{
-                  opacity: isActive ? 1 : 0,
-                  scale:
-                    animationStyle === 'kenburns'
-                      ? isActive
-                        ? 1.05
-                        : 1.0
-                      : 1.0,
-                  x: slideOffset,
-                }}
-                transition={{
-                  opacity: { duration: 0.9, ease: 'easeInOut' },
-                  scale: {
-                    duration: isActive ? autoPlayMs / 1000 + 1.0 : 0.6,
-                    ease: 'linear',
-                  },
-                  x: { duration: 0.85, ease: 'easeOut' },
-                }}
-                style={{ zIndex: isActive ? 2 : 1 }}
-                className="absolute inset-0 pointer-events-none select-none overflow-hidden"
-              >
-                <img
-                  src={slide.imageUrl}
-                  alt={slide.caption || 'Dark Power Luxury Chocolate Dates'}
-                  className="w-full h-full object-cover object-center block"
-                />
-              </motion.div>
-            );
-          })}
+            return visibleSlides.map((slide, idx) => {
+              const isActive = idx === activeSlideIndex;
+              const shouldRenderMedia =
+                idx === 0 || isActive || idx === nextSlideIdx || idx === prevSlideIdx;
+              const isVideoSlide = /\.(mp4|webm|ogg|mov)(\?|$)/i.test(slide.imageUrl || '');
+              const slideOffset =
+                animationStyle === 'slide'
+                  ? idx === activeSlideIndex
+                    ? '0%'
+                    : idx < activeSlideIndex
+                      ? '-4%'
+                      : '4%'
+                  : '0%';
+
+              return (
+                <motion.div
+                  key={`${slide.imageUrl}-${idx}`}
+                  initial={false}
+                  animate={{
+                    opacity: isActive ? 1 : 0,
+                    scale:
+                      animationStyle === 'kenburns'
+                        ? isActive
+                          ? 1.05
+                          : 1.0
+                        : 1.0,
+                    x: slideOffset,
+                  }}
+                  transition={{
+                    opacity: { duration: 0.9, ease: 'easeInOut' },
+                    scale: {
+                      duration: isActive ? autoPlayMs / 1000 + 1.0 : 0.6,
+                      ease: 'linear',
+                    },
+                    x: { duration: 0.85, ease: 'easeOut' },
+                  }}
+                  style={{ zIndex: isActive ? 2 : 1 }}
+                  className="absolute inset-0 pointer-events-none select-none overflow-hidden"
+                >
+                  {shouldRenderMedia &&
+                    (isVideoSlide ? (
+                      <LazyVideo
+                        src={slide.imageUrl}
+                        eager={idx === 0}
+                        aria-label={slide.caption || 'Dark Power Luxury Chocolate Dates'}
+                        className="w-full h-full object-cover object-center block"
+                      />
+                    ) : (
+                      <img
+                        src={slide.imageUrl}
+                        alt={slide.caption || 'Dark Power Luxury Chocolate Dates'}
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        fetchPriority={idx === 0 ? 'high' : 'low'}
+                        className="w-full h-full object-cover object-center block"
+                      />
+                    ))}
+                </motion.div>
+              );
+            });
+          })()}
         </div>
       </section>
 
@@ -524,6 +548,8 @@ export function HomeClient({
                     transition={{ duration: 0.7, ease: 'easeOut' }}
                     src={activeTaste.image}
                     alt={activeTaste.headline}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover object-center block"
                   />
                 </div>

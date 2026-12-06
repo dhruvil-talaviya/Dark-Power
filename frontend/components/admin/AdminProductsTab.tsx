@@ -895,6 +895,9 @@ export function AdminProductsTab() {
                   </label>
                 </div>
               </div>
+              <p className="text-[11px] text-[#946B4A]">
+                Supports JPG, PNG, or WebP up to 8 MB (automatically compressed to ≤ 2 MB WebP for fast page loads).
+              </p>
               {uploadError && (
                 <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
                   {uploadError}

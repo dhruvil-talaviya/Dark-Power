@@ -52,10 +52,17 @@ import { requireAdminAuth, requireAdminPermission } from '../middleware/auth';
 import { validate } from '../middleware/validate';
 import { couponSchema, updateOrderStatusSchema } from '../validators/schemas';
 import { uploadMiddleware } from '../services/mediaService';
+import { invalidateBootstrapCache } from '../utils/bootstrapCache';
 
 const router = Router();
 
 router.use(requireAdminAuth);
+router.use((req, res, next) => {
+  if (req.method !== 'GET') {
+    res.on('finish', invalidateBootstrapCache);
+  }
+  next();
+});
 
 // Overview
 router.get('/overview', getDashboardOverview);

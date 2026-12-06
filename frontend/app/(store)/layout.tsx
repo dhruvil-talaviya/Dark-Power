@@ -3,20 +3,12 @@ import { StoreProvider } from '@/context/StoreContext';
 import { Header } from '@/components/store/Header';
 import { Footer } from '@/components/store/Footer';
 import { CartDrawer } from '@/components/store/CartDrawer';
-import { API_BASE_URL } from '@/lib/api';
+import { getStorefrontBootstrap } from '@/lib/bootstrap';
 import { WebsiteSettings } from '@/types';
 
 async function getInitialSettings(): Promise<WebsiteSettings | null> {
-  try {
-    const res = await fetch(`${API_BASE_URL}/storefront/bootstrap`, {
-      cache: 'no-store',
-    });
-    if (!res.ok) return null;
-    const json = (await res.json()) as { data?: { settings?: WebsiteSettings } };
-    return json.data?.settings || null;
-  } catch {
-    return null;
-  }
+  const data = await getStorefrontBootstrap();
+  return data?.settings || null;
 }
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {

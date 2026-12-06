@@ -51,7 +51,9 @@ export async function uploadProductImage(
         {
           folder,
           resource_type: 'image',
-          transformation: [{ quality: 'auto', fetch_format: 'auto' }],
+          transformation: [
+            { width: 1600, height: 1600, crop: 'limit', quality: 'auto:good', fetch_format: 'auto' },
+          ],
         },
         (err, result) => {
           if (err || !result) return reject(err || new Error('Cloudinary upload failed'));

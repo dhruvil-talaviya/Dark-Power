@@ -2,21 +2,14 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
-import { API_BASE_URL, SITE_URL } from '@/lib/api';
+import { SITE_URL } from '@/lib/api';
+import { getStorefrontBootstrap } from '@/lib/bootstrap';
 import { SEOSettings } from '@/types';
 import { JsonLd } from '@/components/store/JsonLd';
 
 async function getGlobalSeo(): Promise<SEOSettings | null> {
-  try {
-    const res = await fetch(`${API_BASE_URL}/storefront/bootstrap`, {
-      cache: 'no-store',
-    });
-    if (!res.ok) return null;
-    const json = (await res.json()) as { data?: { seo?: SEOSettings } };
-    return json.data?.seo || null;
-  } catch {
-    return null;
-  }
+  const data = await getStorefrontBootstrap();
+  return data?.seo || null;
 }
 
 export async function generateMetadata(): Promise<Metadata> {

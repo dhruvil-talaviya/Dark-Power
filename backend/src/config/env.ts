@@ -60,7 +60,7 @@ export const env = {
     apiSecret: process.env.CLOUDINARY_API_SECRET || '',
   },
 
-  uploadMaxFileSizeMb: Math.max(5, Number(process.env.UPLOAD_MAX_FILE_SIZE_MB) || 15),
+  uploadMaxFileSizeMb: Math.min(5, Math.max(1, Number(process.env.UPLOAD_MAX_FILE_SIZE_MB) || 2)),
 
   email: {
     provider: (process.env.EMAIL_PROVIDER || 'smtp') as 'resend' | 'smtp',
