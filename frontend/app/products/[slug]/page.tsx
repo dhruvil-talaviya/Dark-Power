@@ -10,7 +10,10 @@ export const dynamic = 'force-dynamic';
 
 async function fetchProductDetail(slug: string) {
   try {
-    const res = await fetch(`${API_BASE_URL}/products/${slug}`, { cache: 'no-store' });
+    const res = await fetch(`${API_BASE_URL}/products/${slug}`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4500),
+    });
     if (!res.ok) return null;
     const json = (await res.json()) as {
       data?: { product: Product; reviews: Review[]; relatedProducts: Product[] };
@@ -71,7 +74,9 @@ export default async function ProductDetailPage({
     '@type': 'Product',
     name: p.name,
     description: p.shortDescription,
-    image: p.images?.map((i) => `${SITE_URL}${i.url}`),
+    image: p.images?.map((i) =>
+      i.url?.startsWith('http') ? i.url : `${SITE_URL}${i.url}`
+    ),
     sku: defaultVariant?.sku || p.slug.toUpperCase(),
     brand: { '@type': 'Brand', name: 'Dark Power' },
     offers: {

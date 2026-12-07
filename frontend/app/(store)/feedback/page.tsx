@@ -19,6 +19,7 @@ import {
 import { apiFetch } from '@/lib/api';
 import { Product, Review } from '@/types';
 import { useStore } from '@/context/StoreContext';
+import { BrandLoader } from '@/components/store/BrandLoader';
 import { LuxurySelect } from '@/components/ui/LuxurySelect';
 
 interface ReviewSummary {
@@ -165,7 +166,7 @@ function FeedbackContent() {
   };
 
   return (
-    <main className="bg-[#FFDEC1] text-[#472807]">
+    <div className="bg-[#FFDEC1] text-[#472807]">
       <section className="bg-[#FFFDF9] border-b border-[#E3BE9E]">
         <div className="luxury-container py-8 sm:py-14 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-center">
           <div className="lg:col-span-8 space-y-3 sm:space-y-4">
@@ -417,7 +418,7 @@ function FeedbackContent() {
             )}
           </div>
 
-          <aside id="review-form" className="scroll-mt-24 lg:col-span-5 lg:sticky lg:top-28">
+          <aside id="review-form" className="scroll-mt-32 lg:col-span-5 lg:sticky lg:top-32">
             <form
               onSubmit={handleSubmit}
               aria-busy={submitting}
@@ -595,19 +596,13 @@ function FeedbackContent() {
           </aside>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 
 export default function FeedbackPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-[60vh] items-center justify-center bg-[#FFDEC1] px-6 text-sm text-[#946B4A]">
-          Loading customer feedback...
-        </div>
-      }
-    >
+    <Suspense fallback={<BrandLoader label="Loading customer feedback" />}>
       <FeedbackContent />
     </Suspense>
   );

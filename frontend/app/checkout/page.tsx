@@ -965,7 +965,7 @@ export default function CheckoutPage() {
         {/* Order Summary Sidebar */}
         {step !== 5 && (
           <aside className="lg:col-span-5">
-            <div className="bg-[#FFDEC1] border border-[#E3BE9E] p-6 space-y-5 sticky top-28">
+            <div className="bg-[#FFDEC1] border border-[#E3BE9E] p-6 space-y-5 lg:sticky lg:top-32">
               <h3 className="font-serif text-xl text-[#472807] border-b border-[#E3BE9E] pb-3">
                 Order Summary ({cart.items.length})
               </h3>

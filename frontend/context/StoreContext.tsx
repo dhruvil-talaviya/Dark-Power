@@ -112,48 +112,51 @@ export function StoreProvider({
     void refreshSettings();
   }, [pathname, refreshSettings]);
 
+  const allowAuth = Boolean(settings?.storefrontControls?.enableCustomerAuth);
+  const allowCart = Boolean(settings?.storefrontControls?.enableCart);
+  const settingsLoaded = Boolean(settings);
+
   useEffect(() => {
+    if (settingsLoaded) return;
     let active = true;
-    const initStore = async () => {
-      let currentSettings = settings;
-      if (!currentSettings) {
-        try {
-          const res = await apiFetch<{ settings: WebsiteSettings }>('/storefront/bootstrap');
-          currentSettings = res.settings;
-          if (active) setSettings(res.settings);
-        } catch {
-          return;
-        }
-      }
-
-      const allowAuth = Boolean(currentSettings?.storefrontControls?.enableCustomerAuth);
-      const allowCart = Boolean(currentSettings?.storefrontControls?.enableCart);
-
-      if (allowAuth) {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('mt_customer_token') : null;
-        if (token) {
-          apiFetch<UserProfile>('/auth/me')
-            .then((u) => {
-              if (!active) return;
-              setUser(u);
-              void fetchWishlist();
-            })
-            .catch(() => {
-              localStorage.removeItem('mt_customer_token');
-            });
-        }
-      }
-
-      if (allowCart) {
-        void refreshCart();
-      }
-    };
-
-    void initStore();
+    apiFetch<{ settings: WebsiteSettings }>('/storefront/bootstrap')
+      .then((res) => {
+        if (active && res?.settings) setSettings(res.settings);
+      })
+      .catch(() => {
+        // Keep defaults cleanly if backend is unreachable
+      });
     return () => {
       active = false;
     };
-  }, [fetchWishlist, refreshCart, settings]);
+  }, [settingsLoaded]);
+
+  useEffect(() => {
+    let active = true;
+
+    if (allowAuth) {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('mt_customer_token') : null;
+      if (token) {
+        apiFetch<UserProfile>('/auth/me')
+          .then((u) => {
+            if (!active) return;
+            setUser(u);
+            void fetchWishlist();
+          })
+          .catch(() => {
+            localStorage.removeItem('mt_customer_token');
+          });
+      }
+    }
+
+    if (allowCart) {
+      void refreshCart();
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [allowAuth, allowCart, fetchWishlist, refreshCart]);
 
   useEffect(() => {
     const refresh = () => {

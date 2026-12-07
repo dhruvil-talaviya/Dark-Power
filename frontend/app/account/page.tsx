@@ -20,6 +20,7 @@ import { useStore } from '@/context/StoreContext';
 import { API_BASE_URL, apiFetch, formatINR } from '@/lib/api';
 import { Address, Product, UserProfile } from '@/types';
 import { ProductCard } from '@/components/store/ProductCard';
+import { BrandLoader } from '@/components/store/BrandLoader';
 
 interface OrderRecord {
   _id: string;
@@ -686,7 +687,7 @@ function AccountContent() {
 
 export default function AccountPage() {
   return (
-    <Suspense fallback={<div className="luxury-container py-16">Loading account...</div>}>
+    <Suspense fallback={<BrandLoader label="Loading customer account" />}>
       <AccountContent />
     </Suspense>
   );

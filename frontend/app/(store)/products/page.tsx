@@ -6,6 +6,7 @@ import { Search, X } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { Product } from '@/types';
 import { ProductCard } from '@/components/store/ProductCard';
+import { BrandLoader } from '@/components/store/BrandLoader';
 import { LuxurySelect } from '@/components/ui/LuxurySelect';
 
 const SORT_OPTIONS = [
@@ -242,13 +243,7 @@ function ProductsContent() {
 
 export default function ProductsPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="luxury-container py-16 text-sm text-[#946B4A]">
-          Loading Dark Power products...
-        </div>
-      }
-    >
+    <Suspense fallback={<BrandLoader label="Loading Dark Power products" />}>
       <ProductsContent />
     </Suspense>
   );

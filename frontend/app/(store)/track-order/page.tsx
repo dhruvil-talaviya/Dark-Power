@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle2, Package, Search, Truck } from 'lucide-react';
 import { apiFetch, formatINR } from '@/lib/api';
+import { BrandLoader } from '@/components/store/BrandLoader';
 
 interface TrackResult {
   order: {
@@ -171,7 +172,7 @@ function TrackOrderContent() {
 
 export default function TrackOrderPage() {
   return (
-    <Suspense fallback={<div className="luxury-container py-16">Loading tracker...</div>}>
+    <Suspense fallback={<BrandLoader label="Loading order tracker" />}>
       <TrackOrderContent />
     </Suspense>
   );

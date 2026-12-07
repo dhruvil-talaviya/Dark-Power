@@ -14,7 +14,10 @@ export const metadata: Metadata = {
 export default async function FaqsPage() {
   let faqs: FAQ[] = [];
   try {
-    const res = await fetch(`${API_BASE_URL}/faqs`, { cache: 'no-store' });
+    const res = await fetch(`${API_BASE_URL}/faqs`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4500),
+    });
     if (res.ok) {
       const json = (await res.json()) as { data?: FAQ[] };
       faqs = json.data || [];

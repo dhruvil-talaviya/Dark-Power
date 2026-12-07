@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
 import {
   Facebook,
   Instagram,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { apiFetch } from '@/lib/api';
+import { isFooterLinkActive } from '@/lib/navigation';
 import { DarkPowerLogo } from './DarkPowerLogo';
 
 function XIcon({ className = 'w-4 h-4' }: { className?: string }) {
@@ -25,7 +27,13 @@ function XIcon({ className = 'w-4 h-4' }: { className?: string }) {
   );
 }
 
-export function Footer() {
+function FooterContent({
+  pathname,
+  currentFlavour,
+}: {
+  pathname: string;
+  currentFlavour: string | null;
+}) {
   const { settings, showToast } = useStore();
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -189,13 +197,30 @@ export function Footer() {
             Products
           </h4>
           <ul className="space-y-2.5 text-sm text-[#FFDEC1]/85">
-            {shopLinks.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className="hover:text-[#FFFDF9] transition-colors">
-                  {l.label}
-                </Link>
-              </li>
-            ))}
+            {shopLinks.map((l) => {
+              const active = pathname ? isFooterLinkActive(l.href, pathname, currentFlavour) : false;
+              return (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={
+                      active
+                        ? 'inline-flex items-center gap-2 font-semibold text-[#D9AE61] underline underline-offset-4 decoration-[#D9AE61]/75'
+                        : 'hover:text-[#FFFDF9] transition-colors'
+                    }
+                  >
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 rounded-full bg-[#D9AE61] shrink-0"
+                      />
+                    )}
+                    <span>{l.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
 
@@ -204,13 +229,30 @@ export function Footer() {
             Explore
           </h4>
           <ul className="space-y-2.5 text-sm text-[#FFDEC1]/85">
-            {companyLinks.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className="hover:text-[#FFFDF9] transition-colors">
-                  {l.label}
-                </Link>
-              </li>
-            ))}
+            {companyLinks.map((l) => {
+              const active = pathname ? isFooterLinkActive(l.href, pathname, currentFlavour) : false;
+              return (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={
+                      active
+                        ? 'inline-flex items-center gap-2 font-semibold text-[#D9AE61] underline underline-offset-4 decoration-[#D9AE61]/75'
+                        : 'hover:text-[#FFFDF9] transition-colors'
+                    }
+                  >
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 rounded-full bg-[#D9AE61] shrink-0"
+                      />
+                    )}
+                    <span>{l.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
 
@@ -225,15 +267,31 @@ export function Footer() {
                 'Hand-tempered in small batches. Store cool & dry (16°C–20°C).'}
             </p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-[#FFDEC1]/85">
-              {policyLinks.map((policy) => (
-                <Link
-                  key={policy.href}
-                  href={policy.href}
-                  className="min-w-0 break-words leading-snug hover:text-[#FF8AA2] transition-colors"
-                >
-                  {policy.label}
-                </Link>
-              ))}
+              {policyLinks.map((policy) => {
+                const active = pathname
+                  ? isFooterLinkActive(policy.href, pathname, currentFlavour)
+                  : false;
+                return (
+                  <Link
+                    key={policy.href}
+                    href={policy.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`min-w-0 break-words leading-snug transition-colors ${
+                      active
+                        ? 'inline-flex items-center gap-1.5 font-semibold text-[#D9AE61] underline underline-offset-4 decoration-[#D9AE61]/75'
+                        : 'hover:text-[#FF8AA2]'
+                    }`}
+                  >
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 rounded-full bg-[#D9AE61] shrink-0"
+                      />
+                    )}
+                    <span>{policy.label}</span>
+                  </Link>
+                );
+              })}
             </div>
           </div>
 
@@ -277,5 +335,19 @@ export function Footer() {
         </div>
       </div>
     </footer>
+  );
+}
+
+function FooterWithParams() {
+  const pathname = usePathname() || '/';
+  const searchParams = useSearchParams();
+  return <FooterContent pathname={pathname} currentFlavour={searchParams.get('flavour')} />;
+}
+
+export function Footer() {
+  return (
+    <Suspense fallback={<FooterContent pathname="" currentFlavour={null} />}>
+      <FooterWithParams />
+    </Suspense>
   );
 }

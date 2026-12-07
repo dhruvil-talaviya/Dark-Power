@@ -10,7 +10,10 @@ export const dynamic = 'force-dynamic';
 
 async function getCollection(slug: string) {
   try {
-    const res = await fetch(`${API_BASE_URL}/categories/${slug}`, { cache: 'no-store' });
+    const res = await fetch(`${API_BASE_URL}/categories/${slug}`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4500),
+    });
     if (!res.ok) return null;
     const json = (await res.json()) as {
       data?: { category: Category; products: Product[] };

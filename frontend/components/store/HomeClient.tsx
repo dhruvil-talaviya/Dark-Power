@@ -506,7 +506,7 @@ export function HomeClient({
             </div>
 
             {/* Clean Framed Two-Column Editorial Monograph (Zero Floating Overlay Badges) */}
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={activeTaste.key}
                 initial={{ opacity: 0, y: 12 }}

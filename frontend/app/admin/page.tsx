@@ -30,6 +30,7 @@ import {
 } from '@/lib/api';
 import { DarkPowerLogo } from '@/components/store/DarkPowerLogo';
 import { BrandLoader } from '@/components/store/BrandLoader';
+import { useScrollLock } from '@/lib/useScrollLock';
 import { AdminToastProvider } from '@/components/admin/AdminToastContext';
 import { AdminOverviewTab } from '@/components/admin/AdminOverviewTab';
 import { AdminProductsTab } from '@/components/admin/AdminProductsTab';
@@ -74,6 +75,16 @@ export default function AdminDashboardPage() {
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
   const [unreadInquiries, setUnreadInquiries] = useState(0);
+
+  useScrollLock(mobileNavOpen, () => setMobileNavOpen(false));
+
+  const handleSelectTab = (tab: AdminTab) => {
+    setActiveTab(tab);
+    setMobileNavOpen(false);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0 });
+    }
+  };
 
   useEffect(() => {
     const token = getAdminAccessToken();
@@ -307,12 +318,15 @@ export default function AdminDashboardPage() {
         {/* Mobile Slide-Over Drawer */}
         {mobileNavOpen && (
           <div
-            className="fixed inset-0 z-50 bg-[#472807]/65 backdrop-blur-xs lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Admin navigation menu"
+            className="fixed inset-0 z-50 bg-[#472807]/65 backdrop-blur-xs lg:hidden overscroll-contain"
             onClick={() => setMobileNavOpen(false)}
           >
             <aside
               onClick={(e) => e.stopPropagation()}
-              className="w-[82vw] max-w-[290px] h-[100dvh] bg-[#472807] text-[#FFDEC1] flex flex-col justify-between overflow-y-auto shadow-2xl border-r border-[#946B4A]/40"
+              className="w-[82vw] max-w-[290px] h-[100dvh] bg-[#472807] text-[#FFDEC1] flex flex-col justify-between overflow-y-auto overscroll-contain shadow-2xl border-r border-[#946B4A]/40"
             >
               <div>
                 <div className="flex items-center justify-between p-4 border-b border-[#946B4A]/30">
@@ -336,10 +350,8 @@ export default function AdminDashboardPage() {
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => {
-                        setActiveTab(item.id);
-                        setMobileNavOpen(false);
-                      }}
+                      onClick={() => handleSelectTab(item.id)}
+                      aria-current={activeTab === item.id ? 'page' : undefined}
                       className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs tracking-wider transition-colors text-left ${
                         activeTab === item.id
                           ? 'bg-[#FF8AA2] text-[#472807] font-semibold'
@@ -380,7 +392,7 @@ export default function AdminDashboardPage() {
         )}
 
         {/* Desktop Sidebar */}
-        <aside className="hidden lg:flex w-64 bg-[#472807] text-[#FFDEC1] flex-col justify-between shrink-0 border-r border-[#946B4A]/30 lg:sticky lg:top-0 lg:h-screen overflow-y-auto">
+        <aside className="hidden lg:flex w-64 bg-[#472807] text-[#FFDEC1] flex-col justify-between shrink-0 border-r border-[#946B4A]/30 lg:sticky lg:top-0 lg:h-[100dvh] overflow-y-auto overscroll-contain">
           <div>
             <div className="flex flex-col items-center text-center p-6 border-b border-[#946B4A]/30 space-y-1.5">
               <DarkPowerLogo size="md" />
@@ -396,7 +408,8 @@ export default function AdminDashboardPage() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveTab(item.id)}
+                  onClick={() => handleSelectTab(item.id)}
+                  aria-current={activeTab === item.id ? 'page' : undefined}
                   className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs tracking-wider transition-colors text-left ${
                     activeTab === item.id
                       ? 'bg-[#FF8AA2] text-[#472807] font-semibold'

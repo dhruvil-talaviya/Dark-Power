@@ -15,7 +15,10 @@ export const metadata: Metadata = {
 
 async function fetchAboutPage(): Promise<CmsPageData | null> {
   try {
-    const res = await fetch(`${API_BASE_URL}/pages/about`, { cache: 'no-store' });
+    const res = await fetch(`${API_BASE_URL}/pages/about`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4500),
+    });
     if (!res.ok) return null;
     const json = (await res.json()) as { data?: CmsPageData };
     return json.data || null;

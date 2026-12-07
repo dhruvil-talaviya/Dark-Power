@@ -3,9 +3,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { ArrowRight, Heart, Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react';
 import { apiFetch, formatINR } from '@/lib/api';
+import { isHeaderNavActive } from '@/lib/navigation';
+import { useScrollLock } from '@/lib/useScrollLock';
 import { Product } from '@/types';
 import { useStore } from '@/context/StoreContext';
 import { DarkPowerLogo } from './DarkPowerLogo';
@@ -23,6 +25,14 @@ export function Header() {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const router = useRouter();
+  const pathname = usePathname() || '/';
+
+  useScrollLock(mobileMenuOpen, () => setMobileMenuOpen(false));
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setSearchOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -153,16 +163,30 @@ export function Header() {
               </span>
             </Link>
 
-            <nav className="hidden lg:flex items-center gap-8" aria-label="Main navigation">
-              {navLinks.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="text-xs uppercase tracking-[0.16em] text-[#472807] hover:text-[#7A2326] transition-colors font-medium whitespace-nowrap"
-                >
-                  {item.label}
-                </Link>
-              ))}
+            <nav className="hidden lg:flex items-center gap-7" aria-label="Main navigation">
+              {navLinks.map((item) => {
+                const active = isHeaderNavActive(item.href, pathname);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`relative py-1.5 text-xs uppercase tracking-[0.16em] transition-colors whitespace-nowrap ${
+                      active
+                        ? 'text-[#7A2326] font-bold'
+                        : 'text-[#472807] hover:text-[#7A2326] font-medium'
+                    }`}
+                  >
+                    {item.label}
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#7A2326]"
+                      />
+                    )}
+                  </Link>
+                );
+              })}
             </nav>
 
             <div className="flex items-center justify-end gap-1 sm:gap-2">
@@ -185,7 +209,12 @@ export function Header() {
                   <Link
                     href="/account?tab=wishlist"
                     aria-label="Wishlist"
-                    className="relative p-2 rounded-full text-[#472807] hover:bg-[#FFDEC1] transition-colors hidden sm:inline-flex"
+                    aria-current={isHeaderNavActive('/account', pathname) ? 'page' : undefined}
+                    className={`relative p-2 rounded-full transition-colors hidden sm:inline-flex ${
+                      isHeaderNavActive('/account', pathname)
+                        ? 'bg-[#FFDEC1] text-[#7A2326]'
+                        : 'text-[#472807] hover:bg-[#FFDEC1]'
+                    }`}
                   >
                     <Heart className="w-[18px] h-[18px] stroke-[1.6]" />
                     {wishlistIds.length > 0 && (
@@ -196,7 +225,12 @@ export function Header() {
                   <Link
                     href="/account"
                     aria-label={user ? 'Customer account' : 'Sign in'}
-                    className="p-2 rounded-full text-[#472807] hover:bg-[#FFDEC1] transition-colors flex items-center gap-1.5"
+                    aria-current={isHeaderNavActive('/account', pathname) ? 'page' : undefined}
+                    className={`p-2 rounded-full transition-colors flex items-center gap-1.5 ${
+                      isHeaderNavActive('/account', pathname)
+                        ? 'bg-[#FFDEC1] text-[#7A2326]'
+                        : 'text-[#472807] hover:bg-[#FFDEC1]'
+                    }`}
                   >
                     <UserRound className="w-[18px] h-[18px] stroke-[1.6]" />
                     {user && (
@@ -302,7 +336,7 @@ export function Header() {
                     </Link>
                   </div>
                 ) : (
-                  <div className="rounded-2xl border border-[#E3BE9E] bg-[#FFFDF9] overflow-hidden shadow-sm">
+                  <div className="rounded-2xl border border-[#E3BE9E] bg-[#FFFDF9] overflow-y-auto overscroll-contain max-h-[60dvh] shadow-sm">
                     {searching ? (
                       <p className="px-4 py-4 text-xs text-[#946B4A]">
                         Searching Dark Power collection...
@@ -383,12 +417,15 @@ export function Header() {
       {/* Mobile Drawer (Rendered outside <header> so fixed inset-0 covers full viewport height) */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-[70] bg-[#472807]/60 backdrop-blur-xs lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+          className="fixed inset-0 z-[70] bg-[#472807]/60 backdrop-blur-xs lg:hidden overscroll-contain"
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-[84vw] max-w-xs h-[100dvh] bg-[#FFFDF9] p-6 flex flex-col justify-between overflow-y-auto shadow-2xl border-r border-[#E3BE9E]"
+            className="w-[84vw] max-w-xs h-[100dvh] bg-[#FFFDF9] p-6 flex flex-col justify-between overflow-y-auto overscroll-contain shadow-2xl border-r border-[#E3BE9E]"
           >
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-[#E3BE9E]">
@@ -407,33 +444,69 @@ export function Header() {
                   <X className="w-5 h-5 text-[#472807]" />
                 </button>
               </div>
-              <nav className="flex flex-col mt-4" aria-label="Mobile navigation">
-                {navLinks.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="py-3.5 text-sm uppercase tracking-[0.14em] font-medium text-[#472807] hover:text-[#7A2326] border-b border-[#FFDEC1]"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
+              <nav className="flex flex-col mt-4 space-y-1" aria-label="Mobile navigation">
+                {navLinks.map((item) => {
+                  const active = isHeaderNavActive(item.href, pathname);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`py-3 px-3 text-sm uppercase tracking-[0.14em] transition-colors flex items-center justify-between border-b border-[#FFDEC1] ${
+                        active
+                          ? 'bg-[#FFDEC1]/70 text-[#7A2326] font-semibold border-l-[3px] border-l-[#7A2326] rounded-r-xl'
+                          : 'font-medium text-[#472807] hover:text-[#7A2326]'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="h-2 w-2 rounded-full bg-[#7A2326] shrink-0"
+                        />
+                      )}
+                    </Link>
+                  );
+                })}
                 {allowCart && (
                   <Link
                     href="/track-order"
+                    aria-current={isHeaderNavActive('/track-order', pathname) ? 'page' : undefined}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="py-3.5 text-sm uppercase tracking-[0.14em] font-medium text-[#472807] border-b border-[#FFDEC1]"
+                    className={`py-3 px-3 text-sm uppercase tracking-[0.14em] transition-colors flex items-center justify-between border-b border-[#FFDEC1] ${
+                      isHeaderNavActive('/track-order', pathname)
+                        ? 'bg-[#FFDEC1]/70 text-[#7A2326] font-semibold border-l-[3px] border-l-[#7A2326] rounded-r-xl'
+                        : 'font-medium text-[#472807] hover:text-[#7A2326]'
+                    }`}
                   >
-                    Track Your Order
+                    <span>Track Your Order</span>
+                    {isHeaderNavActive('/track-order', pathname) && (
+                      <span
+                        aria-hidden="true"
+                        className="h-2 w-2 rounded-full bg-[#7A2326] shrink-0"
+                      />
+                    )}
                   </Link>
                 )}
                 {allowAuth && (
                   <Link
                     href="/account"
+                    aria-current={isHeaderNavActive('/account', pathname) ? 'page' : undefined}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="py-3.5 text-sm uppercase tracking-[0.14em] font-medium text-[#472807]"
+                    className={`py-3 px-3 text-sm uppercase tracking-[0.14em] transition-colors flex items-center justify-between ${
+                      isHeaderNavActive('/account', pathname)
+                        ? 'bg-[#FFDEC1]/70 text-[#7A2326] font-semibold border-l-[3px] border-l-[#7A2326] rounded-r-xl'
+                        : 'font-medium text-[#472807] hover:text-[#7A2326]'
+                    }`}
                   >
-                    My Account &amp; Wishlist
+                    <span>My Account &amp; Wishlist</span>
+                    {isHeaderNavActive('/account', pathname) && (
+                      <span
+                        aria-hidden="true"
+                        className="h-2 w-2 rounded-full bg-[#7A2326] shrink-0"
+                      />
+                    )}
                   </Link>
                 )}
               </nav>

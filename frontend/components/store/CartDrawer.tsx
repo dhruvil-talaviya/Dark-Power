@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Minus, Plus, ShoppingBag, Tag, Trash2, X } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
 import { formatINR } from '@/lib/api';
+import { useScrollLock } from '@/lib/useScrollLock';
 
 export function CartDrawer() {
   const {
@@ -21,7 +22,10 @@ export function CartDrawer() {
   const [couponInput, setCouponInput] = useState('');
   const [applying, setApplying] = useState(false);
 
-  if (!cartOpen || !settings?.storefrontControls?.enableCart) return null;
+  const isDrawerOpen = Boolean(cartOpen && settings?.storefrontControls?.enableCart);
+  useScrollLock(isDrawerOpen, () => setCartOpen(false));
+
+  if (!isDrawerOpen) return null;
 
   const freeThreshold = settings?.freeShippingThreshold ?? 1499;
   const remainingForFree = Math.max(0, freeThreshold - cart.subtotal);
@@ -42,12 +46,15 @@ export function CartDrawer() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#472807]/50 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Shopping bag"
+      className="fixed inset-0 z-50 flex justify-end bg-[#472807]/50 backdrop-blur-xs overscroll-contain"
       onClick={() => setCartOpen(false)}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-[#FFFDF9] h-full flex flex-col justify-between shadow-2xl border-l border-[#E3BE9E]"
+        className="w-full max-w-md bg-[#FFFDF9] h-[100dvh] flex flex-col justify-between shadow-2xl border-l border-[#E3BE9E]"
       >
         <div className="p-5 sm:p-6 border-b border-[#E3BE9E] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -79,7 +86,7 @@ export function CartDrawer() {
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-5">
           {cart.items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-4">
               <ShoppingBag className="w-10 h-10 text-[#946B4A] stroke-[1.4]" />

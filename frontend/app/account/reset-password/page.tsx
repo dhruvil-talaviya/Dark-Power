@@ -4,6 +4,7 @@ import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
 import { useStore } from '@/context/StoreContext';
+import { BrandLoader } from '@/components/store/BrandLoader';
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -60,7 +61,7 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<div className="luxury-container py-16">Loading...</div>}>
+    <Suspense fallback={<BrandLoader label="Loading password reset" />}>
       <ResetPasswordForm />
     </Suspense>
   );
