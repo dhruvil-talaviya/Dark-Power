@@ -14,6 +14,7 @@ import {
 import { Banner, Category, FAQ, Product, Review, WebsiteSettings } from '@/types';
 import { formatINR } from '@/lib/api';
 import { LazyVideo } from '@/components/ui/LazyVideo';
+import { AnimatedLuxuryButton } from '@/components/ui/AnimatedLuxuryButton';
 
 interface HomeClientProps {
   settings: WebsiteSettings | null;
@@ -189,8 +190,18 @@ export function HomeClient({
   const effectiveSlides = heroSlides.length > 0 ? heroSlides : fallbackSlides;
   const [slideIdx, setSlideIdx] = useState(0);
   const [carouselPaused, setCarouselPaused] = useState(false);
+  const [showFloatingCta, setShowFloatingCta] = useState(false);
 
   const activeSlideIndex = slideIdx % effectiveSlides.length;
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowFloatingCta(window.scrollY > 360);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!carouselEnabled || carouselPaused || effectiveSlides.length <= 1) return;
@@ -295,13 +306,11 @@ export function HomeClient({
             </p>
 
             <div className="flex items-center justify-center pt-1">
-              <Link
+              <AnimatedLuxuryButton
                 href={heroBanner.ctaHref || '/products'}
-                className="px-6 sm:px-8 py-3 sm:py-4 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807] transition-colors inline-flex items-center justify-center gap-1.5 sm:gap-2 shadow-sm whitespace-nowrap"
-              >
-                {heroBanner.ctaLabel || 'Explore Products'}
-                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              </Link>
+                label={heroBanner.ctaLabel || 'Explore Products'}
+                size="lg"
+              />
             </div>
           </div>
         </div>
@@ -420,9 +429,9 @@ export function HomeClient({
 
                         <Link
                           href={`/products/${col.productSlug}`}
-                          className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 sm:px-4 sm:py-2 bg-[#7A2326] text-[#FFFDF9] rounded-full text-[11px] sm:text-xs font-semibold hover:bg-[#472807] transition-colors shrink-0 whitespace-nowrap"
+                          className="group/shop inline-flex items-center justify-center gap-1 px-3 py-1.5 sm:px-4 sm:py-2 bg-[#7A2326] text-[#FFFDF9] rounded-full text-[11px] sm:text-xs font-semibold hover:bg-[#472807] transition-all shrink-0 whitespace-nowrap"
                         >
-                          Shop <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                          Shop <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-300 group-hover/shop:translate-x-0.5" />
                         </Link>
                       </div>
                     </div>
@@ -561,13 +570,13 @@ export function HomeClient({
                     ))}
                   </dl>
 
-                  <div className="pt-1">
-                    <Link
+                  <div className="pt-2">
+                    <AnimatedLuxuryButton
                       href={`/products/${activeTaste.productSlug}`}
-                      className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-[#7A2326] text-[#FFFDF9] rounded-full text-sm font-semibold tracking-wide hover:bg-[#472807] transition-colors w-full sm:w-auto"
-                    >
-                      Discover {activeTaste.label} <ArrowRight className="w-4 h-4" />
-                    </Link>
+                      label={`Discover ${activeTaste.label}`}
+                      flavour={activeTaste.key as 'mango' | 'vanilla' | 'rose'}
+                      fullWidthOnMobile
+                    />
                   </div>
                 </div>
               </motion.div>
@@ -614,13 +623,12 @@ export function HomeClient({
                   Chilled Pan-India Dispatch
                 </span>
               </div>
-              <div className="pt-1">
-                <Link
+              <div className="pt-2">
+                <AnimatedLuxuryButton
                   href="/about"
-                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#7A2326] hover:text-[#472807] underline underline-offset-4 transition-colors"
-                >
-                  Read Our Full Story <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                  label="Learn More"
+                  variant="primary"
+                />
               </div>
             </div>
           </div>
@@ -682,12 +690,12 @@ export function HomeClient({
                   </p>
                 </div>
 
-                <Link
+                <AnimatedLuxuryButton
                   href="/feedback"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#FFDEC1]/45 border border-[#E3BE9E] text-xs sm:text-sm font-semibold text-[#7A2326] hover:bg-[#7A2326] hover:text-[#FFFDF9] transition-colors self-start sm:self-auto shrink-0"
-                >
-                  Read All &amp; Share Feedback <ArrowRight className="w-4 h-4" />
-                </Link>
+                  label="Read All & Share Feedback"
+                  variant="outline"
+                  className="self-start sm:self-auto shrink-0"
+                />
               </div>
 
               {/* Continuous Sliding Review Track (Pause on hover/touch) */}
@@ -772,16 +780,47 @@ export function HomeClient({
                   Connect with our team for custom presentation hampers and chilled pan-India delivery.
                 </p>
               </div>
-              <Link
+              <AnimatedLuxuryButton
                 href="/contact"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#FFFDF9] text-[#7A2326] rounded-full text-xs sm:text-sm font-semibold hover:bg-[#FFDEC1] transition-colors w-full md:w-auto shrink-0"
-              >
-                Contact Us <ArrowRight className="w-4 h-4" />
-              </Link>
+                label="Contact Us"
+                variant="ivory"
+                fullWidthOnMobile
+                className="shrink-0"
+              />
             </div>
           </div>
         </section>
       )}
+
+      {/* 11. FLOATING SCROLL-VISIBLE ANIMATED CTA */}
+      <AnimatePresence>
+        {showFloatingCta && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.94 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30"
+          >
+            <Link
+              href={heroBanner.ctaHref || '/products'}
+              aria-label="Explore Dark Power Products"
+              className="group relative overflow-hidden inline-flex items-center gap-2.5 rounded-full bg-[#29150F]/95 backdrop-blur-md px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-semibold tracking-wide text-[#FBF8F1] border border-[#D9AE61]/70 shadow-[0_14px_34px_rgba(41,21,15,0.28)] hover:border-[#D9AE61] hover:-translate-y-0.5 transition-all"
+            >
+              <motion.span
+                aria-hidden="true"
+                animate={{ x: ['-120%', '260%'] }}
+                transition={{ duration: 3.4, repeat: Infinity, repeatDelay: 2.2, ease: 'easeInOut' }}
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#D9AE61]/25 to-transparent"
+              />
+              <span className="relative">Explore Products</span>
+              <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-[#D9AE61] text-[#29150F] transition-transform duration-300 group-hover:translate-x-0.5">
+                <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+            </Link>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
