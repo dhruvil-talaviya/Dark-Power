@@ -5,10 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  ArrowRight,
   ChevronRight,
   Heart,
-  Mail,
   MessageCircle,
   Minus,
   Plus,
@@ -449,12 +447,6 @@ export function ProductDetailClient({
                 <MessageCircle className="w-4 h-4 shrink-0" />
                 <span>Order on WhatsApp</span>
               </a>
-              <Link
-                href="/contact"
-                className="w-full sm:w-auto min-h-[48px] px-7 py-3 border border-[#7A2326] text-[#7A2326] rounded-full text-sm tracking-wide font-semibold hover:bg-[#FFDEC1] transition-colors inline-flex items-center justify-center"
-              >
-                Contact Us
-              </Link>
               {allowAuth && (
                 <button
                   type="button"
@@ -467,26 +459,6 @@ export function ProductDetailClient({
               )}
             </div>
           )}
-
-          {/* Delivery & Custom Order Inquiries (Contact Us) */}
-          <div
-            className={`p-5 ${fTheme.bannerBg} border ${fTheme.border} rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4`}
-          >
-            <div className="space-y-1">
-              <p className="text-sm text-[#472807] font-semibold flex items-center gap-2">
-                <Mail className="w-4 h-4 text-[#7A2326]" /> Pan-India Delivery &amp; Box Enquiries
-              </p>
-              <p className="text-xs text-[#472807]/80 leading-relaxed">
-                Need cold-chain delivery timelines, custom gift boxes, or bulk event pricing? Reach our team directly.
-              </p>
-            </div>
-            <Link
-              href="/contact"
-              className="px-6 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-sm font-semibold tracking-wide hover:bg-[#472807] transition-colors inline-flex items-center justify-center gap-2 shrink-0"
-            >
-              Contact Us <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
 
           {/* Ingredients & Editable Product Specifications (no fabricated claims) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
