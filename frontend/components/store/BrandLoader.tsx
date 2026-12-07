@@ -4,7 +4,7 @@ import { DarkPowerLogo } from './DarkPowerLogo';
 export function BrandLoader({ label = 'Preparing your Dark Power experience' }: { label?: string }) {
   return (
     <div
-      className="flex min-h-[65svh] sm:min-h-screen w-full items-center justify-center bg-[#F1E8DA] px-6"
+      className="fixed inset-0 z-[80] flex h-[100dvh] w-screen items-center justify-center bg-[#F1E8DA]/95 backdrop-blur-xs px-6"
       role="status"
       aria-live="polite"
       aria-label={label}

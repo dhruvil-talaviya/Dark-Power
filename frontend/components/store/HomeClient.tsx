@@ -263,13 +263,14 @@ export function HomeClient({
                         className="w-full h-full object-cover object-center block"
                       />
                     ) : (
-                      <img
+                      <Image
                         src={slide.imageUrl}
                         alt={slide.caption || 'Dark Power Luxury Chocolate Dates'}
+                        fill
+                        priority={idx === 0}
                         loading={idx === 0 ? 'eager' : 'lazy'}
-                        decoding="async"
-                        fetchPriority={idx === 0 ? 'high' : 'low'}
-                        className="w-full h-full object-cover object-center block"
+                        sizes="100vw"
+                        className="object-cover object-center"
                       />
                     ))}
                 </motion.div>
@@ -516,17 +517,21 @@ export function HomeClient({
               >
                 {/* Unobstructed Full-Bleed Photo Panel */}
                 <div className="lg:col-span-6 relative aspect-square lg:aspect-auto lg:min-h-[460px] lg:h-full bg-[#FFDEC1]/25 overflow-hidden">
-                  <motion.img
+                  <motion.div
                     key={activeTaste.image}
                     initial={{ scale: 1.03 }}
                     animate={{ scale: 1 }}
                     transition={{ duration: 0.7, ease: 'easeOut' }}
-                    src={activeTaste.image}
-                    alt={activeTaste.headline}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover object-center block"
-                  />
+                    className="relative w-full h-full"
+                  >
+                    <Image
+                      src={activeTaste.image}
+                      alt={activeTaste.headline}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-cover object-center"
+                    />
+                  </motion.div>
                 </div>
 
                 {/* Bespoke Chocolatier Specification Panel */}
