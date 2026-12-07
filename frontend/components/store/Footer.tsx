@@ -27,6 +27,14 @@ function XIcon({ className = 'w-4 h-4' }: { className?: string }) {
   );
 }
 
+function footerLinkClass(active: boolean, extra = '') {
+  return `w-fit transition-colors ${extra} ${
+    active
+      ? 'font-semibold text-[#D9AE61] border-b border-[#D9AE61]/85 pb-0.5'
+      : 'text-[#FFDEC1]/75 hover:text-[#FFFDF9]'
+  }`.trim();
+}
+
 function FooterContent({
   pathname,
   currentFlavour,
@@ -196,7 +204,7 @@ function FooterContent({
           <h4 className="text-xs uppercase tracking-[0.2em] text-[#FF8AA2] font-semibold">
             Products
           </h4>
-          <ul className="space-y-2.5 text-sm text-[#FFDEC1]/85">
+          <ul className="space-y-2.5 text-sm">
             {shopLinks.map((l) => {
               const active = pathname ? isFooterLinkActive(l.href, pathname, currentFlavour) : false;
               return (
@@ -204,19 +212,9 @@ function FooterContent({
                   <Link
                     href={l.href}
                     aria-current={active ? 'page' : undefined}
-                    className={
-                      active
-                        ? 'inline-flex items-center gap-2 font-semibold text-[#D9AE61] underline underline-offset-4 decoration-[#D9AE61]/75'
-                        : 'hover:text-[#FFFDF9] transition-colors'
-                    }
+                    className={footerLinkClass(active, 'inline-block')}
                   >
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        className="h-1.5 w-1.5 rounded-full bg-[#D9AE61] shrink-0"
-                      />
-                    )}
-                    <span>{l.label}</span>
+                    {l.label}
                   </Link>
                 </li>
               );
@@ -228,7 +226,7 @@ function FooterContent({
           <h4 className="text-xs uppercase tracking-[0.2em] text-[#FF8AA2] font-semibold">
             Explore
           </h4>
-          <ul className="space-y-2.5 text-sm text-[#FFDEC1]/85">
+          <ul className="space-y-2.5 text-sm">
             {companyLinks.map((l) => {
               const active = pathname ? isFooterLinkActive(l.href, pathname, currentFlavour) : false;
               return (
@@ -236,19 +234,9 @@ function FooterContent({
                   <Link
                     href={l.href}
                     aria-current={active ? 'page' : undefined}
-                    className={
-                      active
-                        ? 'inline-flex items-center gap-2 font-semibold text-[#D9AE61] underline underline-offset-4 decoration-[#D9AE61]/75'
-                        : 'hover:text-[#FFFDF9] transition-colors'
-                    }
+                    className={footerLinkClass(active, 'inline-block')}
                   >
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        className="h-1.5 w-1.5 rounded-full bg-[#D9AE61] shrink-0"
-                      />
-                    )}
-                    <span>{l.label}</span>
+                    {l.label}
                   </Link>
                 </li>
               );
@@ -266,7 +254,7 @@ function FooterContent({
               {settings?.invoiceFooterNote?.trim() ||
                 'Hand-tempered in small batches. Store cool & dry (16°C–20°C).'}
             </p>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-[#FFDEC1]/85">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               {policyLinks.map((policy) => {
                 const active = pathname
                   ? isFooterLinkActive(policy.href, pathname, currentFlavour)
@@ -276,19 +264,9 @@ function FooterContent({
                     key={policy.href}
                     href={policy.href}
                     aria-current={active ? 'page' : undefined}
-                    className={`min-w-0 break-words leading-snug transition-colors ${
-                      active
-                        ? 'inline-flex items-center gap-1.5 font-semibold text-[#D9AE61] underline underline-offset-4 decoration-[#D9AE61]/75'
-                        : 'hover:text-[#FF8AA2]'
-                    }`}
+                    className={footerLinkClass(active, 'max-w-full break-words leading-snug')}
                   >
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        className="h-1.5 w-1.5 rounded-full bg-[#D9AE61] shrink-0"
-                      />
-                    )}
-                    <span>{policy.label}</span>
+                    {policy.label}
                   </Link>
                 );
               })}

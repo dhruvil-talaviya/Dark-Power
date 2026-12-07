@@ -173,15 +173,15 @@ export function Header() {
                     aria-current={active ? 'page' : undefined}
                     className={`relative py-1.5 text-xs uppercase tracking-[0.16em] transition-colors whitespace-nowrap ${
                       active
-                        ? 'text-[#7A2326] font-bold'
-                        : 'text-[#472807] hover:text-[#7A2326] font-medium'
+                        ? 'text-[#7A2326] font-semibold'
+                        : 'text-[#472807]/70 hover:text-[#472807] font-medium'
                     }`}
                   >
                     {item.label}
                     {active && (
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#7A2326]"
+                        className="absolute inset-x-0 -bottom-0.5 h-[2px] bg-[#7A2326]"
                       />
                     )}
                   </Link>
@@ -445,70 +445,31 @@ export function Header() {
                 </button>
               </div>
               <nav className="flex flex-col mt-4 space-y-1" aria-label="Mobile navigation">
-                {navLinks.map((item) => {
+                {[
+                  ...navLinks,
+                  ...(allowCart ? [{ label: 'Track Your Order', href: '/track-order' }] : []),
+                  ...(allowAuth ? [{ label: 'My Account & Wishlist', href: '/account' }] : []),
+                ].map((item, index, list) => {
                   const active = isHeaderNavActive(item.href, pathname);
+                  const hasBottomBorder = index < list.length - 1;
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
                       onClick={() => setMobileMenuOpen(false)}
-                      className={`py-3 px-3 text-sm uppercase tracking-[0.14em] transition-colors flex items-center justify-between border-b border-[#FFDEC1] ${
+                      className={`py-3 px-3.5 text-sm uppercase tracking-[0.14em] transition-colors block ${
+                        hasBottomBorder ? 'border-b border-[#FFDEC1]' : ''
+                      } ${
                         active
-                          ? 'bg-[#FFDEC1]/70 text-[#7A2326] font-semibold border-l-[3px] border-l-[#7A2326] rounded-r-xl'
-                          : 'font-medium text-[#472807] hover:text-[#7A2326]'
+                          ? 'bg-[#FFDEC1]/75 text-[#7A2326] font-semibold border-l-[3px] border-l-[#7A2326] rounded-r-xl'
+                          : 'font-medium text-[#472807]/75 hover:text-[#7A2326]'
                       }`}
                     >
-                      <span>{item.label}</span>
-                      {active && (
-                        <span
-                          aria-hidden="true"
-                          className="h-2 w-2 rounded-full bg-[#7A2326] shrink-0"
-                        />
-                      )}
+                      {item.label}
                     </Link>
                   );
                 })}
-                {allowCart && (
-                  <Link
-                    href="/track-order"
-                    aria-current={isHeaderNavActive('/track-order', pathname) ? 'page' : undefined}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`py-3 px-3 text-sm uppercase tracking-[0.14em] transition-colors flex items-center justify-between border-b border-[#FFDEC1] ${
-                      isHeaderNavActive('/track-order', pathname)
-                        ? 'bg-[#FFDEC1]/70 text-[#7A2326] font-semibold border-l-[3px] border-l-[#7A2326] rounded-r-xl'
-                        : 'font-medium text-[#472807] hover:text-[#7A2326]'
-                    }`}
-                  >
-                    <span>Track Your Order</span>
-                    {isHeaderNavActive('/track-order', pathname) && (
-                      <span
-                        aria-hidden="true"
-                        className="h-2 w-2 rounded-full bg-[#7A2326] shrink-0"
-                      />
-                    )}
-                  </Link>
-                )}
-                {allowAuth && (
-                  <Link
-                    href="/account"
-                    aria-current={isHeaderNavActive('/account', pathname) ? 'page' : undefined}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`py-3 px-3 text-sm uppercase tracking-[0.14em] transition-colors flex items-center justify-between ${
-                      isHeaderNavActive('/account', pathname)
-                        ? 'bg-[#FFDEC1]/70 text-[#7A2326] font-semibold border-l-[3px] border-l-[#7A2326] rounded-r-xl'
-                        : 'font-medium text-[#472807] hover:text-[#7A2326]'
-                    }`}
-                  >
-                    <span>My Account &amp; Wishlist</span>
-                    {isHeaderNavActive('/account', pathname) && (
-                      <span
-                        aria-hidden="true"
-                        className="h-2 w-2 rounded-full bg-[#7A2326] shrink-0"
-                      />
-                    )}
-                  </Link>
-                )}
               </nav>
             </div>
 
