@@ -262,11 +262,11 @@ export function ProductDetailClient({
                 </>
               )}
             </div>
-            <p className="text-xs text-[#946B4A]">
-              {selectedVariant && selectedVariant.stock > 0
-                ? `In Stock (${selectedVariant.stock} boxes available • ${selectedVariant.weightGrams}g)`
-                : 'Currently Out of Stock'}
-            </p>
+            {selectedVariant && (
+              <p className="text-xs text-[#946B4A]">
+                Net Weight: {selectedVariant.weightGrams}g
+              </p>
+            )}
           </div>
 
           <p className="text-sm sm:text-base text-[#7A2326] leading-relaxed">
@@ -341,7 +341,7 @@ export function ProductDetailClient({
                           active ? 'text-[#E3BE9E]' : 'text-[#946B4A]'
                         }`}
                       >
-                        {v.weightGrams}g • SKU: {v.sku} • {v.stock > 0 ? `${v.stock} in stock` : 'Sold out'}
+                        {v.weightGrams}g
                       </p>
                     </button>
                   );
