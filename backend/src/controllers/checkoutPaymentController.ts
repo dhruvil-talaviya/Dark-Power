@@ -15,6 +15,7 @@ import {
   WebsiteSettings,
 } from '../models';
 import { AppError } from '../utils/AppError';
+import { invalidateCachePrefix } from '../utils/bootstrapCache';
 import { asyncHandler, generateInvoiceNumber, generateOrderNumber } from '../utils/helpers';
 import { calculateOrderPricing } from '../services/pricingService';
 import { razorpayService } from '../integrations/razorpay/razorpayService';
@@ -57,22 +58,32 @@ async function finalizeSuccessfulPayment(params: {
   await order.save();
 
   // Increment product salesCount, coupon usage, and user lifetime metrics
-  const items = await OrderItem.find({ order: order._id }).lean();
-  for (const item of items) {
-    await Product.findByIdAndUpdate(item.product, { $inc: { salesCount: item.quantity } });
-  }
-  if (order.pricing.couponCode) {
-    await Coupon.findOneAndUpdate(
-      { code: order.pricing.couponCode },
-      { $inc: { usedCount: 1, totalDiscountGiven: order.pricing.discount } }
-    );
-  }
-  if (order.user) {
-    await User.findByIdAndUpdate(order.user, {
-      $inc: { totalSpent: order.pricing.totalAmount, ordersCount: 1 },
-    });
-    await Cart.findOneAndUpdate({ user: order.user }, { items: [], $unset: { couponCode: '' } });
-  }
+  const items = await OrderItem.find({ order: order._id }).select('product quantity').lean();
+  const stockBulkOps = items.map((item) => ({
+    updateOne: {
+      filter: { _id: item.product },
+      update: { $inc: { salesCount: item.quantity } },
+    },
+  }));
+  await Promise.all([
+    stockBulkOps.length > 0 ? Product.bulkWrite(stockBulkOps, { ordered: false }) : Promise.resolve(),
+    order.pricing.couponCode
+      ? Coupon.findOneAndUpdate(
+          { code: order.pricing.couponCode },
+          { $inc: { usedCount: 1, totalDiscountGiven: order.pricing.discount } }
+        )
+      : Promise.resolve(),
+    order.user
+      ? User.findByIdAndUpdate(order.user, {
+          $inc: { totalSpent: order.pricing.totalAmount, ordersCount: 1 },
+        })
+      : Promise.resolve(),
+    order.user
+      ? Cart.findOneAndUpdate({ user: order.user }, { items: [], $unset: { couponCode: '' } })
+      : Promise.resolve(),
+  ]);
+  invalidateCachePrefix('product');
+  invalidateCachePrefix('storefront:bootstrap');
 
   await Promise.all([
     notificationService.notify({
@@ -242,6 +253,8 @@ export const createCheckoutOrder = asyncHandler(async (req: Request, res: Respon
       referenceId: orderNumber,
     }))
   );
+  invalidateCachePrefix('product');
+  invalidateCachePrefix('storefront:bootstrap');
 
   await Shipment.create({
     order: order._id,

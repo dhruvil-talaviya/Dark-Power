@@ -8,6 +8,7 @@ import mongoSanitize from 'express-mongo-sanitize';
 import path from 'path';
 import { env } from './config/env';
 import routes from './routes';
+import { gzipCompression } from './middleware/compress';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 
 export function createApp() {
@@ -35,7 +36,15 @@ export function createApp() {
 
   const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: env.nodeEnv === 'test' ? 2000 : 400,
+    max: Number(process.env.API_RATE_LIMIT_MAX) || (env.nodeEnv === 'test' ? 5000 : 3000),
+    skip: (req) => req.path === '/health',
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+
+  const writeLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: Number(process.env.API_RATE_LIMIT_MAX) || (env.nodeEnv === 'test' ? 2000 : 120),
     standardHeaders: true,
     legacyHeaders: false,
   });
@@ -52,7 +61,14 @@ export function createApp() {
   app.use('/api/v1/auth/login', authLimiter);
   app.use('/api/v1/auth/register', authLimiter);
   app.use('/api/v1/admin/auth/login', authLimiter);
+  app.use('/api/v1/contact', writeLimiter);
+  app.use('/api/v1/newsletter/subscribe', writeLimiter);
+  app.use('/api/v1/reviews', (req, res, next) =>
+    req.method === 'POST' ? writeLimiter(req, res, next) : next()
+  );
   app.use('/api/v1', apiLimiter);
+
+  app.use(gzipCompression);
 
   app.use(
     express.json({

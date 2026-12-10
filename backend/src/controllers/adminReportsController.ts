@@ -10,19 +10,8 @@ export const adminGetReportsAnalytics = asyncHandler(async (_req: Request, res: 
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const startOfYear = new Date(now.getFullYear(), 0, 1);
 
-  const sumPeriod = async (since: Date) => {
-    const agg = await Order.aggregate([
-      { $match: { createdAt: { $gte: since }, orderStatus: { $ne: 'Cancelled' } } },
-      { $group: { _id: null, revenue: { $sum: '$pricing.totalAmount' }, orders: { $sum: 1 } } },
-    ]);
-    return { revenue: agg[0]?.revenue || 0, orders: agg[0]?.orders || 0 };
-  };
-
   const [
-    daily,
-    weekly,
-    monthly,
-    annual,
+    periodFacets,
     revenueByProduct,
     revenueByCategory,
     ordersByStatus,
@@ -31,10 +20,33 @@ export const adminGetReportsAnalytics = asyncHandler(async (_req: Request, res: 
     couponPerformance,
     customerAcquisition,
   ] = await Promise.all([
-    sumPeriod(startOfDay),
-    sumPeriod(startOfWeek),
-    sumPeriod(startOfMonth),
-    sumPeriod(startOfYear),
+    Order.aggregate<{
+      daily: Array<{ revenue: number; orders: number }>;
+      weekly: Array<{ revenue: number; orders: number }>;
+      monthly: Array<{ revenue: number; orders: number }>;
+      annual: Array<{ revenue: number; orders: number }>;
+    }>([
+      { $match: { createdAt: { $gte: startOfYear }, orderStatus: { $ne: 'Cancelled' } } },
+      {
+        $facet: {
+          daily: [
+            { $match: { createdAt: { $gte: startOfDay } } },
+            { $group: { _id: null, revenue: { $sum: '$pricing.totalAmount' }, orders: { $sum: 1 } } },
+          ],
+          weekly: [
+            { $match: { createdAt: { $gte: startOfWeek } } },
+            { $group: { _id: null, revenue: { $sum: '$pricing.totalAmount' }, orders: { $sum: 1 } } },
+          ],
+          monthly: [
+            { $match: { createdAt: { $gte: startOfMonth } } },
+            { $group: { _id: null, revenue: { $sum: '$pricing.totalAmount' }, orders: { $sum: 1 } } },
+          ],
+          annual: [
+            { $group: { _id: null, revenue: { $sum: '$pricing.totalAmount' }, orders: { $sum: 1 } } },
+          ],
+        },
+      },
+    ]),
     OrderItem.aggregate([
       {
         $group: {
@@ -98,10 +110,21 @@ export const adminGetReportsAnalytics = asyncHandler(async (_req: Request, res: 
     ]),
   ]);
 
+  const facetRow = periodFacets[0];
+  const pickPeriod = (rows?: Array<{ revenue: number; orders: number }>) => ({
+    revenue: rows?.[0]?.revenue || 0,
+    orders: rows?.[0]?.orders || 0,
+  });
+
   res.json({
     success: true,
     data: {
-      salesSummary: { daily, weekly, monthly, annual },
+      salesSummary: {
+        daily: pickPeriod(facetRow?.daily),
+        weekly: pickPeriod(facetRow?.weekly),
+        monthly: pickPeriod(facetRow?.monthly),
+        annual: pickPeriod(facetRow?.annual),
+      },
       revenueByProduct,
       revenueByCategory,
       ordersByStatus,
@@ -115,7 +138,7 @@ export const adminGetReportsAnalytics = asyncHandler(async (_req: Request, res: 
 
 export const adminExportReport = asyncHandler(async (req: Request, res: Response) => {
   const format = String(req.query.format || 'csv').toLowerCase();
-  const orders = await Order.find().sort({ createdAt: -1 }).lean();
+  const orders = await Order.find().sort({ createdAt: -1 }).limit(5000).lean();
 
   const rows = orders.map((o) => ({
     OrderNumber: o.orderNumber,

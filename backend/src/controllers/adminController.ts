@@ -22,6 +22,7 @@ import {
   WebsiteSettings,
 } from '../models';
 import { AppError } from '../utils/AppError';
+import { invalidateAuthCache } from '../middleware/auth';
 import { asyncHandler, slugify } from '../utils/helpers';
 import { recordAdminAudit } from '../services/auditService';
 import { razorpayService } from '../integrations/razorpay/razorpayService';
@@ -67,7 +68,11 @@ export const getDashboardOverview = asyncHandler(async (_req: Request, res: Resp
       .populate('product', 'name slug')
       .limit(10)
       .lean(),
-    Order.find().sort({ createdAt: -1 }).limit(8).lean(),
+    Order.find()
+      .select('orderNumber customerName customerEmail pricing.totalAmount orderStatus paymentStatus createdAt')
+      .sort({ createdAt: -1 })
+      .limit(8)
+      .lean(),
     Order.aggregate([
       { $match: { orderStatus: { $ne: 'Cancelled' } } },
       {
@@ -502,7 +507,7 @@ export const adminListCustomers = asyncHandler(async (req: Request, res: Respons
     const regex = new RegExp(search.trim(), 'i');
     filter.$or = [{ name: regex }, { email: regex }, { phone: regex }];
   }
-  const customers = await User.find(filter).sort({ createdAt: -1 }).lean();
+  const customers = await User.find(filter).sort({ createdAt: -1 }).limit(500).lean();
   res.json({ success: true, data: customers });
 });
 
@@ -524,6 +529,7 @@ export const adminToggleBlockCustomer = asyncHandler(async (req: Request, res: R
     { new: true }
   );
   if (!user) throw new AppError('Customer not found.', 404, 'NOT_FOUND');
+  invalidateAuthCache(String(user._id));
   await recordAdminAudit(req, isBlocked ? 'BLOCK_CUSTOMER' : 'UNBLOCK_CUSTOMER', 'User', String(user._id));
   res.json({ success: true, data: user });
 });

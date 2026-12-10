@@ -12,46 +12,26 @@ import {
   WebsiteSettings,
 } from '../models';
 import { AppError } from '../utils/AppError';
-import { getCachedBootstrap, setCachedBootstrap } from '../utils/bootstrapCache';
+import { getOrComputeCached } from '../utils/bootstrapCache';
 import { asyncHandler } from '../utils/helpers';
 import { notificationService } from '../services/notificationService';
 
-export const getStorefrontBootstrap = asyncHandler(async (_req: Request, res: Response) => {
-  const cachedData = getCachedBootstrap<Record<string, unknown>>();
-  if (cachedData) {
-    res.setHeader('Cache-Control', 'public, max-age=10, stale-while-revalidate=30');
-    res.json({ success: true, data: cachedData });
-    return;
-  }
+const PRODUCT_CARD_SELECT =
+  'name slug flavour shortDescription category chocolateType dateVariety cacaoPercentage images highlights basePrice discountPrice isFeatured isBestSeller status averageRating reviewCount salesCount shelfLifeDays';
 
-  const [settings, seo, banners, categories, faqs, bestSellers, featured, topReviews, totalReviewsCount] =
-    await Promise.all([
-      WebsiteSettings.findOne({ key: 'global' }).lean(),
-      SEOSettings.findOne({ key: 'global' }).lean(),
-      Banner.find({ isActive: true }).sort({ displayOrder: 1 }).lean(),
-      Category.find({ isActive: true }).sort({ displayOrder: 1 }).lean(),
-      FAQ.find({ isActive: true, showOnHome: true }).sort({ displayOrder: 1 }).lean(),
-      Product.find({ status: 'published', isBestSeller: true })
-        .populate('category', 'name slug')
-        .limit(8)
-        .lean(),
-      Product.find({ status: 'published', isFeatured: true })
-        .populate('category', 'name slug')
-        .limit(8)
-        .lean(),
-      Review.find({ status: 'approved', rating: { $gte: 4 } })
-        .sort({ isVerifiedPurchase: -1, rating: -1, createdAt: -1 })
-        .populate('product', 'name slug')
-        .limit(12)
-        .lean(),
-      Review.countDocuments({ status: 'approved' }),
-    ]);
+const VARIANT_PUBLIC_SELECT =
+  'product label weightGrams piecesCount sku price discountPrice stock isDefault isActive';
 
-  const productIds = [...new Set([...bestSellers, ...featured].map((p) => String(p._id)))];
+async function attachVariants<T extends { _id: unknown }>(
+  products: T[]
+): Promise<Array<T & { variants: unknown[] }>> {
+  if (products.length === 0) return [];
+  const productIds = [...new Set(products.map((p) => String(p._id)))];
   const variants = await ProductVariant.find({
     product: { $in: productIds },
     isActive: true,
   })
+    .select(VARIANT_PUBLIC_SELECT)
     .sort({ weightGrams: 1 })
     .lean();
 
@@ -62,26 +42,67 @@ export const getStorefrontBootstrap = asyncHandler(async (_req: Request, res: Re
     variantsByProduct.get(pid)!.push(v);
   }
 
-  const attachVariants = (list: typeof bestSellers) =>
-    list.map((p) => ({
-      ...p,
-      variants: variantsByProduct.get(String(p._id)) || [],
-    }));
+  return products.map((p) => ({
+    ...p,
+    variants: variantsByProduct.get(String(p._id)) || [],
+  }));
+}
 
-  const responseData = {
-    settings,
-    seo,
-    banners,
-    categories,
-    faqs,
-    bestSellers: attachVariants(bestSellers),
-    featured: attachVariants(featured),
-    topReviews,
-    totalReviewsCount,
-  };
+export const getStorefrontBootstrap = asyncHandler(async (_req: Request, res: Response) => {
+  const responseData = await getOrComputeCached('storefront:bootstrap', 30_000, async () => {
+    const [
+      settings,
+      seo,
+      banners,
+      categories,
+      faqs,
+      bestSellers,
+      featured,
+      topReviews,
+      totalReviewsCount,
+    ] = await Promise.all([
+      WebsiteSettings.findOne({ key: 'global' }).select('-adminAlertEmail -__v').lean(),
+      SEOSettings.findOne({ key: 'global' }).select('-__v').lean(),
+      Banner.find({ isActive: true }).select('-__v').sort({ displayOrder: 1 }).lean(),
+      Category.find({ isActive: true }).select('-__v').sort({ displayOrder: 1 }).lean(),
+      FAQ.find({ isActive: true, showOnHome: true }).select('-__v').sort({ displayOrder: 1 }).lean(),
+      Product.find({ status: 'published', isBestSeller: true })
+        .select(PRODUCT_CARD_SELECT)
+        .populate('category', 'name slug')
+        .limit(8)
+        .lean(),
+      Product.find({ status: 'published', isFeatured: true })
+        .select(PRODUCT_CARD_SELECT)
+        .populate('category', 'name slug')
+        .limit(8)
+        .lean(),
+      Review.find({ status: 'approved', rating: { $gte: 4 } })
+        .select('product authorName city rating title comment isVerifiedPurchase createdAt')
+        .sort({ isVerifiedPurchase: -1, rating: -1, createdAt: -1 })
+        .populate('product', 'name slug')
+        .limit(12)
+        .lean(),
+      Review.countDocuments({ status: 'approved' }),
+    ]);
 
-  setCachedBootstrap(responseData);
-  res.setHeader('Cache-Control', 'public, max-age=10, stale-while-revalidate=30');
+    const combined = [...bestSellers, ...featured];
+    const enrichedCombined = await attachVariants(combined);
+    const enrichedById = new Map(enrichedCombined.map((p) => [String(p._id), p]));
+
+    return {
+      settings,
+      seo,
+      banners,
+      categories,
+      faqs,
+      bestSellers: bestSellers.map((p) => enrichedById.get(String(p._id)) || p),
+      featured: featured.map((p) => enrichedById.get(String(p._id)) || p),
+      topReviews,
+      totalReviewsCount,
+    };
+  });
+
+  res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=45');
   res.json({
     success: true,
     data: responseData,
@@ -94,6 +115,7 @@ export const listProducts = asyncHandler(async (req: Request, res: Response) => 
     category,
     chocolateType,
     ingredient,
+    flavour,
     minPrice,
     maxPrice,
     bestSeller,
@@ -103,115 +125,111 @@ export const listProducts = asyncHandler(async (req: Request, res: Response) => 
     limit = '12',
   } = req.query as Record<string, string>;
 
-  const filter: Record<string, unknown> = { status: 'published' };
-
-  if (search && search.trim()) {
-    const terms = search
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 6);
-    if (terms.length > 0) {
-      filter.$and = terms.map((term) => {
-        const regex = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-        return {
-          $or: [
-            { name: regex },
-            { slug: regex },
-            { flavour: regex },
-            { shortDescription: regex },
-            { description: regex },
-            { dateVariety: regex },
-            { chocolateType: regex },
-            { ingredients: regex },
-            { highlights: regex },
-            { 'seo.keywords': regex },
-          ],
-        };
-      });
-    }
-  }
-
-  if (category) {
-    const cat = await Category.findOne({ slug: category.toLowerCase(), isActive: true }).lean();
-    if (cat) {
-      filter.category = cat._id;
-    } else {
-      return res.json({
-        success: true,
-        data: { products: [], pagination: { page: 1, limit: 12, total: 0, totalPages: 0 } },
-      });
-    }
-  }
-
-  if (chocolateType) {
-    filter.chocolateType = { $in: chocolateType.split(',').map((s) => s.trim()) };
-  }
-
-  if (ingredient) {
-    filter.ingredients = { $regex: ingredient.trim(), $options: 'i' };
-  }
-
-  if (req.query.flavour) {
-    filter.flavour = String(req.query.flavour).toLowerCase();
-  }
-
-  if (bestSeller === 'true') filter.isBestSeller = true;
-  if (featured === 'true') filter.isFeatured = true;
-
-  if (minPrice || maxPrice) {
-    const priceQuery: Record<string, number> = {};
-    if (minPrice) priceQuery.$gte = Number(minPrice);
-    if (maxPrice) priceQuery.$lte = Number(maxPrice);
-    filter.basePrice = priceQuery;
-  }
-
-  const sortMap: Record<string, Record<string, 1 | -1>> = {
-    popularity: { salesCount: -1, isBestSeller: -1, createdAt: -1 },
-    newest: { createdAt: -1 },
-    price_asc: { basePrice: 1 },
-    price_desc: { basePrice: -1 },
-    rating: { averageRating: -1 },
-  };
-  const sortCriteria = sortMap[sort] || sortMap.popularity;
-
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const limitNum = Math.min(48, Math.max(1, parseInt(limit, 10) || 12));
-  const skip = (pageNum - 1) * limitNum;
+  const cacheKey = `products:list:${JSON.stringify({
+    search: search?.trim().toLowerCase() || '',
+    category: category?.toLowerCase() || '',
+    chocolateType: chocolateType || '',
+    ingredient: ingredient?.trim().toLowerCase() || '',
+    flavour: flavour?.toLowerCase() || '',
+    minPrice: minPrice || '',
+    maxPrice: maxPrice || '',
+    bestSeller: bestSeller || '',
+    featured: featured || '',
+    sort,
+    pageNum,
+    limitNum,
+  })}`;
 
-  const [products, total] = await Promise.all([
-    Product.find(filter)
-      .populate('category', 'name slug')
-      .sort(sortCriteria)
-      .skip(skip)
-      .limit(limitNum)
-      .lean(),
-    Product.countDocuments(filter),
-  ]);
+  const data = await getOrComputeCached(cacheKey, 20_000, async () => {
+    const filter: Record<string, unknown> = { status: 'published' };
 
-  const variants = await ProductVariant.find({
-    product: { $in: products.map((p) => p._id) },
-    isActive: true,
-  })
-    .sort({ weightGrams: 1 })
-    .lean();
+    if (search && search.trim()) {
+      const terms = search
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 6);
+      if (terms.length > 0) {
+        filter.$and = terms.map((term) => {
+          const regex = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+          return {
+            $or: [
+              { name: regex },
+              { slug: regex },
+              { flavour: regex },
+              { shortDescription: regex },
+              { dateVariety: regex },
+              { chocolateType: regex },
+              { ingredients: regex },
+              { highlights: regex },
+            ],
+          };
+        });
+      }
+    }
 
-  const variantsByProduct = new Map<string, typeof variants>();
-  for (const v of variants) {
-    const pid = String(v.product);
-    if (!variantsByProduct.has(pid)) variantsByProduct.set(pid, []);
-    variantsByProduct.get(pid)!.push(v);
-  }
+    if (category) {
+      const cat = await Category.findOne({ slug: category.toLowerCase(), isActive: true })
+        .select('_id')
+        .lean();
+      if (cat) {
+        filter.category = cat._id;
+      } else {
+        return {
+          products: [],
+          pagination: { page: 1, limit: limitNum, total: 0, totalPages: 0 },
+        };
+      }
+    }
 
-  const enriched = products.map((p) => ({
-    ...p,
-    variants: variantsByProduct.get(String(p._id)) || [],
-  }));
+    if (chocolateType) {
+      filter.chocolateType = { $in: chocolateType.split(',').map((s) => s.trim()) };
+    }
 
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-  res.json({
-    success: true,
-    data: {
+    if (ingredient) {
+      filter.ingredients = { $regex: ingredient.trim(), $options: 'i' };
+    }
+
+    if (flavour) {
+      filter.flavour = String(flavour).toLowerCase();
+    }
+
+    if (bestSeller === 'true') filter.isBestSeller = true;
+    if (featured === 'true') filter.isFeatured = true;
+
+    if (minPrice || maxPrice) {
+      const priceQuery: Record<string, number> = {};
+      if (minPrice) priceQuery.$gte = Number(minPrice);
+      if (maxPrice) priceQuery.$lte = Number(maxPrice);
+      filter.basePrice = priceQuery;
+    }
+
+    const sortMap: Record<string, Record<string, 1 | -1>> = {
+      popularity: { salesCount: -1, isBestSeller: -1, createdAt: -1 },
+      newest: { createdAt: -1 },
+      price_asc: { basePrice: 1 },
+      price_desc: { basePrice: -1 },
+      rating: { averageRating: -1 },
+    };
+    const sortCriteria = sortMap[sort] || sortMap.popularity;
+    const skip = (pageNum - 1) * limitNum;
+
+    const [products, total] = await Promise.all([
+      Product.find(filter)
+        .select(PRODUCT_CARD_SELECT)
+        .populate('category', 'name slug')
+        .sort(sortCriteria)
+        .skip(skip)
+        .limit(limitNum)
+        .lean(),
+      Product.countDocuments(filter),
+    ]);
+
+    const enriched = await attachVariants(products);
+
+    return {
       products: enriched,
       pagination: {
         page: pageNum,
@@ -219,108 +237,114 @@ export const listProducts = asyncHandler(async (req: Request, res: Response) => 
         total,
         totalPages: Math.ceil(total / limitNum),
       },
-    },
+    };
   });
+
+  res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=30');
+  res.json({ success: true, data });
 });
 
 export const getProductBySlug = asyncHandler(async (req: Request, res: Response) => {
-  const slug = String(req.params.slug);
-  const product = await Product.findOne({ slug: slug.toLowerCase(), status: 'published' })
-    .populate('category', 'name slug description')
-    .lean();
+  const slug = String(req.params.slug).toLowerCase();
 
-  if (!product) {
-    throw new AppError('Chocolate creation not found.', 404, 'PRODUCT_NOT_FOUND');
-  }
+  const data = await getOrComputeCached(`product:slug:${slug}`, 20_000, async () => {
+    const product = await Product.findOne({ slug, status: 'published' })
+      .populate('category', 'name slug description')
+      .lean();
 
-  const [variants, reviews, relatedRaw] = await Promise.all([
-    ProductVariant.find({ product: product._id, isActive: true }).sort({ weightGrams: 1 }).lean(),
-    Review.find({ product: product._id, status: 'approved' }).sort({ createdAt: -1 }).limit(20).lean(),
-    Product.find({
-      _id: { $ne: product._id },
-      status: 'published',
-      $or: [{ category: product.category }, { chocolateType: product.chocolateType }],
-    })
-      .populate('category', 'name slug')
-      .limit(4)
-      .lean(),
-  ]);
+    if (!product) {
+      return null;
+    }
 
-  const relatedVariants = await ProductVariant.find({
-    product: { $in: relatedRaw.map((r) => r._id) },
-    isActive: true,
-  }).lean();
-  const relVarMap = new Map<string, typeof relatedVariants>();
-  for (const rv of relatedVariants) {
-    const pid = String(rv.product);
-    if (!relVarMap.has(pid)) relVarMap.set(pid, []);
-    relVarMap.get(pid)!.push(rv);
-  }
+    const [variants, reviews, relatedRaw] = await Promise.all([
+      ProductVariant.find({ product: product._id, isActive: true })
+        .select(VARIANT_PUBLIC_SELECT)
+        .sort({ weightGrams: 1 })
+        .lean(),
+      Review.find({ product: product._id, status: 'approved' })
+        .select('authorName city rating title comment isVerifiedPurchase createdAt')
+        .sort({ createdAt: -1 })
+        .limit(20)
+        .lean(),
+      Product.find({
+        _id: { $ne: product._id },
+        status: 'published',
+        $or: [{ category: product.category }, { chocolateType: product.chocolateType }],
+      })
+        .select(PRODUCT_CARD_SELECT)
+        .populate('category', 'name slug')
+        .limit(4)
+        .lean(),
+    ]);
 
-  const relatedProducts = relatedRaw.map((rp) => ({
-    ...rp,
-    variants: relVarMap.get(String(rp._id)) || [],
-  }));
+    const relatedProducts = await attachVariants(relatedRaw);
 
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-  res.json({
-    success: true,
-    data: {
+    return {
       product: { ...product, variants },
       reviews,
       relatedProducts,
-    },
+    };
   });
+
+  if (!data) {
+    throw new AppError('Chocolate creation not found.', 404, 'PRODUCT_NOT_FOUND');
+  }
+
+  res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=30');
+  res.json({ success: true, data });
 });
 
 export const listCategories = asyncHandler(async (_req: Request, res: Response) => {
-  const categories = await Category.find({ isActive: true }).sort({ displayOrder: 1 }).lean();
+  const categories = await getOrComputeCached('categories:list', 60_000, async () =>
+    Category.find({ isActive: true }).select('-__v').sort({ displayOrder: 1 }).lean()
+  );
+  res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
   res.json({ success: true, data: categories });
 });
 
 export const getCategoryBySlug = asyncHandler(async (req: Request, res: Response) => {
-  const category = await Category.findOne({
-    slug: String(req.params.slug).toLowerCase(),
-    isActive: true,
-  }).lean();
-  if (!category) throw new AppError('Collection not found.', 404, 'CATEGORY_NOT_FOUND');
+  const slug = String(req.params.slug).toLowerCase();
 
-  const products = await Product.find({ category: category._id, status: 'published' })
-    .populate('category', 'name slug')
-    .sort({ salesCount: -1 })
-    .lean();
+  const data = await getOrComputeCached(`category:slug:${slug}`, 20_000, async () => {
+    const category = await Category.findOne({ slug, isActive: true }).select('-__v').lean();
+    if (!category) return null;
 
-  const variants = await ProductVariant.find({
-    product: { $in: products.map((p) => p._id) },
-    isActive: true,
-  }).lean();
-  const varMap = new Map<string, typeof variants>();
-  for (const v of variants) {
-    const pid = String(v.product);
-    if (!varMap.has(pid)) varMap.set(pid, []);
-    varMap.get(pid)!.push(v);
+    const products = await Product.find({ category: category._id, status: 'published' })
+      .select(PRODUCT_CARD_SELECT)
+      .populate('category', 'name slug')
+      .sort({ salesCount: -1 })
+      .lean();
+
+    const enriched = await attachVariants(products);
+    return { category, products: enriched };
+  });
+
+  if (!data) {
+    throw new AppError('Collection not found.', 404, 'CATEGORY_NOT_FOUND');
   }
 
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-  res.json({
-    success: true,
-    data: {
-      category,
-      products: products.map((p) => ({ ...p, variants: varMap.get(String(p._id)) || [] })),
-    },
-  });
+  res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=30');
+  res.json({ success: true, data });
 });
 
 export const getPageBySlug = asyncHandler(async (req: Request, res: Response) => {
-  const page = await Page.findOne({ slug: String(req.params.slug).toLowerCase(), isPublished: true }).lean();
+  const slug = String(req.params.slug).toLowerCase();
+  const page = await getOrComputeCached(`page:slug:${slug}`, 60_000, async () =>
+    Page.findOne({ slug, isPublished: true }).select('-__v').lean()
+  );
   if (!page) throw new AppError('Page not found.', 404, 'PAGE_NOT_FOUND');
+  res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
   res.json({ success: true, data: page });
 });
 
 export const listFaqs = asyncHandler(async (req: Request, res: Response) => {
-  const filter: Record<string, unknown> = { isActive: true };
-  if (req.query.category) filter.category = req.query.category;
-  const faqs = await FAQ.find(filter).sort({ displayOrder: 1 }).lean();
+  const category = req.query.category ? String(req.query.category) : '';
+  const faqs = await getOrComputeCached(`faqs:list:${category || 'all'}`, 60_000, async () => {
+    const filter: Record<string, unknown> = { isActive: true };
+    if (category) filter.category = category;
+    return FAQ.find(filter).select('-__v').sort({ displayOrder: 1 }).lean();
+  });
+  res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
   res.json({ success: true, data: faqs });
 });
 
@@ -370,59 +394,89 @@ export const submitContactInquiry = asyncHandler(async (req: Request, res: Respo
 
 export const listPublicReviews = asyncHandler(async (req: Request, res: Response) => {
   const { productId, flavour } = req.query as Record<string, string>;
-  const filter: Record<string, unknown> = { status: 'approved' };
+  const cacheKey = `reviews:list:${productId || 'all'}:${flavour?.toLowerCase() || 'all'}`;
 
-  if (productId) {
-    filter.product = productId;
-  } else if (flavour) {
-    const matchingProducts = await Product.find({ flavour: flavour.toLowerCase() })
-      .select('_id')
-      .lean();
-    filter.product = { $in: matchingProducts.map((p) => p._id) };
-  }
+  const data = await getOrComputeCached(cacheKey, 15_000, async () => {
+    const filter: Record<string, unknown> = { status: 'approved' };
 
-  const [reviews, allApproved] = await Promise.all([
-    Review.find(filter)
-      .populate('product', 'name slug flavour images')
-      .sort({ createdAt: -1 })
-      .limit(100)
-      .lean(),
-    Review.find({ status: 'approved' }).select('rating').lean(),
-  ]);
+    if (productId) {
+      filter.product = productId;
+    } else if (flavour) {
+      const matchingProducts = await Product.find({ flavour: flavour.toLowerCase() })
+        .select('_id')
+        .lean();
+      filter.product = { $in: matchingProducts.map((p) => p._id) };
+    }
 
-  const totalReviews = allApproved.length;
-  const averageRating =
-    totalReviews > 0
-      ? Math.round((allApproved.reduce((s, r) => s + r.rating, 0) / totalReviews) * 10) / 10
-      : 5.0;
+    const [rawReviews, ratingStats] = await Promise.all([
+      Review.find(filter)
+        .select('product authorName city rating title comment isVerifiedPurchase createdAt')
+        .populate('product', 'name slug flavour images')
+        .sort({ createdAt: -1 })
+        .limit(100)
+        .lean(),
+      Review.aggregate<{ _id: number; count: number }>([
+        { $match: { status: 'approved' } },
+        { $group: { _id: '$rating', count: { $sum: 1 } } },
+      ]),
+    ]);
 
-  const breakdown = [5, 4, 3, 2, 1].map((stars) => ({
-    stars,
-    count: allApproved.filter((r) => r.rating === stars).length,
-  }));
+    const reviews = rawReviews.map((rev) => {
+      const prod = rev.product as unknown as
+        | {
+            _id: unknown;
+            name: string;
+            slug: string;
+            flavour?: string;
+            images?: Array<{ url: string; alt?: string; isPrimary?: boolean }>;
+          }
+        | undefined;
+      if (prod && Array.isArray(prod.images) && prod.images.length > 1) {
+        const primary = prod.images.find((i) => i.isPrimary) || prod.images[0];
+        return {
+          ...rev,
+          product: { ...prod, images: primary ? [primary] : [] },
+        };
+      }
+      return rev;
+    });
 
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-  res.json({
-    success: true,
-    data: {
+    const countByStar = new Map(ratingStats.map((r) => [r._id, r.count]));
+    const totalReviews = ratingStats.reduce((sum, r) => sum + r.count, 0);
+    const ratingSum = ratingStats.reduce((sum, r) => sum + r._id * r.count, 0);
+    const averageRating = totalReviews > 0 ? Math.round((ratingSum / totalReviews) * 10) / 10 : 5.0;
+    const breakdown = [5, 4, 3, 2, 1].map((stars) => ({
+      stars,
+      count: countByStar.get(stars) || 0,
+    }));
+
+    return {
       reviews,
       summary: { totalReviews, averageRating, breakdown },
-    },
+    };
   });
+
+  res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=30');
+  res.json({ success: true, data });
 });
 
 export const getSitemapData = asyncHandler(async (_req: Request, res: Response) => {
-  const [products, categories, pages, seo] = await Promise.all([
-    Product.find({ status: 'published', 'seo.noIndex': { $ne: true } })
-      .select('slug updatedAt')
-      .lean(),
-    Category.find({ isActive: true, 'seo.noIndex': { $ne: true } })
-      .select('slug updatedAt')
-      .lean(),
-    Page.find({ isPublished: true, 'seo.noIndex': { $ne: true } })
-      .select('slug updatedAt')
-      .lean(),
-    SEOSettings.findOne({ key: 'global' }).lean(),
-  ]);
-  res.json({ success: true, data: { products, categories, pages, seo } });
+  const data = await getOrComputeCached('storefront:sitemap', 120_000, async () => {
+    const [products, categories, pages, seo] = await Promise.all([
+      Product.find({ status: 'published', 'seo.noIndex': { $ne: true } })
+        .select('slug updatedAt')
+        .lean(),
+      Category.find({ isActive: true, 'seo.noIndex': { $ne: true } })
+        .select('slug updatedAt')
+        .lean(),
+      Page.find({ isPublished: true, 'seo.noIndex': { $ne: true } })
+        .select('slug updatedAt')
+        .lean(),
+      SEOSettings.findOne({ key: 'global' }).select('-__v').lean(),
+    ]);
+    return { products, categories, pages, seo };
+  });
+
+  res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
+  res.json({ success: true, data });
 });

@@ -33,4 +33,7 @@ const notificationSchema = new Schema<INotification>(
   { timestamps: true }
 );
 
+notificationSchema.index({ audience: 1, eventType: 1, createdAt: -1 });
+notificationSchema.index({ audience: 1, createdAt: -1 });
+
 export const Notification = mongoose.model<INotification>('Notification', notificationSchema);

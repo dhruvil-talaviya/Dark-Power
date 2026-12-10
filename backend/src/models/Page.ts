@@ -65,4 +65,7 @@ const pageSchema = new Schema<IPage>(
   { timestamps: true }
 );
 
+pageSchema.index({ slug: 1, isPublished: 1 });
+pageSchema.index({ isPublished: 1 });
+
 export const Page = mongoose.model<IPage>('Page', pageSchema);

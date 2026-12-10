@@ -10,7 +10,11 @@ export async function connectDatabase(uri = env.mongoUri): Promise<typeof mongoo
 
   mongoose.set('strictQuery', true);
   const conn = await mongoose.connect(uri, {
-    maxPoolSize: 20,
+    maxPoolSize: 25,
+    minPoolSize: 2,
+    maxIdleTimeMS: 30_000,
+    connectTimeoutMS: 8000,
+    socketTimeoutMS: 20_000,
     serverSelectionTimeoutMS: 8000,
   });
 

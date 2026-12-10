@@ -13,6 +13,7 @@ import {
   WebsiteSettings,
 } from '../models';
 import { AppError } from '../utils/AppError';
+import { invalidateCachePrefix } from '../utils/bootstrapCache';
 import { asyncHandler } from '../utils/helpers';
 import { generateGstInvoicePdf } from '../services/invoiceService';
 import { notificationService } from '../services/notificationService';
@@ -159,26 +160,33 @@ export const cancelCustomerOrder = asyncHandler(async (req: Request, res: Respon
   await order.save();
 
   // Restore inventory
-  const orderItems = await OrderItem.find({ order: order._id });
+  const orderItems = await OrderItem.find({ order: order._id }).lean();
+  const invLogs: Array<Record<string, unknown>> = [];
   for (const item of orderItems) {
-    const variant = await ProductVariant.findById(item.variant);
+    const variant = await ProductVariant.findByIdAndUpdate(
+      item.variant,
+      { $inc: { stock: item.quantity } },
+      { new: true }
+    ).lean();
     if (variant) {
-      const prev = variant.stock;
-      variant.stock += item.quantity;
-      await variant.save();
-      await InventoryLog.create({
+      invLogs.push({
         product: item.product,
         variant: variant._id,
         sku: variant.sku,
         changeType: 'cancellation',
         delta: item.quantity,
-        previousStock: prev,
+        previousStock: variant.stock - item.quantity,
         newStock: variant.stock,
         reason: `Order ${order.orderNumber} cancelled`,
         referenceId: order.orderNumber,
       });
     }
   }
+  if (invLogs.length > 0) {
+    await InventoryLog.insertMany(invLogs);
+  }
+  invalidateCachePrefix('product');
+  invalidateCachePrefix('storefront:bootstrap');
 
   const payment = await Payment.findOne({ order: order._id });
   if (payment && payment.status === 'paid') {
@@ -343,6 +351,10 @@ export const submitProductReview = asyncHandler(async (req: Request, res: Respon
     product.reviewCount = agg[0].count;
     await product.save();
   }
+
+  invalidateCachePrefix('reviews:');
+  invalidateCachePrefix('product');
+  invalidateCachePrefix('storefront:bootstrap');
 
   res.status(201).json({ success: true, data: review });
 });

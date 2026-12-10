@@ -76,6 +76,7 @@ export class ShiprocketProvider implements IShippingProvider {
     const res = await fetch('https://apiv2.shiprocket.in/v1/external/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(8000),
       body: JSON.stringify({
         email: env.shiprocket.email,
         password: env.shiprocket.password,
@@ -115,7 +116,7 @@ export class ShiprocketProvider implements IShippingProvider {
         });
         const res = await fetch(
           `https://apiv2.shiprocket.in/v1/external/courier/serviceability/?${params.toString()}`,
-          { headers: { Authorization: `Bearer ${token}` } }
+          { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) }
         );
         const data = (await res.json()) as {
           status?: number;
@@ -204,6 +205,7 @@ export class ShiprocketProvider implements IShippingProvider {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
+        signal: AbortSignal.timeout(8000),
         body: JSON.stringify({
           order_id: input.orderNumber,
           order_date: input.orderDate,
@@ -258,6 +260,7 @@ export class ShiprocketProvider implements IShippingProvider {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
+        signal: AbortSignal.timeout(8000),
         body: JSON.stringify({ shipment_id: shipmentId, courier_id: courierId }),
       });
       if (res.ok) {
@@ -305,6 +308,7 @@ export class ShiprocketProvider implements IShippingProvider {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
+        signal: AbortSignal.timeout(8000),
         body: JSON.stringify({ shipment_id: [shipmentId], pickup_date: [targetDate] }),
       });
     }
@@ -324,6 +328,7 @@ export class ShiprocketProvider implements IShippingProvider {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
+        signal: AbortSignal.timeout(8000),
         body: JSON.stringify({ shipment_id: shipmentIds }),
       });
       if (res.ok) {
@@ -345,6 +350,7 @@ export class ShiprocketProvider implements IShippingProvider {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
+        signal: AbortSignal.timeout(8000),
         body: JSON.stringify({ shipment_id: shipmentIds }),
       });
       if (res.ok) {
@@ -363,7 +369,7 @@ export class ShiprocketProvider implements IShippingProvider {
       try {
         const res = await fetch(
           `https://apiv2.shiprocket.in/v1/external/courier/track/awb/${encodeURIComponent(awbCode)}`,
-          { headers: { Authorization: `Bearer ${token}` } }
+          { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) }
         );
         if (res.ok) {
           const data = (await res.json()) as {
@@ -427,6 +433,7 @@ export class ShiprocketProvider implements IShippingProvider {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
+        signal: AbortSignal.timeout(8000),
         body: JSON.stringify({ action, comments }),
       });
     }

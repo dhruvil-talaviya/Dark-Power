@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { EditorialCmsView, fetchCmsPage } from '@/components/store/EditorialCmsView';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 30;
 
 export const metadata: Metadata = {
   title: 'Our Atelier Process | Darkpower Chocolates',

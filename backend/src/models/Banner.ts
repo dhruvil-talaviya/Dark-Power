@@ -33,4 +33,6 @@ const bannerSchema = new Schema<IBanner>(
   { timestamps: true }
 );
 
+bannerSchema.index({ isActive: 1, displayOrder: 1 });
+
 export const Banner = mongoose.model<IBanner>('Banner', bannerSchema);

@@ -91,45 +91,44 @@ export function StoreProvider({
     }
   }, []);
 
-  const refreshSettings = useCallback(async () => {
-    try {
-      const res = await apiFetch<{ settings: WebsiteSettings }>('/storefront/bootstrap', {
-        cache: 'no-store',
-      });
-      if (res?.settings) setSettings(res.settings);
-    } catch {
-      // Keep the current storefront settings if the API is temporarily unavailable.
-    }
-  }, []);
+  const lastSettingsRefreshAtRef = useRef<number>(initialSettings ? Date.now() : 0);
+  const inFlightSettingsRef = useRef<Promise<void> | null>(null);
 
-  const hasSkippedInitialSync = useRef(Boolean(initialSettings));
-
-  useEffect(() => {
-    if (hasSkippedInitialSync.current) {
-      hasSkippedInitialSync.current = false;
+  const refreshSettings = useCallback(async (force = false) => {
+    const now = Date.now();
+    if (!force && now - lastSettingsRefreshAtRef.current < 30_000) {
       return;
     }
-    void refreshSettings();
+    if (inFlightSettingsRef.current) {
+      return inFlightSettingsRef.current;
+    }
+
+    const reqPromise = apiFetch<{ settings: WebsiteSettings }>('/storefront/bootstrap', {
+      cache: force ? 'no-store' : 'default',
+    })
+      .then((res) => {
+        if (res?.settings) {
+          setSettings(res.settings);
+          lastSettingsRefreshAtRef.current = Date.now();
+        }
+      })
+      .catch(() => {
+        // Keep the current storefront settings if the API is temporarily unavailable.
+      })
+      .finally(() => {
+        inFlightSettingsRef.current = null;
+      });
+
+    inFlightSettingsRef.current = reqPromise;
+    return reqPromise;
+  }, []);
+
+  useEffect(() => {
+    void refreshSettings(false);
   }, [pathname, refreshSettings]);
 
   const allowAuth = Boolean(settings?.storefrontControls?.enableCustomerAuth);
   const allowCart = Boolean(settings?.storefrontControls?.enableCart);
-  const settingsLoaded = Boolean(settings);
-
-  useEffect(() => {
-    if (settingsLoaded) return;
-    let active = true;
-    apiFetch<{ settings: WebsiteSettings }>('/storefront/bootstrap')
-      .then((res) => {
-        if (active && res?.settings) setSettings(res.settings);
-      })
-      .catch(() => {
-        // Keep defaults cleanly if backend is unreachable
-      });
-    return () => {
-      active = false;
-    };
-  }, [settingsLoaded]);
 
   useEffect(() => {
     let active = true;
@@ -159,33 +158,40 @@ export function StoreProvider({
   }, [allowAuth, allowCart, fetchWishlist, refreshCart]);
 
   useEffect(() => {
-    const refresh = () => {
-      void refreshSettings();
+    const refreshForced = () => {
+      void refreshSettings(true);
+    };
+    const refreshSoft = () => {
+      void refreshSettings(false);
     };
 
     const handleStorage = (event: StorageEvent) => {
-      if (event.key === STOREFRONT_SETTINGS_UPDATED_KEY) refresh();
+      if (event.key === STOREFRONT_SETTINGS_UPDATED_KEY) refreshForced();
     };
 
     const handleSettingsUpdated = (event: Event) => {
       const detail = (event as CustomEvent<{ settings?: WebsiteSettings }>).detail;
-      if (detail?.settings) setSettings(detail.settings);
-      else refresh();
+      if (detail?.settings) {
+        setSettings(detail.settings);
+        lastSettingsRefreshAtRef.current = Date.now();
+      } else {
+        refreshForced();
+      }
     };
 
     const handleVisibilityChange = () => {
-      if (!document.hidden) refresh();
+      if (!document.hidden) refreshSoft();
     };
 
     window.addEventListener('storage', handleStorage);
     window.addEventListener(STOREFRONT_SETTINGS_UPDATED_EVENT, handleSettingsUpdated);
-    window.addEventListener('focus', refresh);
+    window.addEventListener('focus', refreshSoft);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
       window.removeEventListener('storage', handleStorage);
       window.removeEventListener(STOREFRONT_SETTINGS_UPDATED_EVENT, handleSettingsUpdated);
-      window.removeEventListener('focus', refresh);
+      window.removeEventListener('focus', refreshSoft);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [refreshSettings]);

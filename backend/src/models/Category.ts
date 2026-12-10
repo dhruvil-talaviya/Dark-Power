@@ -41,4 +41,6 @@ const categorySchema = new Schema<ICategory>(
   { timestamps: true }
 );
 
+categorySchema.index({ isActive: 1, displayOrder: 1 });
+
 export const Category = mongoose.model<ICategory>('Category', categorySchema);

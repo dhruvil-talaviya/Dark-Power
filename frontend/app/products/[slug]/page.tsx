@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { API_BASE_URL, SITE_URL } from '@/lib/api';
@@ -6,12 +6,12 @@ import { Product, Review } from '@/types';
 import { ProductDetailClient } from '@/components/store/ProductDetailClient';
 import { JsonLd } from '@/components/store/JsonLd';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 15;
 
-async function fetchProductDetail(slug: string) {
+const fetchProductDetail = cache(async (slug: string) => {
   try {
     const res = await fetch(`${API_BASE_URL}/products/${slug}`, {
-      cache: 'no-store',
+      next: { revalidate: 15 },
       signal: AbortSignal.timeout(4500),
     });
     if (!res.ok) return null;
@@ -22,7 +22,7 @@ async function fetchProductDetail(slug: string) {
   } catch {
     return null;
   }
-}
+});
 
 export async function generateMetadata({
   params,

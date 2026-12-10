@@ -35,5 +35,7 @@ reviewSchema.index(
   { product: 1, user: 1 },
   { unique: true, partialFilterExpression: { user: { $type: 'objectId' } } }
 );
+reviewSchema.index({ status: 1, isVerifiedPurchase: -1, rating: -1, createdAt: -1 });
+reviewSchema.index({ product: 1, status: 1, createdAt: -1 });
 
 export const Review = mongoose.model<IReview>('Review', reviewSchema);

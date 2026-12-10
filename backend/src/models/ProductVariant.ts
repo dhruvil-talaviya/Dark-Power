@@ -43,4 +43,7 @@ const productVariantSchema = new Schema<IProductVariant>(
   { timestamps: true }
 );
 
+productVariantSchema.index({ product: 1, isActive: 1, weightGrams: 1 });
+productVariantSchema.index({ isActive: 1, stock: 1 });
+
 export const ProductVariant = mongoose.model<IProductVariant>('ProductVariant', productVariantSchema);

@@ -2,7 +2,7 @@ import React from 'react';
 import { notFound } from 'next/navigation';
 import { EditorialCmsView, fetchCmsPage } from '@/components/store/EditorialCmsView';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 30;
 
 const POLICY_FALLBACKS: Record<string, { title: string; subtitle: string; content: string }> = {
   'brand-policy': {

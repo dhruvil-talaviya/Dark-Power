@@ -12,6 +12,7 @@ import {
   verifyRefreshToken,
 } from '../utils/tokens';
 import { env } from '../config/env';
+import { invalidateAuthCache } from '../middleware/auth';
 import { notificationService } from '../services/notificationService';
 import { recordAdminAudit } from '../services/auditService';
 
@@ -61,7 +62,7 @@ export const registerCustomer = asyncHandler(async (req: Request, res: Response)
     throw new AppError('An account with this email already exists.', 409, 'EMAIL_EXISTS');
   }
 
-  const passwordHash = await bcrypt.hash(password, 12);
+  const passwordHash = await bcrypt.hash(password, 10);
   const user = await User.create({
     name,
     email: email.toLowerCase(),
@@ -257,6 +258,7 @@ export const logoutCustomer = asyncHandler(async (req: Request, res: Response) =
       await User.findByIdAndUpdate(payload.sub, {
         $pull: { refreshTokenHashes: hashToken(token) },
       });
+      invalidateAuthCache(payload.sub);
     } catch {
       // ignore invalid token during logout
     }
@@ -301,11 +303,12 @@ export const resetPassword = asyncHandler(async (req: Request, res: Response) =>
     throw new AppError('Password reset token is invalid or expired.', 400, 'INVALID_TOKEN');
   }
 
-  user.passwordHash = await bcrypt.hash(password, 12);
+  user.passwordHash = await bcrypt.hash(password, 10);
   user.resetPasswordToken = undefined;
   user.resetPasswordExpires = undefined;
   user.refreshTokenHashes = [];
   await user.save();
+  invalidateAuthCache(String(user._id));
 
   res.json({ success: true, message: 'Your password has been updated. Please sign in.' });
 });
@@ -441,6 +444,7 @@ export const logoutAdmin = asyncHandler(async (req: Request, res: Response) => {
       await Admin.findByIdAndUpdate(payload.sub, {
         $pull: { refreshTokenHashes: hashToken(token) },
       });
+      invalidateAuthCache(payload.sub);
     } catch {
       // ignore
     }

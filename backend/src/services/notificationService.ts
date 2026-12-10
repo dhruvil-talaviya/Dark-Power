@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer';
 import { Resend } from 'resend';
 import { env } from '../config/env';
 import { Notification, WebsiteSettings } from '../models';
+import { getOrComputeCached } from '../utils/bootstrapCache';
 
 export interface NotificationPayload {
   audience: 'customer' | 'admin';
@@ -120,6 +121,7 @@ class NotificationService {
             authkey: env.sms.msg91AuthKey,
             'Content-Type': 'application/json',
           },
+          signal: AbortSignal.timeout(8000),
           body: JSON.stringify({
             template_id: env.sms.msg91TemplateId,
             sender: env.sms.msg91SenderId,
@@ -140,7 +142,11 @@ class NotificationService {
   }
 
   async notify(payload: NotificationPayload): Promise<void> {
-    const settings = await WebsiteSettings.findOne({ key: 'global' }).lean();
+    const settings = await getOrComputeCached('settings:notifications', 30_000, async () =>
+      WebsiteSettings.findOne({ key: 'global' })
+        .select('emailNotificationsEnabled smsNotificationsEnabled adminAlertEmail')
+        .lean()
+    );
     const emailEnabled = settings?.emailNotificationsEnabled ?? true;
     const smsEnabled = settings?.smsNotificationsEnabled ?? true;
 
@@ -173,7 +179,11 @@ class NotificationService {
   }
 
   async notifyAdminAlert(eventType: string, title: string, message: string, metadata?: Record<string, unknown>) {
-    const settings = await WebsiteSettings.findOne({ key: 'global' }).lean();
+    const settings = await getOrComputeCached('settings:notifications', 30_000, async () =>
+      WebsiteSettings.findOne({ key: 'global' })
+        .select('emailNotificationsEnabled smsNotificationsEnabled adminAlertEmail')
+        .lean()
+    );
     await this.notify({
       audience: 'admin',
       eventType,

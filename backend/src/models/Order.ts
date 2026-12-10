@@ -142,5 +142,8 @@ const orderSchema = new Schema<IOrder>(
 );
 
 orderSchema.index({ createdAt: -1, orderStatus: 1, paymentStatus: 1 });
+orderSchema.index({ user: 1, createdAt: -1 });
+orderSchema.index({ user: 1, 'pricing.couponCode': 1, orderStatus: 1 });
+orderSchema.index({ orderNumber: 1, customerEmail: 1 });
 
 export const Order = mongoose.model<IOrder>('Order', orderSchema);

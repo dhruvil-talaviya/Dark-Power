@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { API_BASE_URL, SITE_URL } from '@/lib/api';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
@@ -25,7 +25,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   try {
-    const res = await fetch(`${API_BASE_URL}/storefront/sitemap-data`, { cache: 'no-store' });
+    const res = await fetch(`${API_BASE_URL}/storefront/sitemap-data`, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(4500),
+    });
     if (!res.ok) return staticRoutes;
     const json = (await res.json()) as {
       data?: {

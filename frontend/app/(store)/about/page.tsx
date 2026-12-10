@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { cache } from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { API_BASE_URL } from '@/lib/api';
 import { CmsPageData } from '@/types';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 30;
 
 export const metadata: Metadata = {
   title: 'About Us | Dark Power Luxury Chocolate Dates',
@@ -13,10 +13,10 @@ export const metadata: Metadata = {
     'Discover Dark Power: who we are, how we started, our mission, vision, values, philosophy, future goals, and company timeline.',
 };
 
-async function fetchAboutPage(): Promise<CmsPageData | null> {
+const fetchAboutPage = cache(async (): Promise<CmsPageData | null> => {
   try {
     const res = await fetch(`${API_BASE_URL}/pages/about`, {
-      cache: 'no-store',
+      next: { revalidate: 30 },
       signal: AbortSignal.timeout(4500),
     });
     if (!res.ok) return null;
@@ -25,7 +25,7 @@ async function fetchAboutPage(): Promise<CmsPageData | null> {
   } catch {
     return null;
   }
-}
+});
 
 const DEFAULT_SECTIONS = [
   {

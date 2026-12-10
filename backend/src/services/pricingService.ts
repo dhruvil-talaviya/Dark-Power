@@ -1,5 +1,6 @@
 import { Coupon, Order, ProductVariant, WebsiteSettings } from '../models';
 import { AppError } from '../utils/AppError';
+import { getOrComputeCached } from '../utils/bootstrapCache';
 
 export interface PricedCartItem {
   productId: string;
@@ -35,7 +36,13 @@ export async function calculateOrderPricing(params: {
   deliveryMethod?: 'standard' | 'express';
   userId?: string;
 }): Promise<PricingSummary> {
-  const settings = await WebsiteSettings.findOne({ key: 'global' }).lean();
+  const settings = await getOrComputeCached('settings:global', 30_000, async () =>
+    WebsiteSettings.findOne({ key: 'global' })
+      .select(
+        'freeShippingThreshold standardShippingCharge expressShippingCharge gstRatePercent pricesIncludeGst'
+      )
+      .lean()
+  );
   const freeThreshold = settings?.freeShippingThreshold ?? 1499;
   const standardCharge = settings?.standardShippingCharge ?? 99;
   const expressCharge = settings?.expressShippingCharge ?? 199;

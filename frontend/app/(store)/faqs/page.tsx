@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { API_BASE_URL } from '@/lib/api';
 import { FAQ } from '@/types';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 30;
 
 export const metadata: Metadata = {
   title: 'Frequently Asked Questions | Dark Power',
@@ -15,7 +15,7 @@ export default async function FaqsPage() {
   let faqs: FAQ[] = [];
   try {
     const res = await fetch(`${API_BASE_URL}/faqs`, {
-      cache: 'no-store',
+      next: { revalidate: 30 },
       signal: AbortSignal.timeout(4500),
     });
     if (res.ok) {

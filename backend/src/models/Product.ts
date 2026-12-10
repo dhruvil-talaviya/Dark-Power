@@ -140,5 +140,10 @@ const productSchema = new Schema<IProduct>(
 );
 
 productSchema.index({ name: 'text', shortDescription: 'text', ingredients: 'text' });
+productSchema.index({ status: 1, salesCount: -1, isBestSeller: -1, createdAt: -1 });
+productSchema.index({ status: 1, category: 1, salesCount: -1 });
+productSchema.index({ status: 1, isBestSeller: 1 });
+productSchema.index({ status: 1, isFeatured: 1 });
+productSchema.index({ status: 1, flavour: 1, basePrice: 1 });
 
 export const Product = mongoose.model<IProduct>('Product', productSchema);

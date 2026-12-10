@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { cache } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { API_BASE_URL } from '@/lib/api';
@@ -11,10 +11,10 @@ interface CmsPageData {
   heroImage?: string;
 }
 
-export async function fetchCmsPage(slug: string): Promise<CmsPageData | null> {
+export const fetchCmsPage = cache(async (slug: string): Promise<CmsPageData | null> => {
   try {
     const res = await fetch(`${API_BASE_URL}/pages/${slug}`, {
-      cache: 'no-store',
+      next: { revalidate: 30 },
       signal: AbortSignal.timeout(4500),
     });
     if (!res.ok) return null;
@@ -23,7 +23,7 @@ export async function fetchCmsPage(slug: string): Promise<CmsPageData | null> {
   } catch {
     return null;
   }
-}
+});
 
 export function EditorialCmsView({
   page,
