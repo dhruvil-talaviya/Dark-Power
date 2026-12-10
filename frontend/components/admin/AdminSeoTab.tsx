@@ -16,6 +16,7 @@ import {
   Link2,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
+import { notifyStorefrontSettingsUpdated } from '@/lib/storefrontSync';
 import { useAdminToast } from './AdminToastContext';
 import { LuxurySelect } from '@/components/ui/LuxurySelect';
 import { AdminPagination } from './AdminPagination';
@@ -110,6 +111,7 @@ export function AdminSeoTab() {
         isAdmin: true,
         body: JSON.stringify(seo),
       });
+      notifyStorefrontSettingsUpdated();
       showToast('SEO & analytics settings saved.', 'success');
     } catch (err) {
       showToast((err as Error).message || 'Could not save SEO settings.', 'error');

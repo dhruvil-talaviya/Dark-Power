@@ -96,7 +96,7 @@ function ProductsContent() {
           </p>
           <h1 className="max-w-2xl font-serif text-5xl leading-[0.95] text-[#29150F] sm:text-6xl">Dark Power Products</h1>
           <p className="mt-4 max-w-xl text-sm leading-6 text-[#B87942]">
-            {total} signature creation{total === 1 ? '' : 's'} • Mango, Vanilla &amp; Rose • Multiple
+            {total} signature creation{total === 1 ? '' : 's'} • Mango, Vanilla, Rose &amp; Combos • Multiple
             packaging sizes
           </p>
         </div>
@@ -158,6 +158,7 @@ function ProductsContent() {
             { key: 'mango', label: 'Mango', cls: 'bg-[#E9B84A]/25 border-[#E9B84A]' },
             { key: 'vanilla', label: 'Vanilla', cls: 'bg-[#E3BE9E]/70 border-[#946B4A]' },
             { key: 'rose', label: 'Rose', cls: 'bg-[#FF8AA2]/30 border-[#FF8AA2]' },
+            { key: 'assorted', label: 'Combos', cls: 'bg-[#FFDEC1] border-[#946B4A]/60' },
           ].map((f) => (
             <button
               key={f.key || 'all'}
@@ -231,8 +232,8 @@ function ProductsContent() {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 lg:gap-8">
-            {products.map((product) => (
-              <ProductCard key={product._id} product={product} />
+            {products.map((product, idx) => (
+              <ProductCard key={product._id} product={product} priority={idx < 2} />
             ))}
           </div>
 

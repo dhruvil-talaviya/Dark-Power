@@ -1,7 +1,7 @@
 import React, { cache } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { API_BASE_URL } from '@/lib/api';
+import { API_BASE_URL, isRemoteImageUrl } from '@/lib/api';
 
 interface CmsPageData {
   slug: string;
@@ -14,7 +14,7 @@ interface CmsPageData {
 export const fetchCmsPage = cache(async (slug: string): Promise<CmsPageData | null> => {
   try {
     const res = await fetch(`${API_BASE_URL}/pages/${slug}`, {
-      next: { revalidate: 30 },
+      cache: 'no-store',
       signal: AbortSignal.timeout(4500),
     });
     if (!res.ok) return null;
@@ -55,7 +55,7 @@ export function EditorialCmsView({
 
       {image && (
         <div className="atelier-image-frame relative aspect-[16/9] overflow-hidden bg-[#29150F]">
-          <Image src={image} alt={title} fill className="object-cover" />
+          <Image src={image} alt={title} fill unoptimized={isRemoteImageUrl(image)} className="object-cover" />
         </div>
       )}
 

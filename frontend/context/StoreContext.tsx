@@ -19,6 +19,9 @@ interface StoreContextValue {
   user: UserProfile | null;
   setUser: (u: UserProfile | null) => void;
   settings: WebsiteSettings | null;
+  settingsLoaded: boolean;
+  storefrontVersion: number;
+  refreshSettings: (force?: boolean) => Promise<void>;
   cart: PricingSummary;
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
@@ -56,9 +59,14 @@ export function StoreProvider({
   const pathname = usePathname();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [settings, setSettings] = useState<WebsiteSettings | null>(initialSettings || null);
+  const [settingsLoaded, setSettingsLoaded] = useState<boolean>(Boolean(initialSettings));
+  const [storefrontVersion, setStorefrontVersion] = useState(0);
 
   useEffect(() => {
-    if (initialSettings) setSettings(initialSettings);
+    if (initialSettings) {
+      setSettings(initialSettings);
+      setSettingsLoaded(true);
+    }
   }, [initialSettings]);
   const [cart, setCart] = useState<PricingSummary>(emptyCart);
   const [cartOpen, setCartOpen] = useState(false);
@@ -91,12 +99,12 @@ export function StoreProvider({
     }
   }, []);
 
-  const lastSettingsRefreshAtRef = useRef<number>(initialSettings ? Date.now() : 0);
+  const lastSettingsRefreshAtRef = useRef<number>(0);
   const inFlightSettingsRef = useRef<Promise<void> | null>(null);
 
   const refreshSettings = useCallback(async (force = false) => {
     const now = Date.now();
-    if (!force && now - lastSettingsRefreshAtRef.current < 30_000) {
+    if (!force && now - lastSettingsRefreshAtRef.current < 5_000) {
       return;
     }
     if (inFlightSettingsRef.current) {
@@ -104,11 +112,12 @@ export function StoreProvider({
     }
 
     const reqPromise = apiFetch<{ settings: WebsiteSettings }>('/storefront/bootstrap', {
-      cache: force ? 'no-store' : 'default',
+      cache: 'no-store',
     })
       .then((res) => {
         if (res?.settings) {
           setSettings(res.settings);
+          setStorefrontVersion((v) => v + 1);
           lastSettingsRefreshAtRef.current = Date.now();
         }
       })
@@ -116,6 +125,7 @@ export function StoreProvider({
         // Keep the current storefront settings if the API is temporarily unavailable.
       })
       .finally(() => {
+        setSettingsLoaded(true);
         inFlightSettingsRef.current = null;
       });
 
@@ -173,6 +183,7 @@ export function StoreProvider({
       const detail = (event as CustomEvent<{ settings?: WebsiteSettings }>).detail;
       if (detail?.settings) {
         setSettings(detail.settings);
+        setStorefrontVersion((v) => v + 1);
         lastSettingsRefreshAtRef.current = Date.now();
       } else {
         refreshForced();
@@ -269,6 +280,9 @@ export function StoreProvider({
         user,
         setUser,
         settings,
+        settingsLoaded,
+        storefrontVersion,
+        refreshSettings,
         cart,
         cartOpen,
         setCartOpen,

@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Minus, Plus, ShoppingBag, Tag, Trash2, X } from 'lucide-react';
 import { useStore } from '@/context/StoreContext';
-import { formatINR } from '@/lib/api';
+import { formatINR, isRemoteImageUrl } from '@/lib/api';
 import { useScrollLock } from '@/lib/useScrollLock';
 
 export function CartDrawer() {
@@ -114,6 +114,7 @@ export function CartDrawer() {
                       src={item.productImage}
                       alt={item.productName}
                       fill
+                      unoptimized={isRemoteImageUrl(item.productImage)}
                       className="object-cover"
                     />
                   )}

@@ -7,6 +7,7 @@ const FLAVOUR_SLUG_HINTS: Record<string, string[]> = {
   mango: ['/collections/mango', '/products/mango-chocolate-dates'],
   vanilla: ['/collections/vanilla', '/products/vanilla-chocolate-dates'],
   rose: ['/collections/rose', '/products/rose-chocolate-dates'],
+  assorted: ['/combos', '/products/combo-of-all-three-flavors', '/collections/combos'],
 };
 
 export function isHeaderNavActive(href: string, pathname: string): boolean {
@@ -17,7 +18,18 @@ export function isHeaderNavActive(href: string, pathname: string): boolean {
     return cleanPath === '/';
   }
 
+  if (cleanHref === '/combos') {
+    return (
+      cleanPath === '/combos' ||
+      cleanPath.startsWith('/combos/') ||
+      FLAVOUR_SLUG_HINTS.assorted.some((h) => cleanPath === h || cleanPath.startsWith(`${h}/`))
+    );
+  }
+
   if (cleanHref === '/products') {
+    if (FLAVOUR_SLUG_HINTS.assorted.some((h) => cleanPath === h || cleanPath.startsWith(`${h}/`))) {
+      return false;
+    }
     return (
       cleanPath === '/products' ||
       cleanPath.startsWith('/products/') ||
@@ -39,6 +51,16 @@ export function isFooterLinkActive(
   const targetParams = rawQuery ? new URLSearchParams(rawQuery) : null;
   const targetFlavour = targetParams?.get('flavour')?.toLowerCase() || null;
   const activeFlavour = currentFlavour?.toLowerCase() || null;
+
+  if (targetPath === '/combos') {
+    if (cleanPath === '/products' && activeFlavour === 'assorted') {
+      return true;
+    }
+    return (
+      cleanPath === '/combos' ||
+      FLAVOUR_SLUG_HINTS.assorted.some((hint) => cleanPath === hint || cleanPath.startsWith(`${hint}/`))
+    );
+  }
 
   if (targetFlavour) {
     if (cleanPath === '/products' && activeFlavour === targetFlavour) {

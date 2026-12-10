@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ArrowRight, Heart, Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react';
-import { apiFetch, formatINR } from '@/lib/api';
+import { apiFetch, formatINR, getPrimaryProductImage, isRemoteImageUrl } from '@/lib/api';
 import { isHeaderNavActive } from '@/lib/navigation';
 import { useScrollLock } from '@/lib/useScrollLock';
 import { Product } from '@/types';
@@ -102,6 +102,7 @@ export function Header() {
   const navLinks = [
     { label: 'Home', href: '/' },
     { label: 'Products', href: '/products' },
+    { label: 'Combos', href: '/combos' },
     { label: 'About', href: '/about' },
     { label: 'Feedback', href: '/feedback' },
     { label: 'Contact', href: '/contact' },
@@ -365,8 +366,10 @@ export function Header() {
                             rawDiscount && rawDiscount > 0 && rawDiscount < rawPrice
                               ? rawDiscount
                               : rawPrice;
-                          const thumb =
-                            item.images?.[0]?.url || '/images/products/darkpower-vanilla.jpg';
+                          const thumb = getPrimaryProductImage(
+                            item.images,
+                            '/images/products/darkpower-vanilla.jpg'
+                          ).url;
                           return (
                             <Link
                               key={item._id}
@@ -379,6 +382,7 @@ export function Header() {
                                   src={thumb}
                                   alt={item.name}
                                   fill
+                                  unoptimized={isRemoteImageUrl(thumb)}
                                   sizes="44px"
                                   className="object-cover object-center"
                                 />

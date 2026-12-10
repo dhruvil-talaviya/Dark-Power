@@ -18,7 +18,7 @@ export const getStorefrontBootstrap = cache(
   async (): Promise<StorefrontBootstrapData | null> => {
     try {
       const res = await fetch(`${API_BASE_URL}/storefront/bootstrap`, {
-        next: { revalidate: 15 },
+        cache: 'no-store',
         signal: AbortSignal.timeout(4500),
       });
       if (!res.ok) return null;

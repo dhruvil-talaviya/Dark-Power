@@ -196,6 +196,7 @@ export interface WebsiteSettings {
     slides: Array<{
       _id?: string;
       imageUrl: string;
+      mobileImageUrl?: string;
       caption?: string;
     }>;
   };

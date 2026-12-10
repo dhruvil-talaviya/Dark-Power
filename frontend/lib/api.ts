@@ -228,3 +228,45 @@ export function formatINR(amount: number): string {
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+/**
+ * Returns true when an image URL points to an external CDN/host (e.g. Cloudinary)
+ * so Next/Image can load it directly without failing or double-proxying via /_next/image.
+ */
+export function isRemoteImageUrl(src?: string): boolean {
+  return Boolean(src && /^https?:\/\//i.test(src.trim()));
+}
+
+export function getPrimaryProductImage(
+  images?: Array<{ url?: string; alt?: string; isPrimary?: boolean }>,
+  fallback = '/images/products/darkpower-vanilla.jpg'
+): { url: string; alt?: string } {
+  if (!Array.isArray(images) || images.length === 0) {
+    return { url: fallback };
+  }
+  const primary = images.find((img) => img.isPrimary && img.url?.trim()) || images.find((img) => img.url?.trim());
+  return {
+    url: primary?.url?.trim() || fallback,
+    alt: primary?.alt?.trim() || undefined,
+  };
+}
+
+export function resolveProductFlavour(product: {
+  name: string;
+  slug: string;
+  flavour?: 'mango' | 'vanilla' | 'rose' | 'assorted';
+}): 'mango' | 'vanilla' | 'rose' | 'assorted' {
+  const lowerName = product.name.toLowerCase();
+  const lowerSlug = product.slug.toLowerCase();
+  if (
+    product.flavour === 'assorted' ||
+    /\b(combo|assorted|trio|hamper)\b/.test(lowerName) ||
+    /combo|assorted|trio|hamper/.test(lowerSlug)
+  ) {
+    return 'assorted';
+  }
+  if (product.flavour) return product.flavour;
+  if (lowerName.includes('mango')) return 'mango';
+  if (lowerName.includes('rose')) return 'rose';
+  return 'vanilla';
+}

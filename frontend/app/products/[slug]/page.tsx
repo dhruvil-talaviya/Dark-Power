@@ -2,25 +2,36 @@ import React, { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { API_BASE_URL, SITE_URL } from '@/lib/api';
-import { Product, Review } from '@/types';
-import { ProductDetailClient } from '@/components/store/ProductDetailClient';
+import { Product } from '@/types';
+import type { Review } from '@/types';
+import {
+  ProductDetailClient,
+  ProductDetailFallbackLoader,
+} from '@/components/store/ProductDetailClient';
 import { JsonLd } from '@/components/store/JsonLd';
 
-export const revalidate = 15;
+export const dynamic = 'force-dynamic';
 
-const fetchProductDetail = cache(async (slug: string) => {
+type FetchProductResult =
+  | { status: 'ok'; data: { product: Product; reviews: Review[]; relatedProducts: Product[] } }
+  | { status: 'not_found' }
+  | { status: 'error' };
+
+const fetchProductDetail = cache(async (slug: string): Promise<FetchProductResult> => {
   try {
     const res = await fetch(`${API_BASE_URL}/products/${slug}`, {
-      next: { revalidate: 15 },
+      cache: 'no-store',
       signal: AbortSignal.timeout(4500),
     });
-    if (!res.ok) return null;
+    if (res.status === 404) return { status: 'not_found' };
+    if (!res.ok) return { status: 'error' };
     const json = (await res.json()) as {
       data?: { product: Product; reviews: Review[]; relatedProducts: Product[] };
     };
-    return json.data || null;
+    if (!json.data?.product) return { status: 'not_found' };
+    return { status: 'ok', data: json.data };
   } catch {
-    return null;
+    return { status: 'error' };
   }
 });
 
@@ -30,13 +41,17 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const data = await fetchProductDetail(slug);
-  if (!data?.product) return { title: 'Product Not Found' };
+  const result = await fetchProductDetail(slug);
+  if (result.status !== 'ok') {
+    return { title: 'Dark Power | Luxury Chocolate Dates' };
+  }
+  const data = result.data;
 
   const p = data.product;
   const title = p.seo?.title || `${p.name} | Buy Luxury Dates Chocolate Online India`;
   const description = p.seo?.description || p.shortDescription;
-  const image = p.seo?.ogImage || p.images?.[0]?.url || '/images/products/darkpower-vanilla.jpg';
+  const primaryImg = p.images?.find((img) => img.isPrimary)?.url || p.images?.[0]?.url;
+  const image = p.seo?.ogImage || primaryImg || '/images/products/darkpower-vanilla.jpg';
 
   return {
     title,
@@ -59,10 +74,14 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const data = await fetchProductDetail(slug);
-  if (!data?.product) {
+  const result = await fetchProductDetail(slug);
+  if (result.status === 'not_found') {
     notFound();
   }
+  if (result.status === 'error') {
+    return <ProductDetailFallbackLoader slug={slug} />;
+  }
+  const data = result.data;
 
   const p = data.product;
   const defaultVariant = p.variants?.find((v) => v.isDefault) || p.variants?.[0];

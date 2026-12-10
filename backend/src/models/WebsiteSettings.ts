@@ -120,6 +120,7 @@ export interface IWebsiteSettings extends Document {
     backgroundOpacity: number;
     slides: Array<{
       imageUrl: string;
+      mobileImageUrl?: string;
       caption?: string;
     }>;
   };
@@ -387,6 +388,7 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
         type: [
           {
             imageUrl: { type: String, required: true },
+            mobileImageUrl: { type: String, default: '' },
             caption: { type: String, default: '' },
           },
         ],

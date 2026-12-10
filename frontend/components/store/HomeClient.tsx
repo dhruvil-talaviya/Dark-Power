@@ -12,7 +12,8 @@ import {
   Star,
 } from 'lucide-react';
 import { Banner, Category, FAQ, Product, Review, WebsiteSettings } from '@/types';
-import { formatINR } from '@/lib/api';
+import { apiFetch, formatINR, isRemoteImageUrl } from '@/lib/api';
+import { useStore } from '@/context/StoreContext';
 import { LazyVideo } from '@/components/ui/LazyVideo';
 import { AnimatedLuxuryButton } from '@/components/ui/AnimatedLuxuryButton';
 
@@ -125,12 +126,56 @@ const TASTING_LOOKBOOK = [
 
 export function HomeClient({
   settings,
-  banners,
-  featured = [],
-  bestSellers = [],
-  topReviews = [],
-  totalReviewsCount = 0,
+  banners: initialBanners,
+  featured: initialFeatured = [],
+  bestSellers: initialBestSellers = [],
+  topReviews: initialTopReviews = [],
+  totalReviewsCount: initialTotalReviewsCount = 0,
 }: HomeClientProps) {
+  const { settings: liveSettings, settingsLoaded, storefrontVersion } = useStore();
+  const resolvedSettings = liveSettings || settings;
+  const awaitingLiveSettings = !resolvedSettings && !settingsLoaded;
+
+  const [banners, setBanners] = useState<Banner[]>(initialBanners);
+  const [featured, setFeatured] = useState<Product[]>(initialFeatured);
+  const [bestSellers, setBestSellers] = useState<Product[]>(initialBestSellers);
+  const [topReviews, setTopReviews] = useState<Review[]>(initialTopReviews);
+  const [totalReviewsCount, setTotalReviewsCount] = useState<number>(initialTotalReviewsCount);
+
+  useEffect(() => {
+    setBanners(initialBanners);
+    setFeatured(initialFeatured);
+    setBestSellers(initialBestSellers);
+    setTopReviews(initialTopReviews);
+    setTotalReviewsCount(initialTotalReviewsCount);
+  }, [initialBanners, initialFeatured, initialBestSellers, initialTopReviews, initialTotalReviewsCount]);
+
+  useEffect(() => {
+    if (storefrontVersion === 0) return;
+    let active = true;
+    apiFetch<{
+      banners?: Banner[];
+      featured?: Product[];
+      bestSellers?: Product[];
+      topReviews?: Review[];
+      totalReviewsCount?: number;
+    }>('/storefront/bootstrap', { cache: 'no-store' })
+      .then((res) => {
+        if (!active || !res) return;
+        if (Array.isArray(res.banners)) setBanners(res.banners);
+        if (Array.isArray(res.featured)) setFeatured(res.featured);
+        if (Array.isArray(res.bestSellers)) setBestSellers(res.bestSellers);
+        if (Array.isArray(res.topReviews)) setTopReviews(res.topReviews);
+        if (typeof res.totalReviewsCount === 'number') setTotalReviewsCount(res.totalReviewsCount);
+      })
+      .catch(() => {
+        // Keep currently rendered content if background refresh fails
+      });
+    return () => {
+      active = false;
+    };
+  }, [storefrontVersion]);
+
   const [activeTastingKey, setActiveTastingKey] = useState<'mango' | 'vanilla' | 'rose'>('mango');
   const [reviewsPaused, setReviewsPaused] = useState(false);
 
@@ -146,24 +191,28 @@ export function HomeClient({
     imageAlt: 'Dark Power Luxury Chocolate Dates',
   };
 
-  const sections = settings?.homepageSections || {};
-  const editorial = settings?.editorialContent || {};
+  const sections = resolvedSettings?.homepageSections || {};
+  const editorial = resolvedSettings?.editorialContent || {};
   const activeTaste =
     TASTING_LOOKBOOK.find((t) => t.key === activeTastingKey) || TASTING_LOOKBOOK[0];
 
-  const carouselCfg = settings?.heroCarousel;
+  const carouselCfg = resolvedSettings?.heroCarousel;
   const carouselEnabled = carouselCfg?.enabled !== false;
-  const autoPlayMs = Math.max(2000, Number(carouselCfg?.autoPlayMs || 4500));
+  const autoPlayMs = Math.max(1000, Number(carouselCfg?.autoPlayMs || 4500));
   const animationStyle = carouselCfg?.animationStyle || 'kenburns';
   const carouselSize = carouselCfg?.carouselSize || 'standard';
   const heroHeightClass =
     carouselSize === 'compact'
-      ? 'w-full aspect-[16/9] sm:aspect-auto sm:h-[360px] lg:h-[460px]'
+      ? 'w-full h-[240px] sm:aspect-[2/1] sm:h-auto lg:h-[420px]'
       : carouselSize === 'grand'
-        ? 'w-full aspect-[16/9]'
-        : 'w-full aspect-[16/9] lg:aspect-auto lg:h-[min(calc(100svh-88px),56.25vw)]';
+        ? 'w-full aspect-[4/5] sm:aspect-[4/3] md:aspect-[16/9]'
+        : 'w-full aspect-square sm:aspect-[4/3] md:aspect-[2/1]';
 
-  const fallbackSlides = [
+  const fallbackSlides: Array<{
+    imageUrl: string;
+    mobileImageUrl?: string;
+    caption?: string;
+  }> = [
     {
       imageUrl: heroBanner.imageUrl || '/images/hero/hero-dates-chocolate.jpg',
       caption: 'Hand-Pitted Royal Medjool Chocolate Dates',
@@ -190,6 +239,11 @@ export function HomeClient({
   const effectiveSlides = heroSlides.length > 0 ? heroSlides : fallbackSlides;
   const [slideIdx, setSlideIdx] = useState(0);
   const [carouselPaused, setCarouselPaused] = useState(false);
+  const touchStartXRef = React.useRef<number | null>(null);
+
+  useEffect(() => {
+    setSlideIdx(0);
+  }, [effectiveSlides.length]);
 
   const activeSlideIndex = slideIdx % effectiveSlides.length;
 
@@ -201,16 +255,44 @@ export function HomeClient({
     return () => clearInterval(timer);
   }, [carouselEnabled, carouselPaused, effectiveSlides.length, autoPlayMs]);
 
+  const handleCarouselTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+    setCarouselPaused(true);
+  };
+
+  const handleCarouselTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+    const startX = touchStartXRef.current;
+    touchStartXRef.current = null;
+    setCarouselPaused(false);
+    if (startX === null || !carouselEnabled || effectiveSlides.length <= 1) return;
+    const endX = e.changedTouches[0]?.clientX;
+    if (typeof endX !== 'number') return;
+    const deltaX = endX - startX;
+    if (Math.abs(deltaX) < 40) return;
+    setSlideIdx((prev) =>
+      deltaX < 0
+        ? (prev + 1) % effectiveSlides.length
+        : (prev - 1 + effectiveSlides.length) % effectiveSlides.length
+    );
+  };
+
   return (
     <div className="bg-[#FFDEC1] text-[#472807]">
-      {/* 3. PURE AUTOMATED FULL-WIDTH HERO CAROUSEL (Zero Overlay Text, Zero Buttons — Auto-Cycles by Seconds) */}
+      {/* 3. PURE AUTOMATED FULL-WIDTH HERO CAROUSEL (Zero Overlay Text, Zero Buttons — Auto-Cycles by Seconds + Mobile Swipe) */}
       <section
         className="relative w-full overflow-hidden bg-[#FFFDF9] border-b border-[#E3BE9E]"
         onMouseEnter={() => setCarouselPaused(true)}
         onMouseLeave={() => setCarouselPaused(false)}
+        onTouchStart={handleCarouselTouchStart}
+        onTouchEnd={handleCarouselTouchEnd}
       >
-        <div className={`relative w-full ${heroHeightClass} overflow-hidden`}>
-          {(() => {
+        <div className={`relative w-full ${heroHeightClass} overflow-hidden bg-[#FFFDF9]`}>
+          {awaitingLiveSettings ? (
+            <div
+              aria-hidden="true"
+              className="w-full h-full animate-pulse bg-gradient-to-r from-[#F1E8DA] via-[#FBF8F1] to-[#F1E8DA]"
+            />
+          ) : (() => {
             const visibleSlides = carouselEnabled ? effectiveSlides : [effectiveSlides[0]];
             const len = visibleSlides.length;
             const nextSlideIdx = (activeSlideIndex + 1) % len;
@@ -223,11 +305,11 @@ export function HomeClient({
               const isVideoSlide = /\.(mp4|webm|ogg|mov)(\?|$)/i.test(slide.imageUrl || '');
               const slideOffset =
                 animationStyle === 'slide'
-                  ? idx === activeSlideIndex
+                  ? isActive
                     ? '0%'
-                    : idx < activeSlideIndex
-                      ? '-4%'
-                      : '4%'
+                    : idx === prevSlideIdx
+                      ? '-100%'
+                      : '100%'
                   : '0%';
 
               return (
@@ -236,24 +318,15 @@ export function HomeClient({
                   initial={false}
                   animate={{
                     opacity: isActive ? 1 : 0,
-                    scale:
-                      animationStyle === 'kenburns'
-                        ? isActive
-                          ? 1.05
-                          : 1.0
-                        : 1.0,
+                    scale: 1,
                     x: slideOffset,
                   }}
                   transition={{
-                    opacity: { duration: 0.9, ease: 'easeInOut' },
-                    scale: {
-                      duration: isActive ? autoPlayMs / 1000 + 1.0 : 0.6,
-                      ease: 'linear',
-                    },
-                    x: { duration: 0.85, ease: 'easeOut' },
+                    opacity: { duration: 0.85, ease: 'easeInOut' },
+                    x: { duration: 0.8, ease: 'easeOut' },
                   }}
                   style={{ zIndex: isActive ? 2 : 1 }}
-                  className="absolute inset-0 pointer-events-none select-none overflow-hidden"
+                  className="absolute inset-0 w-full h-full pointer-events-none select-none overflow-hidden bg-[#FFFDF9]"
                 >
                   {shouldRenderMedia &&
                     (isVideoSlide ? (
@@ -264,15 +337,28 @@ export function HomeClient({
                         className="w-full h-full object-cover object-center block"
                       />
                     ) : (
-                      <Image
-                        src={slide.imageUrl}
-                        alt={slide.caption || 'Dark Power Luxury Chocolate Dates'}
-                        fill
-                        priority={idx === 0}
-                        loading={idx === 0 ? 'eager' : 'lazy'}
-                        sizes="100vw"
-                        className="object-cover object-center"
-                      />
+                      <>
+                        <Image
+                          src={slide.imageUrl}
+                          alt={slide.caption || 'Dark Power Luxury Chocolate Dates'}
+                          fill
+                          priority={idx === 0}
+                          loading={idx === 0 ? 'eager' : 'lazy'}
+                          unoptimized={isRemoteImageUrl(slide.imageUrl)}
+                          sizes="100vw"
+                          className="hidden md:block object-cover object-center"
+                        />
+                        <Image
+                          src={slide.mobileImageUrl?.trim() || slide.imageUrl}
+                          alt={slide.caption || 'Dark Power Luxury Chocolate Dates'}
+                          fill
+                          priority={idx === 0}
+                          loading={idx === 0 ? 'eager' : 'lazy'}
+                          unoptimized={isRemoteImageUrl(slide.mobileImageUrl?.trim() || slide.imageUrl)}
+                          sizes="100vw"
+                          className="md:hidden object-cover object-center"
+                        />
+                      </>
                     ))}
                 </motion.div>
               );
@@ -328,6 +414,10 @@ export function HomeClient({
                 const matchedProduct = [...featured, ...bestSellers].find(
                   (p) => p.slug === col.productSlug
                 );
+                const collectionImage =
+                  matchedProduct?.images?.find((img) => img.isPrimary)?.url ||
+                  matchedProduct?.images?.[0]?.url ||
+                  col.image;
                 const defaultVariant =
                   matchedProduct?.variants?.find((v) => v.isDefault) ||
                   matchedProduct?.variants?.[0];
@@ -351,12 +441,13 @@ export function HomeClient({
                   >
                     <Link
                       href={`/products/${col.productSlug}`}
-                      className={`relative block w-full aspect-[3/4] overflow-hidden ${col.accentBg}`}
+                      className="relative block w-full aspect-[4/5] overflow-hidden bg-[#FFFDF9]"
                     >
                       <Image
-                        src={col.image}
+                        src={collectionImage}
                         alt={col.title}
                         fill
+                        unoptimized={isRemoteImageUrl(collectionImage)}
                         sizes="(max-width: 1024px) 50vw, 33vw"
                         className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                       />
@@ -638,7 +729,7 @@ export function HomeClient({
             productName: typeof r.product === 'object' && r.product ? r.product.name : 'Dark Power',
             verified: r.isVerifiedPurchase,
           }));
-          const fallbackCards = (settings?.testimonials || []).map((t, idx) => ({
+          const fallbackCards = (resolvedSettings?.testimonials || []).map((t, idx) => ({
             id: `cms-${idx}`,
             name: t.name,
             city: t.city,

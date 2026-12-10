@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { API_BASE_URL } from '@/lib/api';
 import { CmsPageData } from '@/types';
 
-export const revalidate = 30;
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'About Us | Dark Power Luxury Chocolate Dates',
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 const fetchAboutPage = cache(async (): Promise<CmsPageData | null> => {
   try {
     const res = await fetch(`${API_BASE_URL}/pages/about`, {
-      next: { revalidate: 30 },
+      cache: 'no-store',
       signal: AbortSignal.timeout(4500),
     });
     if (!res.ok) return null;

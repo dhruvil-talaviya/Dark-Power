@@ -69,6 +69,7 @@ function FooterContent({
   const shopLinks = [
     { label: 'Home', href: '/' },
     { label: 'Products', href: '/products' },
+    { label: 'Combo Boxes', href: '/combos' },
     { label: 'Mango Chocolate Dates', href: '/products?flavour=mango' },
     { label: 'Vanilla Chocolate Dates', href: '/products?flavour=vanilla' },
     { label: 'Rose Chocolate Dates', href: '/products?flavour=rose' },
@@ -78,6 +79,8 @@ function FooterContent({
     { label: 'About', href: '/about' },
     { label: 'Feedback', href: '/feedback' },
     { label: 'Contact', href: '/contact' },
+    { label: 'Our Ingredients', href: '/ingredients' },
+    { label: 'FAQs', href: '/faqs' },
     ...(allowCart ? [{ label: 'Track Your Order', href: '/track-order' }] : []),
   ];
 
@@ -174,34 +177,40 @@ function FooterContent({
       {/* Main Footer Columns */}
       <div className="luxury-container py-10 sm:py-14 grid grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-10">
         <div className="col-span-2 lg:col-span-4 space-y-4">
-          <div className="inline-flex flex-col items-center">
+          <div className="inline-flex flex-col items-start">
             <DarkPowerLogo size="md" />
-            <span className="font-sans font-medium text-[9px] tracking-[0.26em] text-[#FF8AA2] uppercase mt-1.5 text-center">
+            <span className="font-sans font-medium text-[9px] tracking-[0.26em] text-[#D9AE61] uppercase mt-1.5">
               {settings?.slogan?.trim() || 'Luxury Chocolate Dates'}
             </span>
           </div>
-          <p className="text-sm leading-relaxed text-[#FFDEC1]/85 max-w-sm">
+          <p className="text-sm leading-relaxed text-[#FFDEC1]/80 max-w-sm">
             {settings?.footer?.aboutText ||
               'Dark Power pairs hand-selected Royal Medjool dates with finely tempered chocolate across three signature flavours—Mango, Vanilla, and Rose.'}
           </p>
-          <div className="space-y-2 pt-1 text-xs text-[#FFDEC1]/80">
-            <p className="flex items-start gap-2">
-              <MapPin className="w-3.5 h-3.5 text-[#FF8AA2] mt-0.5 shrink-0" />
+          <div className="space-y-2.5 pt-2 border-t border-[#946B4A]/25 text-xs text-[#FFDEC1]/80 max-w-sm">
+            <p className="flex items-start gap-2.5">
+              <MapPin className="w-3.5 h-3.5 text-[#D9AE61] mt-0.5 shrink-0" />
               <span>{settings?.atelierAddress || 'Fort, Mumbai 400001, Maharashtra'}</span>
             </p>
-            <p className="flex items-center gap-2">
-              <Phone className="w-3.5 h-3.5 text-[#FF8AA2] shrink-0" />
+            <a
+              href={`tel:${(settings?.contactPhone || '+912248902710').replace(/[^0-9+]/g, '')}`}
+              className="flex items-center gap-2.5 hover:text-[#FFFDF9] transition-colors w-fit"
+            >
+              <Phone className="w-3.5 h-3.5 text-[#D9AE61] shrink-0" />
               <span>{settings?.contactPhone || '+91 22 4890 2710'}</span>
-            </p>
-            <p className="flex items-center gap-2">
-              <Mail className="w-3.5 h-3.5 text-[#FF8AA2] shrink-0" />
+            </a>
+            <a
+              href={`mailto:${settings?.contactEmail || 'concierge@darkpower.in'}`}
+              className="flex items-center gap-2.5 hover:text-[#FFFDF9] transition-colors w-fit"
+            >
+              <Mail className="w-3.5 h-3.5 text-[#D9AE61] shrink-0" />
               <span>{settings?.contactEmail || 'concierge@darkpower.in'}</span>
-            </p>
+            </a>
           </div>
         </div>
 
         <div className="lg:col-span-2 space-y-3.5">
-          <h4 className="text-xs uppercase tracking-[0.2em] text-[#FF8AA2] font-semibold">
+          <h4 className="text-xs uppercase tracking-[0.2em] text-[#D9AE61] font-semibold">
             Products
           </h4>
           <ul className="space-y-2.5 text-sm">
@@ -223,7 +232,7 @@ function FooterContent({
         </div>
 
         <div className="lg:col-span-2 space-y-3.5">
-          <h4 className="text-xs uppercase tracking-[0.2em] text-[#FF8AA2] font-semibold">
+          <h4 className="text-xs uppercase tracking-[0.2em] text-[#D9AE61] font-semibold">
             Explore
           </h4>
           <ul className="space-y-2.5 text-sm">
@@ -247,7 +256,7 @@ function FooterContent({
         {/* Policy Pages + All Social Media Logos */}
         <div className="col-span-2 lg:col-span-4 space-y-6">
           <div className="space-y-3">
-            <h4 className="text-xs uppercase tracking-[0.2em] text-[#FF8AA2] font-semibold">
+            <h4 className="text-xs uppercase tracking-[0.2em] text-[#D9AE61] font-semibold">
               Care &amp; Policies
             </h4>
             <p className="text-xs text-[#FFDEC1]/75 leading-relaxed">
@@ -273,8 +282,8 @@ function FooterContent({
             </div>
           </div>
 
-          <div className="space-y-3 pt-2 border-t border-[#946B4A]/30">
-            <h4 className="text-xs uppercase tracking-[0.2em] text-[#FF8AA2] font-semibold">
+          <div className="space-y-3 pt-4 border-t border-[#946B4A]/25">
+            <h4 className="text-xs uppercase tracking-[0.2em] text-[#D9AE61] font-semibold">
               Follow Dark Power
             </h4>
             <div className="flex flex-wrap gap-2.5">
@@ -286,7 +295,7 @@ function FooterContent({
                   rel="noopener noreferrer"
                   aria-label={`Dark Power on ${s.label}`}
                   title={s.label}
-                  className="w-10 h-10 rounded-full bg-[#FFFDF9]/10 border border-[#FF8AA2]/40 text-[#FFDEC1] hover:bg-[#FF8AA2] hover:text-[#472807] hover:border-[#FF8AA2] flex items-center justify-center transition-colors"
+                  className="w-10 h-10 rounded-full bg-[#FFFDF9]/10 border border-[#D9AE61]/40 text-[#FFDEC1] hover:bg-[#D9AE61] hover:text-[#29150F] hover:border-[#D9AE61] flex items-center justify-center transition-colors"
                 >
                   {s.icon}
                 </a>
@@ -307,7 +316,7 @@ function FooterContent({
               : `© 2026 ${settings?.legalEntityName?.trim() || 'Dark Power Confectionery Pvt. Ltd.'}. All rights reserved.`}
           </p>
           <span className="flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-[#FF8AA2]" />
+            <ShieldCheck className="w-4 h-4 text-[#D9AE61]" />
             Small-Batch Handcrafted • Cold-Chain Pan-India
           </span>
         </div>

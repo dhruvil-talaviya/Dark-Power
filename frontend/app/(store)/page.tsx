@@ -2,7 +2,7 @@ import React from 'react';
 import { getStorefrontBootstrap } from '@/lib/bootstrap';
 import { HomeClient } from '@/components/store/HomeClient';
 
-export const revalidate = 15;
+export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
   const data = await getStorefrontBootstrap();

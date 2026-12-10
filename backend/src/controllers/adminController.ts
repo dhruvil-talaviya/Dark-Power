@@ -179,9 +179,32 @@ export const adminListProducts = asyncHandler(async (req: Request, res: Response
   });
 });
 
+function normalizeProductImages(
+  images: Array<{ url?: string; alt?: string; isPrimary?: boolean }> | undefined
+) {
+  if (!Array.isArray(images)) return undefined;
+  const cleaned = images
+    .map((img) => ({
+      url: String(img.url || '').trim(),
+      alt: String(img.alt || '').trim(),
+      isPrimary: Boolean(img.isPrimary),
+    }))
+    .filter((img) => img.url.length > 0);
+  if (cleaned.length === 0) return [];
+  const primaryIdx = cleaned.findIndex((img) => img.isPrimary);
+  const resolvedPrimary = primaryIdx >= 0 ? primaryIdx : 0;
+  return cleaned.map((img, idx) => ({
+    ...img,
+    isPrimary: idx === resolvedPrimary,
+  }));
+}
+
 export const adminCreateProduct = asyncHandler(async (req: Request, res: Response) => {
   const { variants = [], ...productData } = req.body;
   const slug = productData.slug ? slugify(productData.slug) : slugify(productData.name);
+  if (Array.isArray(productData.images)) {
+    productData.images = normalizeProductImages(productData.images);
+  }
 
   const product = await Product.create({ ...productData, slug });
 
@@ -228,6 +251,9 @@ export const adminCreateProduct = asyncHandler(async (req: Request, res: Respons
 export const adminUpdateProduct = asyncHandler(async (req: Request, res: Response) => {
   const { variants, ...productData } = req.body;
   if (productData.slug) productData.slug = slugify(productData.slug);
+  if (Array.isArray(productData.images)) {
+    productData.images = normalizeProductImages(productData.images);
+  }
 
   const product = await Product.findByIdAndUpdate(req.params.id, productData, { new: true });
   if (!product) throw new AppError('Product not found.', 404, 'NOT_FOUND');
@@ -614,6 +640,30 @@ export const adminUpdateWebsiteSettings = asyncHandler(async (req: Request, res:
         throw new AppError(`Invalid numeric value for ${numKey}.`, 400, 'VALIDATION_ERROR');
       }
       editableFields[numKey] = parsed;
+    }
+  }
+
+  if (
+    editableFields.heroCarousel &&
+    typeof editableFields.heroCarousel === 'object' &&
+    !Array.isArray(editableFields.heroCarousel)
+  ) {
+    const hc = editableFields.heroCarousel as Record<string, unknown>;
+    if (Array.isArray(hc.slides)) {
+      hc.slides = hc.slides
+        .map((s) => {
+          const item = (s || {}) as {
+            imageUrl?: string;
+            mobileImageUrl?: string;
+            caption?: string;
+          };
+          return {
+            imageUrl: String(item.imageUrl || '').trim(),
+            mobileImageUrl: String(item.mobileImageUrl || '').trim(),
+            caption: String(item.caption || '').trim(),
+          };
+        })
+        .filter((s) => s.imageUrl.length > 0);
     }
   }
 

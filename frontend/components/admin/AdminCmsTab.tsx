@@ -217,6 +217,7 @@ export function AdminCmsTab() {
         body: JSON.stringify(b),
         isAdmin: true,
       });
+      notifyStorefrontSettingsUpdated();
       flashSaved('Hero Banner updated live on storefront');
       showToast('Hero banner saved live.', 'success');
     } catch (err) {
@@ -250,8 +251,41 @@ export function AdminCmsTab() {
     }
   };
 
-  const handleCarouselSlideUpload = async (idx: number, file: File) => {
-    setUploading(`slide:${idx}`);
+  const buildHeroCarouselState = (
+    current: WebsiteSettings['heroCarousel'] | undefined,
+    patch: Partial<NonNullable<WebsiteSettings['heroCarousel']>>
+  ): NonNullable<WebsiteSettings['heroCarousel']> => ({
+    enabled: patch.enabled !== undefined ? patch.enabled : current?.enabled !== false,
+    autoPlayMs: patch.autoPlayMs ?? current?.autoPlayMs ?? 4500,
+    animationStyle: patch.animationStyle ?? current?.animationStyle ?? 'kenburns',
+    carouselSize: patch.carouselSize ?? current?.carouselSize ?? 'standard',
+    backgroundOpacity:
+      typeof patch.backgroundOpacity === 'number'
+        ? patch.backgroundOpacity
+        : typeof current?.backgroundOpacity === 'number'
+          ? current.backgroundOpacity
+          : 0.16,
+    slides: patch.slides ?? current?.slides ?? [],
+  });
+
+  const updateHeroCarousel = (
+    patch: Partial<NonNullable<WebsiteSettings['heroCarousel']>>
+  ) => {
+    setSettings((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        heroCarousel: buildHeroCarouselState(prev.heroCarousel, patch),
+      };
+    });
+  };
+
+  const handleCarouselSlideUpload = async (
+    idx: number,
+    file: File,
+    targetField: 'imageUrl' | 'mobileImageUrl' = 'imageUrl'
+  ) => {
+    setUploading(`slide:${targetField}:${idx}`);
     setUploadError('');
     try {
       const fd = new FormData();
@@ -261,24 +295,23 @@ export function AdminCmsTab() {
         body: fd,
         isAdmin: true,
       });
-      if (uploaded[0] && settings) {
-        const nextSlides = (settings.heroCarousel?.slides || []).map((s, i) =>
-          i === idx ? { ...s, imageUrl: uploaded[0].url } : s
-        );
-        setSettings({
-          ...settings,
-          heroCarousel: {
-            enabled: settings.heroCarousel?.enabled !== false,
-            autoPlayMs: settings.heroCarousel?.autoPlayMs || 4500,
-            animationStyle: settings.heroCarousel?.animationStyle || 'kenburns',
-            backgroundOpacity:
-              typeof settings.heroCarousel?.backgroundOpacity === 'number'
-                ? settings.heroCarousel.backgroundOpacity
-                : 0.16,
-            slides: nextSlides,
-          },
+      if (uploaded[0]) {
+        setSettings((prev) => {
+          if (!prev) return prev;
+          const currentSlides = prev.heroCarousel?.slides || [];
+          const nextSlides = currentSlides.map((s, i) =>
+            i === idx ? { ...s, [targetField]: uploaded[0].url } : s
+          );
+          return {
+            ...prev,
+            heroCarousel: buildHeroCarouselState(prev.heroCarousel, { slides: nextSlides }),
+          };
         });
-        flashSaved('Carousel slide photo uploaded — click Save Carousel to publish');
+        flashSaved(
+          targetField === 'mobileImageUrl'
+            ? 'Mobile carousel photo uploaded — click Save Carousel to publish'
+            : 'Desktop carousel photo uploaded — click Save Carousel to publish'
+        );
       }
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : 'Carousel photo upload failed. Please try again.');
@@ -291,6 +324,19 @@ export function AdminCmsTab() {
     if (!settings) return;
     setSavingAction('settings');
     try {
+      const cleanedSlides = (settings.heroCarousel?.slides || [])
+        .map((s) => ({
+          imageUrl: (s.imageUrl || '').trim(),
+          mobileImageUrl: (s.mobileImageUrl || '').trim(),
+          caption: (s.caption || '').trim(),
+        }))
+        .filter((s) => s.imageUrl.length > 0);
+
+      const heroCarouselPayload = buildHeroCarouselState(settings.heroCarousel, {
+        autoPlayMs: Math.max(1000, Math.min(30000, Number(settings.heroCarousel?.autoPlayMs || 4500))),
+        slides: cleanedSlides,
+      });
+
       const updated = await apiFetch<WebsiteSettings>('/admin/settings', {
         method: 'PUT',
         body: JSON.stringify({
@@ -300,12 +346,20 @@ export function AdminCmsTab() {
           testimonials: settings.testimonials,
           homepageSections: settings.homepageSections,
           editorialContent: settings.editorialContent,
-          heroCarousel: settings.heroCarousel,
+          heroCarousel: heroCarouselPayload,
           inquirySubjects: settings.inquirySubjects,
         }),
         isAdmin: true,
       });
       if (updated) {
+        setSettings((prev) =>
+          prev
+            ? {
+                ...updated,
+                heroCarousel: buildHeroCarouselState(updated.heroCarousel, {}),
+              }
+            : updated
+        );
         notifyStorefrontSettingsUpdated(updated);
       } else {
         notifyStorefrontSettingsUpdated();
@@ -336,9 +390,27 @@ export function AdminCmsTab() {
       setNewFaqQ('');
       setNewFaqA('');
       await loadCms();
+      notifyStorefrontSettingsUpdated();
       showToast('FAQ added live.', 'success');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Could not add FAQ.', 'error');
+    } finally {
+      setSavingAction(null);
+    }
+  };
+
+  const handleDeleteFaq = async (faqId: string) => {
+    setSavingAction(`faq:del:${faqId}`);
+    try {
+      await apiFetch(`/admin/faqs/${faqId}`, {
+        method: 'DELETE',
+        isAdmin: true,
+      });
+      await loadCms();
+      notifyStorefrontSettingsUpdated();
+      showToast('FAQ removed.', 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not remove FAQ.', 'error');
     } finally {
       setSavingAction(null);
     }
@@ -352,6 +424,7 @@ export function AdminCmsTab() {
         body: JSON.stringify(p),
         isAdmin: true,
       });
+      notifyStorefrontSettingsUpdated();
       flashSaved(`Saved "${p.title}" page`);
       showToast(`${p.title} page saved live.`, 'success');
     } catch (err) {
@@ -482,6 +555,17 @@ export function AdminCmsTab() {
                   className="w-full px-3.5 py-2.5 bg-[#FFDEC1]/25 border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
                 />
               </div>
+            </div>
+
+            <div className="pt-1 flex justify-end">
+              <button
+                type="button"
+                onClick={handleSaveSettings}
+                disabled={savingAction === 'settings'}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807] disabled:cursor-wait disabled:opacity-60"
+              >
+                <Save className="w-3.5 h-3.5" /> {savingAction === 'settings' ? 'Saving...' : 'Save Notice Bar'}
+              </button>
             </div>
           </div>
 
@@ -731,6 +815,17 @@ export function AdminCmsTab() {
                 );
               })}
             </div>
+
+            <div className="pt-1 flex justify-end">
+              <button
+                type="button"
+                onClick={handleSaveSettings}
+                disabled={savingAction === 'settings'}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807] disabled:cursor-wait disabled:opacity-60"
+              >
+                <Save className="w-3.5 h-3.5" /> {savingAction === 'settings' ? 'Saving...' : 'Save Section Visibility'}
+              </button>
+            </div>
           </div>
 
           {/* Social Media Links Connected to Footer */}
@@ -967,6 +1062,16 @@ export function AdminCmsTab() {
                 </button>
               </div>
             ))}
+            <div className="pt-2 flex justify-end">
+              <button
+                type="button"
+                onClick={() => handleSavePage(aboutPage)}
+                disabled={savingAction === `page:${aboutPage._id}`}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807] disabled:cursor-wait disabled:opacity-60"
+              >
+                <Save className="w-3.5 h-3.5" /> {savingAction === `page:${aboutPage._id}` ? 'Saving...' : 'Save About & Timeline'}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -984,7 +1089,7 @@ export function AdminCmsTab() {
                   Hero Background Carousel &amp; Animation
                 </h2>
                 <p className="text-xs text-[#946B4A]">
-                  Control the full-width automated photo carousel directly below the navigation header (slides, speed, animation, and height).
+                  Control the full-width automated photo carousel below the header. Exact edge-to-edge ratios — Desktop/Laptop: <strong>2:1 (1600 × 800 px)</strong> • Mobile: <strong>1:1 Square (1200 × 1200 px)</strong> (optional mobile upload per slide).
                 </p>
               </div>
             </div>
@@ -992,19 +1097,8 @@ export function AdminCmsTab() {
             <button
               type="button"
               onClick={() =>
-                setSettings({
-                  ...settings,
-                  heroCarousel: {
-                    enabled: settings.heroCarousel?.enabled === false,
-                    autoPlayMs: settings.heroCarousel?.autoPlayMs || 4500,
-                    animationStyle: settings.heroCarousel?.animationStyle || 'kenburns',
-                    carouselSize: settings.heroCarousel?.carouselSize || 'standard',
-                    backgroundOpacity:
-                      typeof settings.heroCarousel?.backgroundOpacity === 'number'
-                        ? settings.heroCarousel.backgroundOpacity
-                        : 0.16,
-                    slides: settings.heroCarousel?.slides || [],
-                  },
+                updateHeroCarousel({
+                  enabled: settings.heroCarousel?.enabled === false,
                 })
               }
               className={`px-4 py-2 rounded-full text-xs font-semibold tracking-wide transition-colors ${
@@ -1027,19 +1121,8 @@ export function AdminCmsTab() {
                 variant="field"
                 value={settings.heroCarousel?.animationStyle || 'kenburns'}
                 onChange={(val) =>
-                  setSettings({
-                    ...settings,
-                    heroCarousel: {
-                      enabled: settings.heroCarousel?.enabled !== false,
-                      autoPlayMs: settings.heroCarousel?.autoPlayMs || 4500,
-                      animationStyle: val as 'kenburns' | 'crossfade' | 'slide',
-                      carouselSize: settings.heroCarousel?.carouselSize || 'standard',
-                      backgroundOpacity:
-                        typeof settings.heroCarousel?.backgroundOpacity === 'number'
-                          ? settings.heroCarousel.backgroundOpacity
-                          : 0.16,
-                      slides: settings.heroCarousel?.slides || [],
-                    },
+                  updateHeroCarousel({
+                    animationStyle: val as 'kenburns' | 'crossfade' | 'slide',
                   })
                 }
                 options={[
@@ -1053,35 +1136,55 @@ export function AdminCmsTab() {
 
             <div>
               <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1.5">
-                Slide Duration
+                Slide Duration / Timeline (Seconds)
               </label>
-              <LuxurySelect
-                variant="field"
-                value={String(settings.heroCarousel?.autoPlayMs || 4500)}
-                onChange={(val) =>
-                  setSettings({
-                    ...settings,
-                    heroCarousel: {
-                      enabled: settings.heroCarousel?.enabled !== false,
-                      autoPlayMs: Number(val),
-                      animationStyle: settings.heroCarousel?.animationStyle || 'kenburns',
-                      carouselSize: settings.heroCarousel?.carouselSize || 'standard',
-                      backgroundOpacity:
-                        typeof settings.heroCarousel?.backgroundOpacity === 'number'
-                          ? settings.heroCarousel.backgroundOpacity
-                          : 0.16,
-                      slides: settings.heroCarousel?.slides || [],
-                    },
-                  })
-                }
-                options={[
-                  { value: '3000', label: 'Fast (3 Seconds)' },
-                  { value: '4500', label: 'Balanced (4.5 Seconds)' },
-                  { value: '6000', label: 'Relaxed (6 Seconds)' },
-                  { value: '8000', label: 'Editorial Slow (8 Seconds)' },
-                ]}
-                ariaLabel="Slide interval duration"
-              />
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={1}
+                    max={30}
+                    step={0.5}
+                    value={Number(((settings.heroCarousel?.autoPlayMs || 4500) / 1000).toFixed(1))}
+                    onChange={(e) => {
+                      const sec = Number(e.target.value);
+                      if (!Number.isFinite(sec)) return;
+                      updateHeroCarousel({
+                        autoPlayMs: Math.round(Math.max(1, Math.min(30, sec)) * 1000),
+                      });
+                    }}
+                    aria-label="Slide interval duration in seconds"
+                    className="w-full px-3.5 py-2.5 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-sm font-medium text-[#472807]"
+                  />
+                  <span className="text-xs font-semibold text-[#946B4A] shrink-0">sec</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { ms: 2000, label: '2s' },
+                    { ms: 3000, label: '3s' },
+                    { ms: 4500, label: '4.5s' },
+                    { ms: 6000, label: '6s' },
+                    { ms: 8000, label: '8s' },
+                    { ms: 10000, label: '10s' },
+                  ].map((preset) => {
+                    const active = (settings.heroCarousel?.autoPlayMs || 4500) === preset.ms;
+                    return (
+                      <button
+                        key={preset.ms}
+                        type="button"
+                        onClick={() => updateHeroCarousel({ autoPlayMs: preset.ms })}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
+                          active
+                            ? 'bg-[#7A2326] border-[#7A2326] text-[#FFFDF9]'
+                            : 'bg-[#FFFDF9] border-[#E3BE9E] text-[#472807] hover:border-[#7A2326]'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
             <div>
@@ -1092,25 +1195,14 @@ export function AdminCmsTab() {
                 variant="field"
                 value={settings.heroCarousel?.carouselSize || 'standard'}
                 onChange={(val) =>
-                  setSettings({
-                    ...settings,
-                    heroCarousel: {
-                      enabled: settings.heroCarousel?.enabled !== false,
-                      autoPlayMs: settings.heroCarousel?.autoPlayMs || 4500,
-                      animationStyle: settings.heroCarousel?.animationStyle || 'kenburns',
-                      carouselSize: val as 'compact' | 'standard' | 'grand',
-                      backgroundOpacity:
-                        typeof settings.heroCarousel?.backgroundOpacity === 'number'
-                          ? settings.heroCarousel.backgroundOpacity
-                          : 0.16,
-                      slides: settings.heroCarousel?.slides || [],
-                    },
+                  updateHeroCarousel({
+                    carouselSize: val as 'compact' | 'standard' | 'grand',
                   })
                 }
                 options={[
-                  { value: 'compact', label: 'Compact Banner (Max 460px)' },
-                  { value: 'standard', label: 'Full Screen 16:9 Banner (Recommended)' },
-                  { value: 'grand', label: 'Full Width Natural 16:9 Height' },
+                  { value: 'compact', label: 'Compact Banner (21:9 Desktop / 240px Mobile)' },
+                  { value: 'standard', label: 'Balanced Full-Bleed (2:1 Desktop / 1:1 Mobile)' },
+                  { value: 'grand', label: 'Tall Showcase (16:9 Desktop / 4:5 Mobile)' },
                 ]}
                 ariaLabel="Carousel banner height size"
               />
@@ -1125,24 +1217,14 @@ export function AdminCmsTab() {
               <button
                 type="button"
                 onClick={() =>
-                  setSettings({
-                    ...settings,
-                    heroCarousel: {
-                      enabled: settings.heroCarousel?.enabled !== false,
-                      autoPlayMs: settings.heroCarousel?.autoPlayMs || 4500,
-                      animationStyle: settings.heroCarousel?.animationStyle || 'kenburns',
-                      backgroundOpacity:
-                        typeof settings.heroCarousel?.backgroundOpacity === 'number'
-                          ? settings.heroCarousel.backgroundOpacity
-                          : 0.16,
-                      slides: [
-                        ...(settings.heroCarousel?.slides || []),
-                        {
-                          imageUrl: '/images/hero/hero-dates-chocolate.jpg',
-                          caption: 'Dark Power Signature Chocolate Dates',
-                        },
-                      ],
-                    },
+                  updateHeroCarousel({
+                    slides: [
+                      ...(settings.heroCarousel?.slides || []),
+                      {
+                        imageUrl: '/images/hero/hero-dates-chocolate.jpg',
+                        caption: 'Dark Power Signature Chocolate Dates',
+                      },
+                    ],
                   })
                 }
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFDEC1] text-[#472807] text-xs font-semibold hover:bg-[#E3BE9E]"
@@ -1154,123 +1236,150 @@ export function AdminCmsTab() {
             {(settings.heroCarousel?.slides || []).map((slide, idx, arr) => (
               <div
                 key={idx}
-                className="p-3.5 rounded-xl border border-[#E3BE9E] bg-[#FFDEC1]/20 grid grid-cols-1 md:grid-cols-12 gap-3 items-center text-xs"
+                className="p-4 rounded-xl border border-[#E3BE9E] bg-[#FFDEC1]/20 space-y-3 text-xs"
               >
-                <div className="md:col-span-2 flex items-center gap-2.5">
-                  <img
-                    src={slide.imageUrl || '/images/hero/hero-dates-chocolate.jpg'}
-                    alt={slide.caption || `Slide ${idx + 1}`}
-                    className="w-16 h-12 object-cover rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] shrink-0"
-                  />
-                  <span className="font-semibold text-[#7A2326]">#{idx + 1}</span>
-                </div>
-
-                <div className="md:col-span-4">
-                  <label className="text-[10px] uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
-                    Image Path / URL
-                  </label>
-                  <input
-                    type="text"
-                    value={slide.imageUrl}
-                    onChange={(e) => {
-                      const nextSlides = arr.map((s, i) =>
-                        i === idx ? { ...s, imageUrl: e.target.value } : s
-                      );
-                      setSettings({
-                        ...settings,
-                        heroCarousel: {
-                          ...settings.heroCarousel!,
-                          slides: nextSlides,
-                        },
-                      });
-                    }}
-                    className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-xs text-[#472807]"
-                  />
-                </div>
-
-                <div className="md:col-span-3">
-                  <label className="text-[10px] uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
-                    Slide Caption
-                  </label>
-                  <input
-                    type="text"
-                    value={slide.caption || ''}
-                    placeholder="e.g., Small-Batch Couverture"
-                    onChange={(e) => {
-                      const nextSlides = arr.map((s, i) =>
-                        i === idx ? { ...s, caption: e.target.value } : s
-                      );
-                      setSettings({
-                        ...settings,
-                        heroCarousel: {
-                          ...settings.heroCarousel!,
-                          slides: nextSlides,
-                        },
-                      });
-                    }}
-                    className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-xs text-[#472807]"
-                  />
-                </div>
-
-                <div className="md:col-span-3 flex flex-wrap items-center justify-end gap-1.5">
-                  <label className={`cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 bg-[#472807] text-[#FFDEC1] rounded-full hover:bg-[#7A2326] transition-colors ${uploading === 'slide:' + idx ? 'pointer-events-none opacity-60' : ''}`}>
-                    <Upload className="w-3 h-3" /> {uploading === 'slide:' + idx ? 'Uploading...' : 'Upload'}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      disabled={uploading !== null}
-                      className="hidden"
-                      onChange={(e) =>
-                        e.target.files?.[0] && handleCarouselSlideUpload(idx, e.target.files[0])
-                      }
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <img
+                      src={slide.imageUrl || '/images/hero/hero-dates-chocolate.jpg'}
+                      alt={slide.caption || `Slide ${idx + 1}`}
+                      className="w-20 h-10 object-cover rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] shrink-0"
                     />
-                  </label>
-                  <button
-                    type="button"
-                    disabled={idx === 0}
-                    onClick={() => {
-                      const copy = [...arr];
-                      [copy[idx - 1], copy[idx]] = [copy[idx], copy[idx - 1]];
-                      setSettings({
-                        ...settings,
-                        heroCarousel: { ...settings.heroCarousel!, slides: copy },
-                      });
-                    }}
-                    aria-label="Move slide up"
-                    className="p-1.5 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] disabled:opacity-40"
-                  >
-                    <ArrowUp className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={idx === arr.length - 1}
-                    onClick={() => {
-                      const copy = [...arr];
-                      [copy[idx], copy[idx + 1]] = [copy[idx + 1], copy[idx]];
-                      setSettings({
-                        ...settings,
-                        heroCarousel: { ...settings.heroCarousel!, slides: copy },
-                      });
-                    }}
-                    aria-label="Move slide down"
-                    className="p-1.5 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] disabled:opacity-40"
-                  >
-                    <ArrowDown className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const nextSlides = arr.filter((_, i) => i !== idx);
-                      setSettings({
-                        ...settings,
-                        heroCarousel: { ...settings.heroCarousel!, slides: nextSlides },
-                      });
-                    }}
-                    aria-label="Remove slide"
-                    className="p-1.5 rounded-lg text-red-700 hover:bg-red-50"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                    {slide.mobileImageUrl ? (
+                      <img
+                        src={slide.mobileImageUrl}
+                        alt={`Mobile slide ${idx + 1}`}
+                        className="w-10 h-10 object-cover rounded-lg border border-[#7A2326]/40 bg-[#FFFDF9] shrink-0"
+                      />
+                    ) : null}
+                    <span className="font-semibold text-[#7A2326]">Slide #{idx + 1}</span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => {
+                        const copy = [...arr];
+                        [copy[idx - 1], copy[idx]] = [copy[idx], copy[idx - 1]];
+                        updateHeroCarousel({ slides: copy });
+                      }}
+                      aria-label="Move slide up"
+                      className="p-1.5 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] disabled:opacity-40"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === arr.length - 1}
+                      onClick={() => {
+                        const copy = [...arr];
+                        [copy[idx], copy[idx + 1]] = [copy[idx + 1], copy[idx]];
+                        updateHeroCarousel({ slides: copy });
+                      }}
+                      aria-label="Move slide down"
+                      className="p-1.5 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] disabled:opacity-40"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextSlides = arr.filter((_, i) => i !== idx);
+                        updateHeroCarousel({ slides: nextSlides });
+                      }}
+                      aria-label="Remove slide"
+                      className="p-1.5 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] text-red-700 hover:bg-red-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+                  <div className="lg:col-span-5">
+                    <label className="text-[10px] uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                      Desktop / Laptop Photo (2:1 • 1600×800 px)
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={slide.imageUrl}
+                        placeholder="Desktop image URL"
+                        onChange={(e) => {
+                          const nextSlides = arr.map((s, i) =>
+                            i === idx ? { ...s, imageUrl: e.target.value } : s
+                          );
+                          updateHeroCarousel({ slides: nextSlides });
+                        }}
+                        className="flex-1 min-w-0 px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-lg text-xs text-[#472807]"
+                      />
+                      <label className={`cursor-pointer shrink-0 inline-flex items-center gap-1.5 px-3 py-2 bg-[#472807] text-[#FFDEC1] rounded-lg hover:bg-[#7A2326] transition-colors whitespace-nowrap ${uploading === 'slide:imageUrl:' + idx ? 'pointer-events-none opacity-60' : ''}`}>
+                        <Upload className="w-3.5 h-3.5" />
+                        {uploading === 'slide:imageUrl:' + idx ? 'Uploading...' : 'Upload'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploading !== null}
+                          className="hidden"
+                          onChange={(e) =>
+                            e.target.files?.[0] && handleCarouselSlideUpload(idx, e.target.files[0], 'imageUrl')
+                          }
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-4">
+                    <label className="text-[10px] uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                      Mobile Photo (1:1 • 1200×1200 px, optional)
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={slide.mobileImageUrl || ''}
+                        placeholder="Leave blank to reuse desktop photo"
+                        onChange={(e) => {
+                          const nextSlides = arr.map((s, i) =>
+                            i === idx ? { ...s, mobileImageUrl: e.target.value } : s
+                          );
+                          updateHeroCarousel({ slides: nextSlides });
+                        }}
+                        className="flex-1 min-w-0 px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-lg text-xs text-[#472807]"
+                      />
+                      <label className={`cursor-pointer shrink-0 inline-flex items-center gap-1.5 px-3 py-2 bg-[#7A2326] text-[#FFFDF9] rounded-lg hover:bg-[#472807] transition-colors whitespace-nowrap ${uploading === 'slide:mobileImageUrl:' + idx ? 'pointer-events-none opacity-60' : ''}`}>
+                        <Upload className="w-3.5 h-3.5" />
+                        {uploading === 'slide:mobileImageUrl:' + idx ? 'Uploading...' : 'Upload'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploading !== null}
+                          className="hidden"
+                          onChange={(e) =>
+                            e.target.files?.[0] && handleCarouselSlideUpload(idx, e.target.files[0], 'mobileImageUrl')
+                          }
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-3">
+                    <label className="text-[10px] uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                      Slide Alt / Caption
+                    </label>
+                    <input
+                      type="text"
+                      value={slide.caption || ''}
+                      placeholder="e.g., Mango Choco Dates"
+                      onChange={(e) => {
+                        const nextSlides = arr.map((s, i) =>
+                          i === idx ? { ...s, caption: e.target.value } : s
+                        );
+                        updateHeroCarousel({ slides: nextSlides });
+                      }}
+                      className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-lg text-xs text-[#472807]"
+                    />
+                  </div>
                 </div>
               </div>
             ))}
@@ -1282,7 +1391,7 @@ export function AdminCmsTab() {
             disabled={savingAction === 'settings'}
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807] disabled:cursor-wait disabled:opacity-60"
           >
-            <Save className="w-3.5 h-3.5" /> {savingAction === 'settings' ? 'Saving...' : 'Save Carousel &amp; Animation'}
+            <Save className="w-3.5 h-3.5" /> {savingAction === 'settings' ? 'Saving...' : 'Save Carousel & Animation'}
           </button>
         </div>
       )}
@@ -1294,9 +1403,9 @@ export function AdminCmsTab() {
             <ImageIcon className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="font-serif text-xl text-[#472807]">Hero Showcase Banner (Home Top)</h2>
+            <h2 className="font-serif text-xl text-[#472807]">Homepage Intro Copy &amp; Fallback Banner</h2>
             <p className="text-xs text-[#946B4A]">
-              Change your main Home headline, subtitle, CTA link, or upload a new hero chocolate photo.
+              Change your main Home headline, subtitle, and primary button below the Hero Carousel.
             </p>
           </div>
         </div>
@@ -1467,9 +1576,20 @@ export function AdminCmsTab() {
         </form>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           {pagedFaqs.map((f) => (
-            <div key={f._id} className="p-3.5 bg-[#FFDEC1]/30 border border-[#E3BE9E] rounded-xl">
-              <p className="font-semibold text-[#472807]">{f.question}</p>
-              <p className="text-[#946B4A] mt-1">{f.answer}</p>
+            <div key={f._id} className="p-3.5 bg-[#FFDEC1]/30 border border-[#E3BE9E] rounded-xl flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-semibold text-[#472807]">{f.question}</p>
+                <p className="text-[#946B4A] mt-1">{f.answer}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleDeleteFaq(f._id)}
+                disabled={savingAction === `faq:del:${f._id}`}
+                aria-label="Remove FAQ"
+                className="p-1.5 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] text-[#7A2326] hover:bg-red-50 hover:border-red-300 shrink-0 disabled:opacity-50"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
             </div>
           ))}
         </div>

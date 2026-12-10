@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Edit2, Plus, Star, Trash2, Upload, X } from 'lucide-react';
 import { apiFetch, formatINR } from '@/lib/api';
 import { prepareImageForUpload } from '@/lib/imageUpload';
+import { notifyStorefrontSettingsUpdated } from '@/lib/storefrontSync';
 import { Category, Product } from '@/types';
 import { useAdminToast } from './AdminToastContext';
 import { AdminPagination } from './AdminPagination';
@@ -93,7 +94,7 @@ export function AdminProductsTab() {
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
+  const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
   const [uploadError, setUploadError] = useState('');
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -167,9 +168,18 @@ export function AdminProductsTab() {
         ? p.specifications
         : [{ label: 'Date Origin', value: p.dateVariety || 'Royal Medjool' }],
       faqs: p.faqs?.length ? p.faqs : [],
-      images: p.images?.length
-        ? p.images
-        : [{ url: '/images/products/darkpower-vanilla-box.jpg', alt: p.name, isPrimary: true }],
+      images: (() => {
+        const list = p.images?.length
+          ? p.images.map((img) => ({
+              url: img.url || '',
+              alt: img.alt || '',
+              isPrimary: Boolean(img.isPrimary),
+            }))
+          : [{ url: '/images/products/darkpower-vanilla-box.jpg', alt: p.name, isPrimary: true }];
+        const primaryIdx = list.findIndex((img) => img.isPrimary);
+        const resolvedIdx = primaryIdx >= 0 ? primaryIdx : 0;
+        return list.map((img, idx) => ({ ...img, isPrimary: idx === resolvedIdx }));
+      })(),
       variants: (p.variants || []).map((v) => ({
         _id: v._id,
         label: v.label,
@@ -185,36 +195,44 @@ export function AdminProductsTab() {
     setModalOpen(true);
   };
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleRowImageUpload = async (
+    rowIndex: number,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const files = e.target.files;
     if (!files?.length) return;
-    setUploading(true);
+    setUploadingIndex(rowIndex);
     setUploadError('');
     try {
       const fd = new FormData();
-      const preparedFiles = await Promise.all(Array.from(files).map(prepareImageForUpload));
-      preparedFiles.forEach((file) => fd.append('images', file));
+      const preparedFile = await prepareImageForUpload(files[0]);
+      fd.append('images', preparedFile);
       const uploaded = await apiFetch<Array<{ url: string }>>('/admin/upload', {
         method: 'POST',
         body: fd,
         isAdmin: true,
       });
-      setForm((prev) => {
-        const hasPrimary = prev.images.some((i) => i.isPrimary && i.url.trim());
-        const nextImages = [
-          ...prev.images.filter((i) => i.url.trim()),
-          ...uploaded.map((u, idx) => ({
-            url: u.url,
-            alt: prev.name || 'Dark Power Chocolate Dates',
-            isPrimary: !hasPrimary && idx === 0,
-          })),
-        ];
-        return { ...prev, images: nextImages };
-      });
+      const uploadedUrl = uploaded[0]?.url;
+      if (!uploadedUrl) {
+        throw new Error('Upload succeeded but no image URL was returned.');
+      }
+      setForm((prev) => ({
+        ...prev,
+        images: prev.images.map((img, idx) =>
+          idx === rowIndex
+            ? {
+                ...img,
+                url: uploadedUrl,
+                alt: img.alt.trim() ? img.alt : prev.name || 'Dark Power Chocolate Dates',
+              }
+            : img
+        ),
+      }));
+      showToast('Photo uploaded to image slot.', 'success');
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : 'Image upload failed. Please try again.');
     } finally {
-      setUploading(false);
+      setUploadingIndex(null);
       e.target.value = '';
     }
   };
@@ -224,6 +242,27 @@ export function AdminProductsTab() {
       ...prev,
       images: prev.images.map((img, i) => ({ ...img, isPrimary: i === index })),
     }));
+  };
+
+  const updateImageField = (index: number, field: 'url' | 'alt', value: string) => {
+    setForm((prev) => ({
+      ...prev,
+      images: prev.images.map((img, idx) => (idx === index ? { ...img, [field]: value } : img)),
+    }));
+  };
+
+  const removeImageRow = (index: number) => {
+    setForm((prev) => {
+      const remaining = prev.images.filter((_, idx) => idx !== index);
+      if (remaining.length === 0) return prev;
+      const hasPrimary = remaining.some((img) => img.isPrimary);
+      return {
+        ...prev,
+        images: hasPrimary
+          ? remaining
+          : remaining.map((img, idx) => ({ ...img, isPrimary: idx === 0 })),
+      };
+    });
   };
 
   const updateProductBasePrice = (value: number) => {
@@ -287,10 +326,19 @@ export function AdminProductsTab() {
     e.preventDefault();
     setSaving(true);
     try {
-      const cleanImages = form.images.filter((img) => img.url.trim());
-      if (cleanImages.length > 0 && !cleanImages.some((i) => i.isPrimary)) {
-        cleanImages[0].isPrimary = true;
-      }
+      const rawImages = form.images
+        .map((img) => ({
+          url: img.url.trim(),
+          alt: img.alt.trim(),
+          isPrimary: Boolean(img.isPrimary),
+        }))
+        .filter((img) => img.url.length > 0);
+      const primaryIdx = rawImages.findIndex((i) => i.isPrimary);
+      const resolvedPrimaryIdx = primaryIdx >= 0 ? primaryIdx : 0;
+      const cleanImages = rawImages.map((img, idx) => ({
+        ...img,
+        isPrimary: idx === resolvedPrimaryIdx,
+      }));
 
       const cleanVariants = form.variants.map((v, idx) => ({
         ...v,
@@ -358,6 +406,7 @@ export function AdminProductsTab() {
       }
       setModalOpen(false);
       await loadData();
+      notifyStorefrontSettingsUpdated();
       showToast(editingId ? 'Product changes saved live.' : 'Product created and published.', 'success');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to save product.', 'error');
@@ -372,6 +421,7 @@ export function AdminProductsTab() {
     try {
       await apiFetch(`/admin/products/${id}`, { method: 'DELETE', isAdmin: true });
       await loadData();
+      notifyStorefrontSettingsUpdated();
       showToast('Product deleted.', 'success');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Could not delete product.', 'error');
@@ -398,6 +448,7 @@ export function AdminProductsTab() {
       setCatName('');
       setCatDesc('');
       await loadData();
+      notifyStorefrontSettingsUpdated();
       showToast('Collection added.', 'success');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Could not add collection.', 'error');
@@ -860,46 +911,34 @@ export function AdminProductsTab() {
             </div>
 
             {/* 3. Product Images Upload + Management */}
-            <div className="space-y-3 border-t border-[#E3BE9E] pt-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs uppercase tracking-wider text-[#946B4A] font-semibold">
-                  Product Images (Upload files or paste URLs)
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setForm({
-                        ...form,
-                        images: [
-                          ...form.images,
-                          { url: '', alt: form.name, isPrimary: form.images.length === 0 },
-                        ],
-                      })
-                    }
-                    className="px-3 py-1.5 border border-[#E3BE9E] rounded-full text-xs text-[#7A2326] hover:bg-[#FFDEC1]"
-                  >
-                    + Add URL
-                  </button>
-                  <label className={`cursor-pointer inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs hover:bg-[#472807] ${uploading ? 'pointer-events-none opacity-60' : ''}`}>
-                    <Upload className="w-3.5 h-3.5" />
-                    {uploading ? 'Uploading...' : 'Upload Photo'}
-                    <input
-                      type="file"
-                      multiple
-                      accept="image/*"
-                      disabled={uploading}
-                      onChange={handleImageUpload}
-                      className="hidden"
-                    />
-                  </label>
+            <div className="space-y-3 border-t border-[#E3BE9E] pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span className="text-xs uppercase tracking-wider text-[#946B4A] font-semibold block">
+                    Product Images
+                  </span>
+                  <p className="mt-0.5 text-[11px] text-[#946B4A]">
+                    Exact box ratio: <strong>4:5 portrait (1080 × 1350 px)</strong> in JPG, PNG, or WebP ≤ 8 MB. Photos fill cards edge-to-edge on both mobile and laptop.
+                  </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setForm((prev) => ({
+                      ...prev,
+                      images: [
+                        ...prev.images,
+                        { url: '', alt: prev.name, isPrimary: prev.images.length === 0 },
+                      ],
+                    }))
+                  }
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] text-xs font-semibold text-[#472807] hover:border-[#7A2326] hover:bg-[#FFF5EC] transition-colors shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Image
+                </button>
               </div>
-              <p className="text-[11px] text-[#946B4A]">
-                Supports JPG, PNG, or WebP up to 8 MB (automatically compressed to ≤ 2 MB WebP for fast page loads).
-              </p>
               {uploadError && (
-                <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+                <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
                   {uploadError}
                 </p>
               )}
@@ -907,74 +946,101 @@ export function AdminProductsTab() {
                 {form.images.map((img, i) => (
                   <div
                     key={i}
-                    className="grid grid-cols-1 gap-2.5 rounded-xl border border-[#E3BE9E] bg-[#FFDEC1]/60 p-2.5 sm:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,2fr)_minmax(0,1.2fr)_auto_auto]"
+                    className={`flex flex-col gap-3 rounded-xl border p-3 transition-colors sm:flex-row sm:items-center ${
+                      img.isPrimary
+                        ? 'border-[#7A2326]/60 bg-[#FFF5EC]'
+                        : 'border-[#E3BE9E] bg-[#FFFDF9]'
+                    }`}
                   >
-                    <div className="w-12 h-14 rounded-lg bg-[#FFFDF9] border border-[#E3BE9E] overflow-hidden shrink-0 flex items-center justify-center">
-                      {img.url ? (
-                        <img src={img.url} alt={img.alt || 'Preview'} className="w-full h-full object-contain" />
+                    <div className="w-14 h-14 rounded-lg bg-[#FFDEC1]/30 border border-[#E3BE9E] overflow-hidden shrink-0 flex items-center justify-center">
+                      {img.url.trim() ? (
+                        <img
+                          src={img.url}
+                          alt={img.alt || 'Product preview'}
+                          className="w-full h-full object-cover"
+                        />
                       ) : (
-                        <span className="text-[10px] text-[#946B4A]">No img</span>
+                        <span className="text-[10px] text-[#946B4A] font-medium">No img</span>
                       )}
                     </div>
-                    <input
-                      type="text"
-                      placeholder="Image URL"
-                      value={img.url}
-                      onChange={(e) => {
-                        const copy = [...form.images];
-                        copy[i].url = e.target.value;
-                        setForm({ ...form, images: copy });
-                      }}
-                      className="w-full min-w-0 px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-xs"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Image Alt Text"
-                      value={img.alt}
-                      onChange={(e) => {
-                        const copy = [...form.images];
-                        copy[i].alt = e.target.value;
-                        setForm({ ...form, images: copy });
-                      }}
-                      className="w-full min-w-0 px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-xs"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setPrimaryImage(i)}
-                      className={`justify-self-start rounded-full px-3 py-1.5 text-[11px] font-medium inline-flex items-center gap-1 lg:justify-self-auto ${
-                        img.isPrimary
-                          ? 'bg-[#946B4A] text-[#472807]'
-                          : 'bg-[#FFFDF9] border border-[#E3BE9E] text-[#946B4A]'
-                      }`}
-                    >
-                      <Star className={`w-3 h-3 ${img.isPrimary ? 'fill-current' : ''}`} />
-                      {img.isPrimary ? 'Primary' : 'Make Primary'}
-                    </button>
-                    {form.images.length > 1 && (
+
+                    <div className="flex-1 min-w-0 grid grid-cols-1 gap-2 sm:grid-cols-12">
+                      <div className="sm:col-span-7 flex items-center gap-2 min-w-0">
+                        <input
+                          type="text"
+                          placeholder="Paste image URL or click Upload →"
+                          value={img.url}
+                          onChange={(e) => updateImageField(i, 'url', e.target.value)}
+                          className="h-9 flex-1 min-w-0 px-3 bg-[#FFFDF9] border border-[#E3BE9E] rounded-lg text-xs text-[#472807]"
+                        />
+                        <label
+                          className={`h-9 shrink-0 inline-flex items-center gap-1.5 px-3 rounded-lg border border-[#472807] bg-[#472807] text-[#FFFDF9] text-xs font-medium hover:bg-[#7A2326] hover:border-[#7A2326] transition-colors cursor-pointer whitespace-nowrap ${
+                            uploadingIndex === i ? 'pointer-events-none opacity-60' : ''
+                          }`}
+                        >
+                          <Upload className="w-3.5 h-3.5" />
+                          {uploadingIndex === i ? 'Uploading...' : 'Upload'}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={uploadingIndex !== null}
+                            onChange={(e) => void handleRowImageUpload(i, e)}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+
+                      <input
+                        type="text"
+                        placeholder="Image Alt Text"
+                        value={img.alt}
+                        onChange={(e) => updateImageField(i, 'alt', e.target.value)}
+                        className="sm:col-span-5 h-9 w-full min-w-0 px-3 bg-[#FFFDF9] border border-[#E3BE9E] rounded-lg text-xs text-[#472807]"
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 shrink-0">
                       <button
                         type="button"
-                        onClick={() =>
-                          setForm({ ...form, images: form.images.filter((_, idx) => idx !== i) })
-                        }
-                        className="justify-self-start p-1.5 text-red-700 hover:text-red-900 lg:justify-self-auto"
-                        aria-label="Remove image"
+                        onClick={() => setPrimaryImage(i)}
+                        aria-pressed={img.isPrimary}
+                        className={`h-9 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap border transition-colors ${
+                          img.isPrimary
+                            ? 'bg-[#7A2326] border-[#7A2326] text-[#FFFDF9]'
+                            : 'bg-[#FFFDF9] border-[#E3BE9E] text-[#472807] hover:border-[#7A2326] hover:bg-[#FFF5EC]'
+                        }`}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Star
+                          className={`w-3.5 h-3.5 ${
+                            img.isPrimary ? 'fill-[#E9B84A] text-[#E9B84A]' : 'text-[#946B4A]'
+                          }`}
+                        />
+                        {img.isPrimary ? 'Primary' : 'Set Primary'}
                       </button>
-                    )}
+                      {form.images.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeImageRow(i)}
+                          className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] text-[#7A2326] hover:bg-red-50 hover:border-red-300 hover:text-red-700 transition-colors"
+                          aria-label="Remove image"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* 4. Variants / Packaging Sizes */}
-            <div className="space-y-2.5 border-t border-[#E3BE9E] pt-4">
-              <div className="flex items-center justify-between">
+            <div className="space-y-2.5 border-t border-[#E3BE9E] pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <span className="text-xs uppercase tracking-wider text-[#946B4A] font-semibold">
                     Available Packaging Sizes, Pricing &amp; Stock
                   </span>
-                  <p className="mt-1 text-[11px] text-[#946B4A]">
+                  <p className="mt-0.5 text-[11px] text-[#946B4A]">
                     Each box has its own price. The box marked Default drives product cards and checkout.
                   </p>
                 </div>
@@ -998,9 +1064,9 @@ export function AdminProductsTab() {
                       ],
                     })
                   }
-                  className="text-xs underline text-[#7A2326]"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] text-xs font-semibold text-[#472807] hover:border-[#7A2326] hover:bg-[#FFF5EC] transition-colors shrink-0"
                 >
-                  + Add Box Size
+                  <Plus className="w-3.5 h-3.5" /> Add Box Size
                 </button>
               </div>
               <div className="hidden grid-cols-8 gap-2 px-2 text-[10px] uppercase tracking-wider text-[#946B4A] lg:grid">
@@ -1077,13 +1143,13 @@ export function AdminProductsTab() {
                     <button
                       type="button"
                       onClick={() => setDefaultVariant(idx)}
-                      className={`px-2 py-1.5 rounded-lg text-[10px] uppercase font-semibold ${
+                      className={`h-9 px-2.5 rounded-lg text-[11px] font-semibold border transition-colors whitespace-nowrap ${
                         v.isDefault
-                          ? 'bg-[#7A2326] text-[#FFFDF9]'
-                          : 'bg-[#FFFDF9] border border-[#E3BE9E] text-[#946B4A]'
+                          ? 'bg-[#7A2326] border-[#7A2326] text-[#FFFDF9]'
+                          : 'bg-[#FFFDF9] border-[#E3BE9E] text-[#472807] hover:border-[#7A2326]'
                       }`}
                     >
-                      {v.isDefault ? 'Default' : 'Set Def'}
+                      {v.isDefault ? 'Default' : 'Set Default'}
                     </button>
                     {form.variants.length > 1 && (
                       <button
@@ -1094,7 +1160,7 @@ export function AdminProductsTab() {
                             variants: form.variants.filter((_, i) => i !== idx),
                           })
                         }
-                        className="p-1 text-red-700"
+                        className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] text-[#7A2326] hover:bg-red-50 hover:border-red-300 hover:text-red-700 transition-colors"
                         aria-label="Remove size"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1106,7 +1172,7 @@ export function AdminProductsTab() {
             </div>
 
             {/* 5. Editable Specifications */}
-            <div className="space-y-2 border-t border-[#E3BE9E] pt-4">
+            <div className="space-y-2 border-t border-[#E3BE9E] pt-5">
               <div className="flex items-center justify-between">
                 <span className="text-xs uppercase tracking-wider text-[#946B4A] font-semibold">
                   Product Specifications Table
@@ -1119,9 +1185,9 @@ export function AdminProductsTab() {
                       specifications: [...form.specifications, { label: '', value: '' }],
                     })
                   }
-                  className="text-xs underline text-[#7A2326]"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] text-xs font-semibold text-[#472807] hover:border-[#7A2326] hover:bg-[#FFF5EC] transition-colors"
                 >
-                  + Add Specification
+                  <Plus className="w-3.5 h-3.5" /> Add Specification
                 </button>
               </div>
               {form.specifications.map((sp, i) => (
@@ -1166,7 +1232,7 @@ export function AdminProductsTab() {
             </div>
 
             {/* 6. Product FAQs */}
-            <div className="space-y-2 border-t border-[#E3BE9E] pt-4">
+            <div className="space-y-2 border-t border-[#E3BE9E] pt-5">
               <div className="flex items-center justify-between">
                 <span className="text-xs uppercase tracking-wider text-[#946B4A] font-semibold">
                   Product Questions &amp; Answers (FAQs)
@@ -1179,9 +1245,9 @@ export function AdminProductsTab() {
                       faqs: [...form.faqs, { question: '', answer: '' }],
                     })
                   }
-                  className="text-xs underline text-[#7A2326]"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] text-xs font-semibold text-[#472807] hover:border-[#7A2326] hover:bg-[#FFF5EC] transition-colors"
                 >
-                  + Add Product FAQ
+                  <Plus className="w-3.5 h-3.5" /> Add Product FAQ
                 </button>
               </div>
               {form.faqs.map((fq, i) => (
@@ -1288,7 +1354,7 @@ export function AdminProductsTab() {
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full py-3.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-sm tracking-wide font-semibold hover:bg-[#472807] transition-colors"
+                className="w-full py-3 bg-[#7A2326] text-[#FFFDF9] rounded-xl text-sm tracking-wide font-semibold hover:bg-[#472807] transition-colors disabled:opacity-60"
               >
                 {saving ? 'Saving Product...' : editingId ? 'Save Changes' : 'Create Product'}
               </button>

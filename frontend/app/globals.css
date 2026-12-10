@@ -33,7 +33,6 @@
     background: var(--ivory-deep);
     color: var(--espresso);
     overflow-x: clip;
-    scrollbar-gutter: stable;
   }
 
   body {

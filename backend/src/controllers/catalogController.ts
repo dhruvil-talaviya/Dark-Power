@@ -22,6 +22,12 @@ const PRODUCT_CARD_SELECT =
 const VARIANT_PUBLIC_SELECT =
   'product label weightGrams piecesCount sku price discountPrice stock isDefault isActive';
 
+const COMBO_PRODUCT_CONDITIONS = [
+  { flavour: 'assorted' },
+  { name: { $regex: '\\b(combo|assorted|trio|hamper)\\b', $options: 'i' } },
+  { slug: { $regex: 'combo|assorted|trio|hamper', $options: 'i' } },
+];
+
 async function attachVariants<T extends { _id: unknown }>(
   products: T[]
 ): Promise<Array<T & { variants: unknown[] }>> {
@@ -102,7 +108,7 @@ export const getStorefrontBootstrap = asyncHandler(async (_req: Request, res: Re
     };
   });
 
-  res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=45');
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   res.json({
     success: true,
     data: responseData,
@@ -193,7 +199,16 @@ export const listProducts = asyncHandler(async (req: Request, res: Response) => 
     }
 
     if (flavour) {
-      filter.flavour = String(flavour).toLowerCase();
+      const normFlavour = String(flavour).toLowerCase();
+      if (normFlavour === 'assorted') {
+        filter.$and = [
+          ...(Array.isArray(filter.$and) ? filter.$and : []),
+          { $or: COMBO_PRODUCT_CONDITIONS },
+        ];
+      } else {
+        filter.flavour = normFlavour;
+        filter.$nor = COMBO_PRODUCT_CONDITIONS;
+      }
     }
 
     if (bestSeller === 'true') filter.isBestSeller = true;
@@ -240,7 +255,7 @@ export const listProducts = asyncHandler(async (req: Request, res: Response) => 
     };
   });
 
-  res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=30');
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   res.json({ success: true, data });
 });
 
@@ -290,7 +305,7 @@ export const getProductBySlug = asyncHandler(async (req: Request, res: Response)
     throw new AppError('Chocolate creation not found.', 404, 'PRODUCT_NOT_FOUND');
   }
 
-  res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=30');
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   res.json({ success: true, data });
 });
 
@@ -298,7 +313,7 @@ export const listCategories = asyncHandler(async (_req: Request, res: Response) 
   const categories = await getOrComputeCached('categories:list', 60_000, async () =>
     Category.find({ isActive: true }).select('-__v').sort({ displayOrder: 1 }).lean()
   );
-  res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   res.json({ success: true, data: categories });
 });
 
@@ -309,7 +324,20 @@ export const getCategoryBySlug = asyncHandler(async (req: Request, res: Response
     const category = await Category.findOne({ slug, isActive: true }).select('-__v').lean();
     if (!category) return null;
 
-    const products = await Product.find({ category: category._id, status: 'published' })
+    const isSingleFlavourSlug = ['mango', 'vanilla', 'rose'].includes(slug);
+    const isComboCollection = ['combos', 'combo', 'assorted'].includes(slug);
+
+    const productQuery: Record<string, unknown> = isComboCollection
+      ? { status: 'published', $or: COMBO_PRODUCT_CONDITIONS }
+      : isSingleFlavourSlug
+        ? {
+            status: 'published',
+            $or: [{ category: category._id }, { flavour: slug }],
+            $nor: COMBO_PRODUCT_CONDITIONS,
+          }
+        : { category: category._id, status: 'published' };
+
+    const products = await Product.find(productQuery)
       .select(PRODUCT_CARD_SELECT)
       .populate('category', 'name slug')
       .sort({ salesCount: -1 })
@@ -323,7 +351,7 @@ export const getCategoryBySlug = asyncHandler(async (req: Request, res: Response
     throw new AppError('Collection not found.', 404, 'CATEGORY_NOT_FOUND');
   }
 
-  res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=30');
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   res.json({ success: true, data });
 });
 
@@ -333,7 +361,7 @@ export const getPageBySlug = asyncHandler(async (req: Request, res: Response) =>
     Page.findOne({ slug, isPublished: true }).select('-__v').lean()
   );
   if (!page) throw new AppError('Page not found.', 404, 'PAGE_NOT_FOUND');
-  res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   res.json({ success: true, data: page });
 });
 
@@ -344,7 +372,7 @@ export const listFaqs = asyncHandler(async (req: Request, res: Response) => {
     if (category) filter.category = category;
     return FAQ.find(filter).select('-__v').sort({ displayOrder: 1 }).lean();
   });
-  res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   res.json({ success: true, data: faqs });
 });
 
@@ -456,7 +484,7 @@ export const listPublicReviews = asyncHandler(async (req: Request, res: Response
     };
   });
 
-  res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=30');
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   res.json({ success: true, data });
 });
 

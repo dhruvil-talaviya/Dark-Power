@@ -15,9 +15,10 @@ import {
   Star,
 } from 'lucide-react';
 import { Product, ProductVariant, Review } from '@/types';
-import { apiFetch, formatINR } from '@/lib/api';
+import { apiFetch, formatINR, isRemoteImageUrl, resolveProductFlavour } from '@/lib/api';
 import { useStore } from '@/context/StoreContext';
 import { ProductCard } from './ProductCard';
+import { BrandLoader } from './BrandLoader';
 import { LuxurySelect } from '@/components/ui/LuxurySelect';
 
 const FLAVOUR_THEME: Record<string, { bannerBg: string; border: string; pill: string; label: string }> = {
@@ -39,7 +40,107 @@ const FLAVOUR_THEME: Record<string, { bannerBg: string; border: string; pill: st
     pill: 'bg-[#FF8AA2] text-[#472807]',
     label: 'Rose Flavour',
   },
+  assorted: {
+    bannerBg: 'bg-[#FFDEC1]/50',
+    border: 'border-[#946B4A]',
+    pill: 'bg-[#FFDEC1] text-[#472807]',
+    label: 'Assorted Collection',
+  },
 };
+
+export function ProductDetailFallbackLoader({ slug }: { slug: string }) {
+  const [data, setData] = useState<{
+    product: Product;
+    reviews: Review[];
+    relatedProducts: Product[];
+  } | null>(null);
+  const [notFoundState, setNotFoundState] = useState(false);
+  const [errorState, setErrorState] = useState(false);
+
+  const load = React.useCallback(async () => {
+    setErrorState(false);
+    setNotFoundState(false);
+    try {
+      const res = await apiFetch<{
+        product: Product;
+        reviews: Review[];
+        relatedProducts: Product[];
+      }>(`/products/${encodeURIComponent(slug)}`, { cache: 'no-store' });
+      if (!res?.product) {
+        setNotFoundState(true);
+        return;
+      }
+      setData(res);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message.toLowerCase() : '';
+      if (msg.includes('not found')) {
+        setNotFoundState(true);
+      } else {
+        setErrorState(true);
+      }
+    }
+  }, [slug]);
+
+  React.useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (notFoundState) {
+    return (
+      <div className="luxury-container py-20 text-center space-y-5">
+        <p className="text-xs uppercase tracking-[0.28em] text-[#946B4A] font-semibold">
+          404 — Dark Power
+        </p>
+        <h1 className="font-serif text-4xl text-[#472807]">Flavour Not Found</h1>
+        <p className="text-sm text-[#946B4A] max-w-md mx-auto">
+          The creation or tasting box you are looking for may have moved or is currently unavailable.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <Link
+            href="/"
+            className="px-6 py-2.5 bg-[#472807] text-[#FFFDF9] rounded-full text-xs uppercase tracking-[0.16em] font-semibold"
+          >
+            Return Home
+          </Link>
+          <Link
+            href="/products"
+            className="px-6 py-2.5 border border-[#472807] text-[#472807] rounded-full text-xs uppercase tracking-[0.16em] font-semibold"
+          >
+            Browse Products
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (errorState) {
+    return (
+      <div className="luxury-container py-20 text-center space-y-4">
+        <h1 className="font-serif text-3xl text-[#472807]">Unable to Load Product</h1>
+        <p className="text-sm text-[#946B4A]">Please check your connection and try again.</p>
+        <button
+          type="button"
+          onClick={() => void load()}
+          className="px-6 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs font-semibold uppercase tracking-wider"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return <BrandLoader label="Loading Dark Power creation" />;
+  }
+
+  return (
+    <ProductDetailClient
+      product={data.product}
+      initialReviews={data.reviews || []}
+      relatedProducts={data.relatedProducts || []}
+    />
+  );
+}
 
 export function ProductDetailClient({
   product,
@@ -59,9 +160,19 @@ export function ProductDetailClient({
     ''
   );
 
-  const [selectedImageIdx, setSelectedImageIdx] = useState(0);
+  const primaryImageIndex = Math.max(
+    0,
+    (product.images || []).findIndex((img) => img.isPrimary)
+  );
+  const [selectedImageIdx, setSelectedImageIdx] = useState(primaryImageIndex);
   const [zoomActive, setZoomActive] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
+
+  React.useEffect(() => {
+    setSelectedImageIdx(
+      Math.max(0, (product.images || []).findIndex((img) => img.isPrimary))
+    );
+  }, [product._id, product.images]);
 
   const defaultVariant =
     product.variants?.find((v) => v.isDefault) || product.variants?.[0];
@@ -92,13 +203,7 @@ export function ProductDetailClient({
   const isWishlisted = wishlistIds.includes(product._id);
   const categoryObj = typeof product.category === 'object' ? product.category : null;
 
-  const flavourKey =
-    product.flavour ||
-    (product.name.toLowerCase().includes('mango')
-      ? 'mango'
-      : product.name.toLowerCase().includes('rose')
-      ? 'rose'
-      : 'vanilla');
+  const flavourKey = resolveProductFlavour(product);
   const fTheme = FLAVOUR_THEME[flavourKey] || FLAVOUR_THEME.vanilla;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -167,14 +272,21 @@ export function ProductDetailClient({
         <Link href="/products" className="hover:text-[#472807]">
           Products
         </Link>
-        {categoryObj && (
+        {flavourKey === 'assorted' ? (
+          <>
+            <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+            <Link href="/combos" className="hover:text-[#472807]">
+              Combos
+            </Link>
+          </>
+        ) : categoryObj ? (
           <>
             <ChevronRight className="w-3.5 h-3.5 shrink-0" />
             <Link href={`/collections/${categoryObj.slug}`} className="hover:text-[#472807]">
               {categoryObj.name}
             </Link>
           </>
-        )}
+        ) : null}
         <ChevronRight className="w-3.5 h-3.5 shrink-0" />
         <span className="text-[#472807] font-medium truncate">{product.name}</span>
       </nav>
@@ -187,13 +299,14 @@ export function ProductDetailClient({
             onMouseEnter={() => setZoomActive(true)}
             onMouseLeave={() => setZoomActive(false)}
             onMouseMove={handleMouseMove}
-            className={`relative aspect-[3/4] ${fTheme.bannerBg} border ${fTheme.border} overflow-hidden cursor-zoom-in`}
+            className="relative aspect-[4/5] bg-[#FFFDF9] border border-[#E3BE9E] overflow-hidden cursor-zoom-in rounded-2xl"
           >
             <Image
               src={activeImage}
               alt={product.images?.[selectedImageIdx]?.alt || product.name}
               fill
               priority
+              unoptimized={isRemoteImageUrl(activeImage)}
               sizes="(max-width: 1024px) 100vw, 50vw"
               style={
                 zoomActive
@@ -220,7 +333,13 @@ export function ProductDetailClient({
                       : 'border-[#E3BE9E]'
                   }`}
                 >
-                  <Image src={img.url} alt={img.alt || product.name} fill className="object-cover object-center" />
+                  <Image
+                    src={img.url}
+                    alt={img.alt || product.name}
+                    fill
+                    unoptimized={isRemoteImageUrl(img.url)}
+                    className="object-contain object-center p-1"
+                  />
                 </button>
               ))}
             </div>

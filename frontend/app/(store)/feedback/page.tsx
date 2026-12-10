@@ -13,10 +13,9 @@ import {
   MessageSquarePlus,
   RefreshCcw,
   ShieldCheck,
-  Sparkles,
   Star,
 } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, isRemoteImageUrl } from '@/lib/api';
 import { Product, Review } from '@/types';
 import { useStore } from '@/context/StoreContext';
 import { BrandLoader } from '@/components/store/BrandLoader';
@@ -373,7 +372,13 @@ function FeedbackContent() {
                           >
                             {productImage && (
                               <span className="relative h-5 w-5 shrink-0 overflow-hidden rounded-full border border-white/60">
-                                <Image src={productImage} alt="" fill className="object-cover" />
+                                <Image
+                                  src={productImage}
+                                  alt=""
+                                  fill
+                                  unoptimized={isRemoteImageUrl(productImage)}
+                                  className="object-cover"
+                                />
                               </span>
                             )}
                             <span className="truncate">{product.name}</span>
@@ -425,16 +430,11 @@ function FeedbackContent() {
               className="overflow-hidden rounded-[1.75rem] border border-[#E3BE9E] bg-[#FFFDF9] shadow-[0_18px_42px_rgba(71,40,7,0.08)]"
             >
               <div className="bg-[#472807] px-5 py-6 text-[#FFFDF9] sm:px-7 sm:py-7">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E9B84A]">
-                      <MessageSquarePlus className="h-3.5 w-3.5" /> Add product feedback
-                    </p>
-                    <h2 className="mt-2 font-serif text-3xl text-[#FFFDF9]">Share your experience</h2>
-                  </div>
-                  <div className="hidden h-11 w-11 items-center justify-center rounded-full border border-[#FFFDF9]/20 bg-[#FFFDF9]/10 sm:flex">
-                    <Sparkles className="h-5 w-5 text-[#E9B84A]" />
-                  </div>
+                <div>
+                  <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E9B84A]">
+                    <MessageSquarePlus className="h-3.5 w-3.5" /> Add product feedback
+                  </p>
+                  <h2 className="mt-2 font-serif text-3xl text-[#FFFDF9]">Share your experience</h2>
                 </div>
                 <p className="mt-3 max-w-md text-xs leading-5 text-[#FFDEC1]/75">
                   A few thoughtful words help others find their perfect Dark Power box.

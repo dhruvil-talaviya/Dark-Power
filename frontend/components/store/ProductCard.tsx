@@ -6,16 +6,23 @@ import Link from 'next/link';
 import { Heart, ShoppingBag, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Product } from '@/types';
-import { formatINR } from '@/lib/api';
+import { formatINR, getPrimaryProductImage, isRemoteImageUrl, resolveProductFlavour } from '@/lib/api';
 import { useStore } from '@/context/StoreContext';
 
 const FLAVOUR_BADGE_MAP: Record<string, { bg: string; text: string; label: string }> = {
   mango: { bg: 'bg-[#E9B84A]/25 border-[#E9B84A]', text: 'text-[#472807]', label: 'Mango' },
   vanilla: { bg: 'bg-[#E3BE9E]/80 border-[#946B4A]/60', text: 'text-[#472807]', label: 'Vanilla' },
   rose: { bg: 'bg-[#FF8AA2]/30 border-[#FF8AA2]', text: 'text-[#472807]', label: 'Rose' },
+  assorted: { bg: 'bg-[#FFDEC1] border-[#946B4A]/60', text: 'text-[#472807]', label: 'Combo' },
 };
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({
+  product,
+  priority = false,
+}: {
+  product: Product;
+  priority?: boolean;
+}) {
   const { settings, addToCart, toggleWishlist, wishlistIds, showToast } = useStore();
   const [adding, setAdding] = useState(false);
 
@@ -34,19 +41,18 @@ export function ProductCard({ product }: { product: Product }) {
     discountPrice && discountPrice > 0 && discountPrice < price ? discountPrice : price;
   const hasDiscount = effectivePrice < price;
 
-  const primaryImage =
-    product.images?.find((img) => img.isPrimary)?.url ||
-    product.images?.[0]?.url ||
-    '/images/products/darkpower-vanilla.jpg';
+  const resolvedImage = getPrimaryProductImage(
+    product.images,
+    '/images/products/darkpower-vanilla.jpg'
+  );
+  const [imageSrc, setImageSrc] = useState(resolvedImage.url);
+
+  React.useEffect(() => {
+    setImageSrc(resolvedImage.url);
+  }, [resolvedImage.url]);
 
   const isWishlisted = wishlistIds.includes(product._id);
-  const flavourKey =
-    product.flavour ||
-    (product.name.toLowerCase().includes('mango')
-      ? 'mango'
-      : product.name.toLowerCase().includes('rose')
-      ? 'rose'
-      : 'vanilla');
+  const flavourKey = resolveProductFlavour(product);
   const badge = FLAVOUR_BADGE_MAP[flavourKey] || FLAVOUR_BADGE_MAP.vanilla;
 
   const handleQuickAdd = async (e: React.MouseEvent) => {
@@ -69,28 +75,25 @@ export function ProductCard({ product }: { product: Product }) {
       className="group flex flex-col justify-between overflow-hidden rounded-xl sm:rounded-2xl border border-[#E3BE9E] bg-[#FFFDF9] shadow-[0_8px_24px_rgba(71,40,7,0.05)]"
     >
       <div>
-        <div
-          className={`relative aspect-[3/4] overflow-hidden ${
-            flavourKey === 'mango'
-              ? 'bg-[#E9B84A]/15'
-              : flavourKey === 'rose'
-                ? 'bg-[#FF8AA2]/18'
-                : 'bg-[#FFDEC1]'
-          }`}
-        >
+        <div className="relative aspect-[4/5] overflow-hidden bg-[#FFFDF9]">
           <Link href={`/products/${product.slug}`} className="block relative w-full h-full">
             <Image
-              src={primaryImage}
-              alt={product.images?.[0]?.alt || product.name}
+              src={imageSrc}
+              alt={resolvedImage.alt || product.name}
               fill
+              priority={priority}
+              unoptimized={isRemoteImageUrl(imageSrc)}
+              onError={() => {
+                if (imageSrc !== '/images/products/darkpower-vanilla.jpg') {
+                  setImageSrc('/images/products/darkpower-vanilla.jpg');
+                }
+              }}
               sizes="(max-width: 1024px) 50vw, 33vw"
               className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
             />
           </Link>
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-[#29150F]/25 to-transparent opacity-60" />
-
-          <div className="absolute top-2 left-2 sm:top-3.5 sm:left-3.5 flex flex-wrap items-center gap-1 sm:gap-2">
+          <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 flex flex-wrap items-center gap-1 sm:gap-1.5">
             <span
               className={`backdrop-blur-xs border text-[9px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.16em] font-semibold px-2 py-0.5 sm:px-3 sm:py-1 rounded-full ${badge.bg} ${badge.text}`}
             >
