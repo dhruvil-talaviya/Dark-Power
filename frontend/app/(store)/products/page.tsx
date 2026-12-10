@@ -2,7 +2,7 @@
 
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Search, X } from 'lucide-react';
+import { RefreshCcw, Search, X } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { Product } from '@/types';
 import { ProductCard } from '@/components/store/ProductCard';
@@ -23,6 +23,7 @@ function ProductsContent() {
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
@@ -42,8 +43,9 @@ function ProductsContent() {
     setPage(1);
   }, [urlSearch, urlFlavour, urlSort]);
 
-  const fetchProducts = useCallback(async () => {
+  const fetchProducts = useCallback(async (retryAttempt = 0) => {
     setLoading(true);
+    setLoadError('');
     try {
       const params = new URLSearchParams();
       if (search.trim()) params.set('search', search.trim());
@@ -60,9 +62,14 @@ function ProductsContent() {
       setProducts(data.products);
       setTotal(data.pagination.total);
       setTotalPages(data.pagination.totalPages);
+      setLoading(false);
     } catch {
+      if (retryAttempt < 1) {
+        await new Promise((r) => setTimeout(r, 700));
+        return fetchProducts(retryAttempt + 1);
+      }
       setProducts([]);
-    } finally {
+      setLoadError('Unable to reach the Dark Power catalog right now. Please try again in a moment.');
       setLoading(false);
     }
   }, [search, flavour, sort, page]);
@@ -190,6 +197,21 @@ function ProductsContent() {
               className="aspect-[3/4] bg-[#E3BE9E]/40 animate-pulse border border-[#E3BE9E] rounded-2xl"
             />
           ))}
+        </div>
+      ) : loadError ? (
+        <div className="bg-[#FFFDF9] border border-[#E3BE9E] rounded-2xl p-12 text-center space-y-4">
+          <RefreshCcw className="w-8 h-8 text-[#7A2326] mx-auto" />
+          <h2 className="font-serif text-2xl text-[#472807]">Collection Temporarily Unavailable</h2>
+          <p className="text-sm text-[#946B4A] max-w-md mx-auto">
+            {loadError}
+          </p>
+          <button
+            type="button"
+            onClick={() => void fetchProducts(0)}
+            className="px-6 py-3 bg-[#7A2326] text-[#FFFDF9] rounded-full text-sm font-semibold tracking-wide inline-flex items-center gap-2 hover:bg-[#472807] transition-colors"
+          >
+            <RefreshCcw className="w-4 h-4" /> Retry Loading Products
+          </button>
         </div>
       ) : products.length === 0 ? (
         <div className="bg-[#FFFDF9] border border-[#E3BE9E] rounded-2xl p-12 text-center space-y-4">

@@ -34,10 +34,22 @@ export function createApp() {
     })
   );
 
+  const PUBLIC_READ_PREFIXES = [
+    '/health',
+    '/storefront/',
+    '/products',
+    '/categories',
+    '/pages',
+    '/faqs',
+    '/reviews',
+  ];
+
   const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: Number(process.env.API_RATE_LIMIT_MAX) || (env.nodeEnv === 'test' ? 5000 : 3000),
-    skip: (req) => req.path === '/health',
+    skip: (req) =>
+      req.method === 'GET' &&
+      PUBLIC_READ_PREFIXES.some((prefix) => req.path === prefix || req.path.startsWith(prefix)),
     standardHeaders: true,
     legacyHeaders: false,
   });

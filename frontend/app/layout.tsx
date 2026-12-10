@@ -89,8 +89,9 @@ export default async function RootLayout({
     <html
       lang="en-IN"
       className="dark-power-document"
+      suppressHydrationWarning
     >
-      <body className="min-h-screen bg-[#FFDEC1] text-[#472807] antialiased">
+      <body className="min-h-screen bg-[#FFDEC1] text-[#472807] antialiased" suppressHydrationWarning>
         {seo?.enableOrganizationSchema !== false && (
           <JsonLd
             data={{

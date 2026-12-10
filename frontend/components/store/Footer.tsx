@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import {
@@ -316,16 +316,25 @@ function FooterContent({
   );
 }
 
-function FooterWithParams() {
-  const pathname = usePathname() || '/';
+function FlavourSync({ onFlavour }: { onFlavour: (flavour: string | null) => void }) {
   const searchParams = useSearchParams();
-  return <FooterContent pathname={pathname} currentFlavour={searchParams.get('flavour')} />;
+  const flavour = searchParams.get('flavour');
+  useEffect(() => {
+    onFlavour(flavour);
+  }, [flavour, onFlavour]);
+  return null;
 }
 
 export function Footer() {
+  const pathname = usePathname() || '/';
+  const [currentFlavour, setCurrentFlavour] = useState<string | null>(null);
+
   return (
-    <Suspense fallback={<FooterContent pathname="" currentFlavour={null} />}>
-      <FooterWithParams />
-    </Suspense>
+    <>
+      <Suspense fallback={null}>
+        <FlavourSync onFlavour={setCurrentFlavour} />
+      </Suspense>
+      <FooterContent pathname={pathname} currentFlavour={currentFlavour} />
+    </>
   );
 }
