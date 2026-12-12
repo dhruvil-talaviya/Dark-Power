@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg-primary: #f1e8da;
-  --color-bg-secondary: #fbf8f1;
+  --color-bg-primary: #e5d4bc;
+  --color-bg-secondary: #efe4d2;
   --color-choco-primary: #29150f;
   --color-choco-secondary: #3b2118;
   --color-gold: #d9ae61;
   --color-mango: #e6a638;
-  --color-vanilla: #f0e2c9;
+  --color-vanilla: #dcc5a4;
   --color-rose: #dca3a6;
   --color-ink: #29150f;
 
@@ -17,15 +17,15 @@
 }
 
 :root {
-  --ivory: #fbf8f1;
-  --ivory-deep: #f1e8da;
+  --ivory: #efe4d2;
+  --ivory-deep: #e5d4bc;
   --espresso: #29150f;
   --espresso-soft: #3b2118;
   --champagne: #d9ae61;
-  --caramel: #b87942;
+  --caramel: #8a562c;
   --mango: #e6a638;
   --rose: #dca3a6;
-  --line: rgba(59, 33, 24, 0.15);
+  --line: rgba(41, 21, 15, 0.16);
 }
 
 @layer base {
@@ -277,9 +277,23 @@
   }
 }
 
-/* Existing CMS/admin classes keep their behavior while the storefront palette becomes espresso/ivory. */
-[class~="bg-[#FFDEC1]"] { background-color: var(--ivory-deep) !important; }
-[class~="bg-[#FFFDF9]"] { background-color: var(--ivory) !important; }
+/* Existing CMS/admin classes keep their behavior while the storefront palette stays warm espresso/parchment across all pages. */
+[class~="bg-[#FFDEC1]"],
+[class~="bg-[#F1E8DA]"] { background-color: var(--ivory-deep) !important; }
+[class~="bg-[#FFFDF9]"],
+[class~="bg-[#FBF8F1]"],
+[class~="bg-white"] { background-color: var(--ivory) !important; }
+[class~="bg-[#FFFDF9]/95"],
+[class~="bg-[#FBF8F1]/90"] { background-color: rgba(239, 227, 207, 0.94) !important; }
+[class~="bg-[#FFFDF9]/70"],
+[class~="bg-[#FFFDF9]/60"] { background-color: rgba(239, 227, 207, 0.72) !important; }
+[class~="bg-[#FFF5EC]/60"],
+[class~="bg-[#FFF5EC]/70"] { background-color: rgba(229, 212, 188, 0.55) !important; }
+[class~="focus:bg-[#FFFDF9]"]:focus { background-color: var(--ivory) !important; }
+[class~="from-[#FFFDF9]"] { --tw-gradient-from: var(--ivory) !important; }
+[class~="from-[#F1E8DA]"] { --tw-gradient-from: var(--ivory-deep) !important; }
+[class~="via-[#FBF8F1]"] { --tw-gradient-via: var(--ivory) !important; }
+[class~="to-[#F1E8DA]"] { --tw-gradient-to: var(--ivory-deep) !important; }
 [class~="bg-[#7A2326]"] { background-color: var(--espresso) !important; }
 [class~="bg-[#472807]"] { background-color: var(--espresso) !important; }
 [class~="bg-[#946B4A]"] { background-color: var(--caramel) !important; }
@@ -291,7 +305,8 @@
 [class~="text-[#FFFDF9]"] { color: var(--ivory) !important; }
 [class~="text-[#7A2326]"] { color: var(--espresso) !important; }
 [class~="text-[#472807]"] { color: var(--espresso) !important; }
-[class~="text-[#946B4A]"] { color: var(--caramel) !important; }
+[class~="text-[#946B4A]"],
+[class~="text-[#B87942]"] { color: var(--caramel) !important; }
 [class~="text-[#E9B84A]"] { color: var(--mango) !important; }
 [class~="text-[#FF8AA2]"] { color: var(--rose) !important; }
 
