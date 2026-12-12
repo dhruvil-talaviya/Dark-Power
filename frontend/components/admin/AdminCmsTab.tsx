@@ -337,12 +337,16 @@ export function AdminCmsTab() {
         slides: cleanedSlides,
       });
 
+      const cleanedSocialLinks = Object.fromEntries(
+        Object.entries(settings.socialLinks || {}).map(([k, v]) => [k, (v || '').trim()])
+      );
+
       const updated = await apiFetch<WebsiteSettings>('/admin/settings', {
         method: 'PUT',
         body: JSON.stringify({
           announcementBar: settings.announcementBar,
           footer: settings.footer,
-          socialLinks: settings.socialLinks,
+          socialLinks: cleanedSocialLinks,
           testimonials: settings.testimonials,
           homepageSections: settings.homepageSections,
           editorialContent: settings.editorialContent,
@@ -839,7 +843,7 @@ export function AdminCmsTab() {
                   Footer Social Media Accounts
                 </h2>
                 <p className="text-xs text-[#946B4A]">
-                  Every URL saved below renders its icon logo in your website Footer and opens directly when clicked.
+                  Only accounts with a saved URL below will show their icon in your website Footer. Leave a field blank to hide that icon.
                 </p>
               </div>
             </div>
@@ -882,29 +886,51 @@ export function AdminCmsTab() {
                   placeholder: 'https://wa.me/919800000000',
                   icon: <MessageCircle className="w-4 h-4 text-[#7A2326]" />,
                 },
-              ].map((item) => (
-                <div key={item.key}>
-                  <label className="text-[11px] uppercase tracking-wider text-[#946B4A] font-semibold flex items-center gap-1.5 mb-1.5">
-                    {item.icon}
-                    {item.label}
-                  </label>
-                  <input
-                    type="url"
-                    value={settings.socialLinks?.[item.key] || ''}
-                    onChange={(e) =>
-                      setSettings({
-                        ...settings,
-                        socialLinks: {
-                          ...settings.socialLinks,
-                          [item.key]: e.target.value,
-                        },
-                      })
-                    }
-                    placeholder={item.placeholder}
-                    className="w-full px-3.5 py-2.5 bg-[#FFDEC1]/25 border border-[#E3BE9E] rounded-xl text-xs text-[#472807]"
-                  />
-                </div>
-              ))}
+              ].map((item) => {
+                const currentVal = settings.socialLinks?.[item.key] || '';
+                return (
+                  <div key={item.key}>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <label className="text-[11px] uppercase tracking-wider text-[#946B4A] font-semibold flex items-center gap-1.5">
+                        {item.icon}
+                        {item.label}
+                      </label>
+                      {currentVal.trim() && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSettings({
+                              ...settings,
+                              socialLinks: {
+                                ...settings.socialLinks,
+                                [item.key]: '',
+                              },
+                            })
+                          }
+                          className="text-[10px] font-semibold text-[#7A2326] hover:underline"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      type="url"
+                      value={currentVal}
+                      onChange={(e) =>
+                        setSettings({
+                          ...settings,
+                          socialLinks: {
+                            ...settings.socialLinks,
+                            [item.key]: e.target.value,
+                          },
+                        })
+                      }
+                      placeholder={item.placeholder}
+                      className="w-full px-3.5 py-2.5 bg-[#FFDEC1]/25 border border-[#E3BE9E] rounded-xl text-xs text-[#472807]"
+                    />
+                  </div>
+                );
+              })}
             </div>
 
             <div className="pt-2 flex justify-end">
@@ -914,7 +940,7 @@ export function AdminCmsTab() {
                 disabled={savingAction === 'settings'}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807] transition-colors disabled:cursor-wait disabled:opacity-60"
               >
-                <Save className="w-4 h-4" /> {savingAction === 'settings' ? 'Saving...' : 'Save Website &amp; Social Changes'}
+                <Save className="w-4 h-4" /> {savingAction === 'settings' ? 'Saving...' : 'Save Website & Social Changes'}
               </button>
             </div>
           </div>

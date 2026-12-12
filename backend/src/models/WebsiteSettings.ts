@@ -237,12 +237,12 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
       },
     },
     socialLinks: {
-      instagram: { type: String, default: 'https://instagram.com/darkpowerchocolates' },
-      facebook: { type: String, default: 'https://facebook.com/darkpowerchocolates' },
-      youtube: { type: String, default: 'https://youtube.com/@darkpowerchocolates' },
-      twitter: { type: String, default: 'https://x.com/darkpowerchoco' },
-      linkedin: { type: String, default: 'https://linkedin.com/company/darkpowerchocolates' },
-      whatsapp: { type: String, default: 'https://wa.me/919800000000' },
+      instagram: { type: String, default: '' },
+      facebook: { type: String, default: '' },
+      youtube: { type: String, default: '' },
+      twitter: { type: String, default: '' },
+      linkedin: { type: String, default: '' },
+      whatsapp: { type: String, default: '' },
       pinterest: { type: String, default: '' },
     },
     testimonials: {

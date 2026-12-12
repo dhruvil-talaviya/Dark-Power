@@ -79,7 +79,6 @@ function FooterContent({
     { label: 'About', href: '/about' },
     { label: 'Feedback', href: '/feedback' },
     { label: 'Contact', href: '/contact' },
-    { label: 'Our Ingredients', href: '/ingredients' },
     { label: 'FAQs', href: '/faqs' },
     ...(allowCart ? [{ label: 'Track Your Order', href: '/track-order' }] : []),
   ];
@@ -90,56 +89,54 @@ function FooterContent({
     { label: 'Returns & Refunds', href: '/policies/returns' },
     { label: 'Cancellation', href: '/policies/cancellation' },
     { label: 'Privacy', href: '/policies/privacy' },
-    { label: 'Terms of Service', href: '/policies/terms' },
+    { label: 'Terms & Conditions', href: '/policies/terms' },
   ];
 
   const socialConfig = settings?.socialLinks || {};
+  const normalizeSocialHref = (raw?: string) => {
+    const trimmed = (raw || '').trim();
+    if (!trimmed) return '';
+    return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  };
+
   const socialChannels = [
     {
       key: 'instagram',
       label: 'Instagram',
-      href: socialConfig.instagram || 'https://instagram.com/darkpowerchocolates',
+      href: normalizeSocialHref(socialConfig.instagram),
       icon: <Instagram className="w-4 h-4" />,
     },
     {
       key: 'facebook',
       label: 'Facebook',
-      href: socialConfig.facebook || 'https://facebook.com/darkpowerchocolates',
+      href: normalizeSocialHref(socialConfig.facebook),
       icon: <Facebook className="w-4 h-4" />,
     },
     {
       key: 'youtube',
       label: 'YouTube',
-      href: socialConfig.youtube || 'https://youtube.com/@darkpowerchocolates',
+      href: normalizeSocialHref(socialConfig.youtube),
       icon: <Youtube className="w-4 h-4" />,
     },
     {
       key: 'twitter',
       label: 'X (Twitter)',
-      href: socialConfig.twitter || 'https://x.com/darkpowerchoco',
+      href: normalizeSocialHref(socialConfig.twitter),
       icon: <XIcon className="w-3.5 h-3.5" />,
     },
     {
       key: 'linkedin',
       label: 'LinkedIn',
-      href: socialConfig.linkedin || 'https://linkedin.com/company/darkpowerchocolates',
+      href: normalizeSocialHref(socialConfig.linkedin),
       icon: <Linkedin className="w-4 h-4" />,
     },
     {
       key: 'whatsapp',
       label: 'WhatsApp',
-      href:
-        socialConfig.whatsapp &&
-        socialConfig.whatsapp.trim() &&
-        socialConfig.whatsapp.trim() !== 'https://wa.me/919800000000'
-          ? socialConfig.whatsapp
-          : `https://wa.me/${(settings?.storefrontControls?.whatsappOrderNumber || '919800000000').replace(
-              /[^0-9]/g,
-              ''
-            )}`,
+      href: normalizeSocialHref(socialConfig.whatsapp),
       icon: <MessageCircle className="w-4 h-4" />,
     },
-  ].filter((item) => Boolean(item.href && item.href.trim()));
+  ].filter((item) => Boolean(item.href));
 
   return (
     <footer className="bg-[#29150F] text-[#F1E8DA] border-t border-[#D9AE61]/35">
@@ -282,26 +279,28 @@ function FooterContent({
             </div>
           </div>
 
-          <div className="space-y-3 pt-4 border-t border-[#946B4A]/25">
-            <h4 className="text-sm tracking-wide text-[#D9AE61] font-semibold">
-              Follow Dark Power
-            </h4>
-            <div className="flex flex-wrap gap-2.5">
-              {socialChannels.map((s) => (
-                <a
-                  key={s.key}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Dark Power on ${s.label}`}
-                  title={s.label}
-                  className="w-10 h-10 rounded-full bg-[#FFFDF9]/10 border border-[#D9AE61]/40 text-[#FFDEC1] hover:bg-[#D9AE61] hover:text-[#29150F] hover:border-[#D9AE61] flex items-center justify-center transition-colors"
-                >
-                  {s.icon}
-                </a>
-              ))}
+          {socialChannels.length > 0 && (
+            <div className="space-y-3 pt-4 border-t border-[#946B4A]/25">
+              <h4 className="text-sm tracking-wide text-[#D9AE61] font-semibold">
+                Follow Dark Power
+              </h4>
+              <div className="flex flex-wrap gap-2.5">
+                {socialChannels.map((s) => (
+                  <a
+                    key={s.key}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Dark Power on ${s.label}`}
+                    title={s.label}
+                    className="w-10 h-10 rounded-full bg-[#FFFDF9]/10 border border-[#D9AE61]/40 text-[#FFDEC1] hover:bg-[#D9AE61] hover:text-[#29150F] hover:border-[#D9AE61] flex items-center justify-center transition-colors"
+                  >
+                    {s.icon}
+                  </a>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
