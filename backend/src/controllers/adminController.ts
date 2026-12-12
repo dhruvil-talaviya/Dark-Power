@@ -750,11 +750,55 @@ export const adminUpdateWebsiteSettings = asyncHandler(async (req: Request, res:
 
 export const adminUpdateSeoSettings = asyncHandler(async (req: Request, res: Response) => {
   const editableFields = withoutSystemFields(req.body as Record<string, unknown>);
+  const trimKeys = [
+    'siteTitleTemplate',
+    'homepageTitle',
+    'homepageDescription',
+    'canonicalBaseUrl',
+    'defaultOgImage',
+    'twitterHandle',
+    'robotsCustomRules',
+    'googleAnalyticsId',
+    'googleTagManagerId',
+    'googleSearchConsoleVerification',
+    'metaPixelId',
+  ];
+  for (const key of trimKeys) {
+    if (key in editableFields && typeof editableFields[key] === 'string') {
+      editableFields[key] = (editableFields[key] as string).trim();
+    }
+  }
+  if (Array.isArray(editableFields.redirects)) {
+    editableFields.redirects = editableFields.redirects
+      .map((r) => {
+        const rule = (r || {}) as {
+          fromPath?: string;
+          toPath?: string;
+          statusCode?: number;
+          isActive?: boolean;
+        };
+        const fromRaw = String(rule.fromPath || '').trim();
+        const toRaw = String(rule.toPath || '').trim();
+        return {
+          fromPath: fromRaw ? (fromRaw.startsWith('/') ? fromRaw : `/${fromRaw}`) : '',
+          toPath: toRaw
+            ? toRaw.startsWith('/') || /^https?:\/\//i.test(toRaw)
+              ? toRaw
+              : `/${toRaw}`
+            : '',
+          statusCode: rule.statusCode === 302 ? 302 : 301,
+          isActive: rule.isActive !== false,
+        };
+      })
+      .filter((r) => r.fromPath && r.toPath);
+  }
+
   const seo = await SEOSettings.findOneAndUpdate(
     { key: 'global' },
     { $set: editableFields },
     { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
   );
+  invalidateBootstrapCache();
   await recordAdminAudit(req, 'UPDATE_SEO', 'SEOSettings', String(seo._id));
   res.json({ success: true, data: seo });
 });

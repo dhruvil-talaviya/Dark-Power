@@ -1,7 +1,8 @@
 import React, { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { API_BASE_URL, SITE_URL, toAbsolutePublicUrl } from '@/lib/api';
+import { API_BASE_URL, getCanonicalBaseUrl, toAbsolutePublicUrl } from '@/lib/api';
+import { getStorefrontBootstrap } from '@/lib/bootstrap';
 import { Product } from '@/types';
 import type { Review } from '@/types';
 import {
@@ -47,23 +48,27 @@ export async function generateMetadata({
   }
   const data = result.data;
 
+  const bootstrap = await getStorefrontBootstrap();
+  const baseUrl = getCanonicalBaseUrl(bootstrap?.seo?.canonicalBaseUrl);
+
   const p = data.product;
   const title = p.seo?.title || `${p.name} | Buy Luxury Dates Chocolate Online India`;
   const description = p.seo?.description || p.shortDescription;
   const primaryImg = p.images?.find((img) => img.isPrimary)?.url || p.images?.[0]?.url;
   const image = toAbsolutePublicUrl(
-    p.seo?.ogImage || primaryImg || '/images/products/darkpower-vanilla.jpg'
+    p.seo?.ogImage || primaryImg || '/images/products/darkpower-vanilla.jpg',
+    baseUrl
   );
 
   return {
     title,
     description,
     keywords: p.seo?.keywords,
-    alternates: { canonical: p.seo?.canonicalUrl || `/products/${p.slug}` },
+    alternates: { canonical: p.seo?.canonicalUrl || `${baseUrl}/products/${p.slug}` },
     openGraph: {
       title,
       description,
-      url: toAbsolutePublicUrl(`/products/${p.slug}`),
+      url: toAbsolutePublicUrl(`/products/${p.slug}`, baseUrl),
       images: [{ url: image, alt: p.name }],
       type: 'website',
     },
@@ -91,6 +96,11 @@ export default async function ProductDetailPage({
     return <ProductDetailFallbackLoader slug={slug} />;
   }
   const data = result.data;
+  const bootstrap = await getStorefrontBootstrap();
+  const seo = bootstrap?.seo;
+  const baseUrl = getCanonicalBaseUrl(seo?.canonicalBaseUrl);
+  const enableProductSchema = seo?.enableProductSchema !== false;
+  const enableReviewSchema = seo?.enableReviewSchema !== false;
 
   const p = data.product;
   const defaultVariant = p.variants?.find((v) => v.isDefault) || p.variants?.[0];
@@ -102,14 +112,12 @@ export default async function ProductDetailPage({
     '@type': 'Product',
     name: p.name,
     description: p.shortDescription,
-    image: p.images?.map((i) =>
-      i.url?.startsWith('http') ? i.url : `${SITE_URL}${i.url}`
-    ),
+    image: p.images?.map((i) => toAbsolutePublicUrl(i.url, baseUrl)),
     sku: defaultVariant?.sku || p.slug.toUpperCase(),
-    brand: { '@type': 'Brand', name: 'Dark Power' },
+    brand: { '@type': 'Brand', name: bootstrap?.settings?.brandName || 'Dark Power' },
     offers: {
       '@type': 'Offer',
-      url: `${SITE_URL}/products/${p.slug}`,
+      url: `${baseUrl}/products/${p.slug}`,
       priceCurrency: 'INR',
       price,
       availability:
@@ -119,8 +127,8 @@ export default async function ProductDetailPage({
     },
   };
 
-  // Structured review schema only when genuine reviews exist
-  if (data.reviews.length > 0) {
+  // Structured review schema only when enabled in Admin SEO and genuine reviews exist
+  if (enableReviewSchema && data.reviews.length > 0) {
     productSchema.aggregateRating = {
       '@type': 'AggregateRating',
       ratingValue: p.averageRating || 5,
@@ -130,19 +138,19 @@ export default async function ProductDetailPage({
 
   return (
     <>
-      <JsonLd data={productSchema} />
+      {enableProductSchema && <JsonLd data={productSchema} />}
       <JsonLd
         data={{
           '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-            { '@type': 'ListItem', position: 2, name: 'Products', item: `${SITE_URL}/products` },
+            { '@type': 'ListItem', position: 1, name: 'Home', item: baseUrl },
+            { '@type': 'ListItem', position: 2, name: 'Products', item: `${baseUrl}/products` },
             {
               '@type': 'ListItem',
               position: 3,
               name: p.name,
-              item: `${SITE_URL}/products/${p.slug}`,
+              item: `${baseUrl}/products/${p.slug}`,
             },
           ],
         }}

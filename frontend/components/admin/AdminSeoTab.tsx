@@ -106,11 +106,31 @@ export function AdminSeoTab() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      await apiFetch('/admin/seo', {
+      const cleanedSeo: SeoFormState = {
+        ...seo,
+        homepageTitle: seo.homepageTitle.trim(),
+        homepageDescription: seo.homepageDescription.trim(),
+        canonicalBaseUrl: seo.canonicalBaseUrl.trim().replace(/\/+$/, ''),
+        defaultOgImage: seo.defaultOgImage.trim(),
+        googleAnalyticsId: seo.googleAnalyticsId.trim(),
+        googleTagManagerId: seo.googleTagManagerId.trim(),
+        googleSearchConsoleVerification: seo.googleSearchConsoleVerification.trim(),
+        metaPixelId: seo.metaPixelId.trim(),
+      };
+      const res = await apiFetch<{ data?: Partial<SeoFormState> }>('/admin/seo', {
         method: 'PUT',
         isAdmin: true,
-        body: JSON.stringify(seo),
+        body: JSON.stringify(cleanedSeo),
       });
+      if (res.data) {
+        setSeo((prev) => ({
+          ...prev,
+          ...res.data,
+          redirects: Array.isArray(res.data?.redirects) ? res.data.redirects : prev.redirects,
+        }));
+      } else {
+        setSeo(cleanedSeo);
+      }
       notifyStorefrontSettingsUpdated();
       showToast('SEO & analytics settings saved.', 'success');
     } catch (err) {
@@ -177,15 +197,33 @@ export function AdminSeoTab() {
             </div>
           </div>
 
-          <button
-            type="button"
-            disabled={saving}
-            onClick={handleSave}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#472807] hover:bg-[#7A2326] text-[#FFDEC1] px-5 py-2.5 text-xs sm:text-sm font-semibold tracking-wide transition disabled:opacity-50 self-start sm:self-auto"
-          >
-            <Save className="w-4 h-4" />
-            {saving ? 'Saving...' : 'Save SEO Settings'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <a
+              href="/sitemap.xml"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center rounded-full border border-[#E3BE9E] bg-[#FFF5EC] hover:bg-[#FFDEC1] text-[#472807] px-3.5 py-2 text-xs font-semibold transition"
+            >
+              View Sitemap
+            </a>
+            <a
+              href="/robots.txt"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center rounded-full border border-[#E3BE9E] bg-[#FFF5EC] hover:bg-[#FFDEC1] text-[#472807] px-3.5 py-2 text-xs font-semibold transition"
+            >
+              View Robots.txt
+            </a>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={handleSave}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#472807] hover:bg-[#7A2326] text-[#FFDEC1] px-5 py-2.5 text-xs sm:text-sm font-semibold tracking-wide transition disabled:opacity-50"
+            >
+              <Save className="w-4 h-4" />
+              {saving ? 'Saving...' : 'Save SEO Settings'}
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -223,7 +261,7 @@ export function AdminSeoTab() {
               type="text"
               value={seo.canonicalBaseUrl}
               onChange={(e) => setSeo({ ...seo, canonicalBaseUrl: e.target.value })}
-              placeholder="https://darkpower.in"
+              placeholder="https://www.darkpowerchocolate.com"
               className="w-full rounded-xl border border-[#E3BE9E] bg-[#FFF5EC]/60 px-3.5 py-2.5 text-sm text-[#472807] focus:outline-none focus:border-[#7A2326]"
             />
           </div>
@@ -382,7 +420,7 @@ export function AdminSeoTab() {
               URL Redirect Rules (301 / 302)
             </h3>
             <p className="text-xs text-[#946B4A] mt-0.5">
-              Forward old or promotional links to current Dark Power pages without losing search ranking.
+              Forward old or promotional links to current Dark Power pages without losing search ranking. Click &ldquo;Save SEO Settings&rdquo; above after editing rules to activate them.
             </p>
           </div>
         </div>

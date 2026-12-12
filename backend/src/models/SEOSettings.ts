@@ -56,7 +56,7 @@ const seoSettingsSchema = new Schema<ISEOSettings>(
         'natural dates chocolates',
       ],
     },
-    canonicalBaseUrl: { type: String, default: 'https://darkpower.in' },
+    canonicalBaseUrl: { type: String, default: 'https://www.darkpowerchocolate.com' },
     defaultOgImage: { type: String, default: '/images/hero/hero-dates-chocolate.jpg' },
     twitterHandle: { type: String, default: '@darkpower' },
     robotsAllowAll: { type: Boolean, default: true },

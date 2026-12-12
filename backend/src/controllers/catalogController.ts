@@ -507,6 +507,6 @@ export const getSitemapData = asyncHandler(async (_req: Request, res: Response) 
     return { products, categories, pages, seo };
   });
 
-  res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   res.json({ success: true, data });
 });

@@ -271,6 +271,24 @@ export function resolveProductFlavour(product: {
   return 'vanilla';
 }
 
+/** Resolves canonical origin from Admin SEO settings when valid, falling back to SITE_URL. */
+export function getCanonicalBaseUrl(configuredUrl?: string): string {
+  const raw = (configuredUrl || '').trim();
+  if (raw && !raw.includes('localhost')) {
+    const withProto = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+    try {
+      return new URL(withProto).origin;
+    } catch {
+      // fall through to SITE_URL
+    }
+  }
+  try {
+    return new URL(SITE_URL).origin;
+  } catch {
+    return 'https://www.darkpowerchocolate.com';
+  }
+}
+
 /** Resolves relative asset or page paths into an absolute public URL for sharing/OG tags. */
 export function toAbsolutePublicUrl(pathOrUrl?: string, baseUrl = SITE_URL): string {
   const raw = (pathOrUrl || '').trim();

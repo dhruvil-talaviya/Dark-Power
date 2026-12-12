@@ -2,29 +2,43 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import './globals.css';
-import { SITE_URL } from '@/lib/api';
-import { getStorefrontBootstrap } from '@/lib/bootstrap';
-import { SEOSettings } from '@/types';
+import { getCanonicalBaseUrl, toAbsolutePublicUrl } from '@/lib/api';
+import { getStorefrontBootstrap, StorefrontBootstrapData } from '@/lib/bootstrap';
 import { JsonLd } from '@/components/store/JsonLd';
+import { RouteAnalyticsTracker } from '@/components/store/RouteAnalyticsTracker';
 
-async function getGlobalSeo(): Promise<SEOSettings | null> {
-  const data = await getStorefrontBootstrap();
-  return data?.seo || null;
+async function getBootstrap(): Promise<StorefrontBootstrapData | null> {
+  return getStorefrontBootstrap();
+}
+
+function sanitizeTrackingId(raw?: string): string {
+  const val = (raw || '').trim();
+  if (!val || val.includes('XXXX') || val.includes('replace_with')) return '';
+  return /^[A-Za-z0-9_-]{3,48}$/.test(val) ? val : '';
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const seo = await getGlobalSeo();
+  const bootstrap = await getBootstrap();
+  const seo = bootstrap?.seo || null;
+  const baseUrl = getCanonicalBaseUrl(seo?.canonicalBaseUrl);
   const title =
-    seo?.homepageTitle ||
+    seo?.homepageTitle?.trim() ||
     'Dark Power | Dates Chocolate Online India — Vanilla, Mango & Rose';
   const description =
-    seo?.homepageDescription ||
+    seo?.homepageDescription?.trim() ||
     'Meet Dark Power—Belgian chocolate coated Royal Medjool dates in Vanilla, Mango, and Rose flavours with zero refined sugar delivered across All India.';
-  const gsc =
-    seo?.googleSearchConsoleVerification || process.env.NEXT_PUBLIC_GSC_VERIFICATION;
+  const gscRaw = (
+    seo?.googleSearchConsoleVerification ||
+    process.env.NEXT_PUBLIC_GSC_VERIFICATION ||
+    ''
+  ).trim();
+  const ogImg = toAbsolutePublicUrl(
+    seo?.defaultOgImage || '/images/hero/hero-dates-chocolate.jpg',
+    baseUrl
+  );
 
   return {
-    metadataBase: new URL(SITE_URL),
+    metadataBase: new URL(baseUrl),
     title: {
       default: title,
       template: seo?.siteTitleTemplate || '%s | Darkpower',
@@ -52,18 +66,19 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     openGraph: {
       type: 'website',
-      siteName: 'Darkpower',
+      siteName: bootstrap?.settings?.brandName || 'Dark Power',
+      url: baseUrl,
       title,
       description,
-      images: [seo?.defaultOgImage || '/images/hero/hero-dates-chocolate.jpg'],
+      images: [{ url: ogImg, alt: title }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [seo?.defaultOgImage || '/images/hero/hero-dates-chocolate.jpg'],
+      images: [ogImg],
     },
-    verification: gsc && !gsc.includes('replace_with') ? { google: gsc } : undefined,
+    verification: gscRaw && !gscRaw.includes('replace_with') ? { google: gscRaw } : undefined,
     robots:
       seo?.robotsAllowAll === false
         ? { index: false, follow: false }
@@ -76,14 +91,23 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const seo = await getGlobalSeo();
-  const ga4Id = seo?.googleAnalyticsId || process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID;
-  const gtmId = seo?.googleTagManagerId || process.env.NEXT_PUBLIC_GTM_ID;
-  const pixelId = seo?.metaPixelId || process.env.NEXT_PUBLIC_META_PIXEL_ID;
+  const bootstrap = await getBootstrap();
+  const seo = bootstrap?.seo || null;
+  const settings = bootstrap?.settings || null;
+  const baseUrl = getCanonicalBaseUrl(seo?.canonicalBaseUrl);
 
-  const hasValidGa4 = ga4Id && !ga4Id.includes('XXXX');
-  const hasValidGtm = gtmId && !gtmId.includes('XXXX');
-  const hasValidPixel = pixelId && !/^0+$/.test(pixelId);
+  const ga4Id = sanitizeTrackingId(
+    seo?.googleAnalyticsId || process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID
+  );
+  const gtmId = sanitizeTrackingId(
+    seo?.googleTagManagerId || process.env.NEXT_PUBLIC_GTM_ID
+  );
+  const rawPixel = (seo?.metaPixelId || process.env.NEXT_PUBLIC_META_PIXEL_ID || '').trim();
+  const pixelId = rawPixel && !/^0+$/.test(rawPixel) && /^[0-9]{5,24}$/.test(rawPixel) ? rawPixel : '';
+
+  const socialSameAs = Object.values(settings?.socialLinks || {})
+    .map((u) => (u || '').trim())
+    .filter((u) => /^https?:\/\//i.test(u));
 
   return (
     <html
@@ -92,18 +116,29 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-[#FFDEC1] text-[#472807] antialiased" suppressHydrationWarning>
+        {gtmId && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
+              height="0"
+              width="0"
+              style={{ display: 'none', visibility: 'hidden' }}
+            />
+          </noscript>
+        )}
+
         {seo?.enableOrganizationSchema !== false && (
           <JsonLd
             data={{
               '@context': 'https://schema.org',
               '@type': 'Organization',
-              name: 'Darkpower',
-              url: SITE_URL,
-              logo: `${SITE_URL}/brand/logo.svg`,
-              sameAs: ['https://instagram.com/darkpowerchocolates'],
+              name: settings?.brandName || 'Dark Power',
+              url: baseUrl,
+              logo: `${baseUrl}/brand/logo.svg`,
+              ...(socialSameAs.length > 0 ? { sameAs: socialSameAs } : {}),
               contactPoint: {
                 '@type': 'ContactPoint',
-                telephone: '+91-22-4890-2710',
+                telephone: settings?.contactPhone || '+91-22-4890-2710',
                 contactType: 'customer service',
                 areaServed: 'IN',
                 availableLanguage: 'English',
@@ -116,18 +151,18 @@ export default async function RootLayout({
             data={{
               '@context': 'https://schema.org',
               '@type': 'WebSite',
-              name: 'Darkpower',
-              url: SITE_URL,
+              name: settings?.brandName || 'Dark Power',
+              url: baseUrl,
               potentialAction: {
                 '@type': 'SearchAction',
-                target: `${SITE_URL}/products?search={search_term_string}`,
+                target: `${baseUrl}/products?search={search_term_string}`,
                 'query-input': 'required name=search_term_string',
               },
             }}
           />
         )}
 
-        {hasValidGa4 && (
+        {ga4Id && (
           <>
             <Script
               src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}
@@ -139,18 +174,19 @@ export default async function RootLayout({
           </>
         )}
 
-        {hasValidGtm && (
+        {gtmId && (
           <Script id="gtm-init" strategy="afterInteractive">
             {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`}
           </Script>
         )}
 
-        {hasValidPixel && (
+        {pixelId && (
           <Script id="meta-pixel-init" strategy="afterInteractive">
             {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window, document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init', '${pixelId}');fbq('track', 'PageView');`}
           </Script>
         )}
 
+        <RouteAnalyticsTracker ga4Id={ga4Id} gtmId={gtmId} pixelId={pixelId} />
         {children}
         <SpeedInsights />
       </body>
