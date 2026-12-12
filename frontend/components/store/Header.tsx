@@ -127,7 +127,7 @@ export function Header() {
           <div className="bg-[#7A2326] text-[#FFFDF9] text-[11px] sm:text-xs py-2 px-4 text-center tracking-wide">
             <span>
               {settings?.announcementBar?.text ||
-                'Complimentary Insulated Pan-India Delivery on Orders Above ₹1,499 • Use DARKPOWER10'}
+                'Free Chilled All-India Delivery on Orders Above ₹1,499 • Use DARKPOWER10'}
             </span>
             {settings?.announcementBar?.linkHref && (
               <Link
@@ -159,7 +159,7 @@ export function Header() {
               aria-label={`${settings?.brandName || 'Dark Power'} Home`}
             >
               <DarkPowerLogo size="sm" />
-              <span className="font-sans font-semibold text-[7px] sm:text-[9px] tracking-[0.11em] sm:tracking-[0.22em] text-[#946B4A] uppercase mt-1 leading-tight text-center">
+              <span className="font-sans font-semibold text-[8.5px] sm:text-[10px] tracking-[0.04em] sm:tracking-[0.06em] text-[#946B4A] mt-1 leading-tight text-center">
                 {settings?.slogan?.trim() || 'Luxury Chocolate Dates'}
               </span>
             </Link>
@@ -172,7 +172,7 @@ export function Header() {
                     key={item.href}
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
-                    className={`relative py-1.5 text-xs uppercase tracking-[0.16em] transition-colors whitespace-nowrap ${
+                    className={`relative py-1.5 text-sm tracking-[0.02em] transition-colors whitespace-nowrap ${
                       active
                         ? 'text-[#7A2326] font-semibold'
                         : 'text-[#472807]/70 hover:text-[#472807] font-medium'
@@ -315,7 +315,7 @@ export function Header() {
 
                 {!searchQuery.trim() ? (
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="text-[11px] uppercase tracking-[0.14em] text-[#946B4A] font-semibold mr-1">
+                    <span className="text-xs tracking-wide text-[#946B4A] font-semibold mr-1">
                       Popular:
                     </span>
                     {QUICK_SEARCH_TERMS.map((term) => (
@@ -435,7 +435,7 @@ export function Header() {
               <div className="flex items-center justify-between pb-4 border-b border-[#E3BE9E]">
                 <div className="inline-flex flex-col items-center">
                   <DarkPowerLogo size="sm" />
-                  <span className="font-sans font-semibold text-[7.5px] tracking-[0.14em] text-[#946B4A] uppercase mt-1 leading-snug text-center">
+                  <span className="font-sans font-semibold text-[8.5px] tracking-[0.05em] text-[#946B4A] mt-1 leading-snug text-center">
                     {settings?.slogan?.trim() || 'Luxury Chocolate Dates'}
                   </span>
                 </div>
@@ -462,7 +462,7 @@ export function Header() {
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
                       onClick={() => setMobileMenuOpen(false)}
-                      className={`py-3 px-3.5 text-sm uppercase tracking-[0.14em] transition-colors block ${
+                      className={`py-3 px-3.5 text-sm tracking-wide transition-colors block ${
                         hasBottomBorder ? 'border-b border-[#FFDEC1]' : ''
                       } ${
                         active

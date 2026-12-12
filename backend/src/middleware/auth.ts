@@ -129,7 +129,7 @@ export const requireCustomerAuth = async (req: Request, _res: Response, next: Ne
       return next(new AppError('Account not found', 401, 'UNAUTHORIZED'));
     }
     if (user.isBlocked) {
-      return next(new AppError('Your account has been suspended. Please contact concierge.', 403, 'ACCOUNT_BLOCKED'));
+      return next(new AppError('Your account has been suspended. Please contact support.', 403, 'ACCOUNT_BLOCKED'));
     }
     req.auth = payload;
     req.currentUser = { id: user.id, email: user.email, name: user.name };

@@ -5,9 +5,9 @@ import { EditorialCmsView, fetchCmsPage } from '@/components/store/EditorialCmsV
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Our Atelier Process | Darkpower Chocolates',
+  title: 'How We Make It | Dark Power Chocolates',
   description:
-    'Learn how Darkpower handcrafts, tempers, and ships chilled Vanilla, Mango, and Rose dates chocolates across India.',
+    'Learn how Dark Power handcrafts, tempers, and delivers chilled Vanilla, Mango, and Rose dates chocolates across All India.',
 };
 
 export default async function ProcessPage() {
@@ -15,9 +15,9 @@ export default async function ProcessPage() {
   return (
     <EditorialCmsView
       page={page}
-      fallbackTitle="Our Atelier Process"
-      fallbackSubtitle="Five artisanal stages from orchard harvest to chilled doorstep delivery."
-      fallbackContent="Hand-grading, flavor infusion (Vanilla, Mango, Rose), marble slab tempering, hand enrobing, and insulated cold-chain Pan-India dispatch."
+      fallbackTitle="How We Make It"
+      fallbackSubtitle="Five careful steps from selecting fresh dates to chilled All-India delivery."
+      fallbackContent="Hand-sorting, flavour filling (Vanilla, Mango, Rose), marble slab chocolate tempering, hand dipping, and chilled All-India delivery."
       fallbackImage="/images/story/cacao-craftsmanship.jpg"
     />
   );

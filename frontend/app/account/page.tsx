@@ -240,25 +240,25 @@ function AccountContent() {
   if (!allowAuth && !user) {
     return (
       <div className="luxury-container py-20 text-center space-y-5 max-w-lg mx-auto">
-        <p className="text-xs uppercase tracking-[0.25em] text-[#946B4A] font-semibold">
-          Dark Power Concierge
+        <p className="text-xs sm:text-sm tracking-wide text-[#946B4A] font-semibold">
+          Dark Power Account
         </p>
         <h1 className="font-serif text-3xl text-[#472807]">
           Customer Accounts Currently Disabled
         </h1>
         <p className="text-sm text-[#946B4A] leading-relaxed">
-          Customer sign-in and registration are currently managed by the store administrator. Browse our signature collection or reach out directly for orders.
+          Customer sign-in and registration are currently managed by the store administrator. Browse our products or reach out directly for orders.
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Link
             href="/products"
-            className="px-7 py-3 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs uppercase tracking-[0.18em] font-semibold"
+            className="px-7 py-3 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold"
           >
             Explore Products
           </Link>
           <Link
             href="/contact"
-            className="px-7 py-3 border border-[#7A2326] text-[#7A2326] rounded-full text-xs uppercase tracking-[0.18em] font-semibold"
+            className="px-7 py-3 border border-[#7A2326] text-[#7A2326] rounded-full text-xs sm:text-sm tracking-wide font-semibold"
           >
             Contact Us
           </Link>
@@ -279,7 +279,7 @@ function AccountContent() {
         )}
         <div className="max-w-md mx-auto bg-white border border-[#E3BE9E] p-8 space-y-6">
           <div className="text-center space-y-2">
-            <p className="text-xs uppercase tracking-[0.25em] text-[#946B4A]">Dark Power</p>
+            <p className="text-xs tracking-wide text-[#946B4A]">Dark Power</p>
             <h1 className="font-serif text-3xl text-[#472807]">
               {authMode === 'login'
                 ? 'Customer Sign In'
@@ -331,7 +331,7 @@ function AccountContent() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3.5 bg-[#472807] text-[#FFFDF9] text-xs uppercase tracking-[0.2em] hover:bg-[#946B4A]"
+              className="w-full py-3.5 bg-[#472807] text-[#FFFDF9] text-sm tracking-wide font-semibold hover:bg-[#946B4A]"
             >
               {submitting
                 ? 'Please wait...'
@@ -391,14 +391,14 @@ function AccountContent() {
     <div className="luxury-container py-12 space-y-8">
       <div className="border-b border-[#E3BE9E] pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.22em] text-[#946B4A]">Customer Concierge</p>
+          <p className="text-xs tracking-wide text-[#946B4A]">My Account</p>
           <h1 className="font-serif text-3xl text-[#472807]">Welcome, {user.name}</h1>
           <p className="text-xs text-[#946B4A] mt-1">{user.email}</p>
         </div>
         <button
           type="button"
           onClick={logout}
-          className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#E3BE9E] text-xs uppercase tracking-widest text-[#472807] hover:border-[#472807]"
+          className="inline-flex items-center gap-2 px-5 py-2.5 border border-[#E3BE9E] text-xs sm:text-sm tracking-wide text-[#472807] hover:border-[#472807]"
         >
           <LogOut className="w-4 h-4" /> Sign Out
         </button>
@@ -416,7 +416,7 @@ function AccountContent() {
             key={item.id}
             type="button"
             onClick={() => setTab(item.id as typeof tab)}
-            className={`inline-flex items-center gap-2 px-5 py-2.5 text-xs uppercase tracking-[0.16em] border ${
+            className={`inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm tracking-wide border ${
               tab === item.id
                 ? 'bg-[#472807] text-[#FFFDF9] border-[#472807]'
                 : 'bg-white text-[#472807] border-[#E3BE9E]'
@@ -435,7 +435,7 @@ function AccountContent() {
               <p className="font-serif text-xl text-[#472807]">No Orders Placed Yet</p>
               <Link
                 href="/products"
-                className="inline-block px-6 py-3 bg-[#472807] text-[#FFFDF9] text-xs uppercase tracking-[0.18em]"
+                className="inline-block px-6 py-3 bg-[#472807] text-[#FFFDF9] text-xs sm:text-sm tracking-wide font-semibold"
               >
                 Explore Chocolates
               </Link>
@@ -449,7 +449,7 @@ function AccountContent() {
                     <p className="text-xs text-[#946B4A]">
                       {new Date(ord.createdAt).toLocaleDateString('en-IN')} • Status:{' '}
                       <strong className="text-[#472807]">{ord.orderStatus}</strong> • Payment:{' '}
-                      <span className="uppercase">{ord.paymentStatus}</span>
+                      <span className="capitalize">{ord.paymentStatus}</span>
                     </p>
                   </div>
                   <p className="text-lg font-semibold text-[#472807]">
@@ -473,7 +473,7 @@ function AccountContent() {
                     href={`/track-order?orderNumber=${encodeURIComponent(
                       ord.orderNumber
                     )}&email=${encodeURIComponent(user.email)}`}
-                    className="px-4 py-2 bg-[#472807] text-[#FFFDF9] text-xs uppercase tracking-wider"
+                    className="px-4 py-2 bg-[#472807] text-[#FFFDF9] text-xs tracking-wide font-medium"
                   >
                     Track Shipment
                   </Link>
@@ -481,7 +481,7 @@ function AccountContent() {
                     href={`${API_BASE_URL}/account/orders/${ord._id}/invoice`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#472807] text-[#472807] text-xs uppercase tracking-wider"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#472807] text-[#472807] text-xs tracking-wide font-medium"
                   >
                     <Download className="w-3.5 h-3.5" /> Invoice PDF
                   </a>
@@ -489,7 +489,7 @@ function AccountContent() {
                     <button
                       type="button"
                       onClick={() => handleCancelOrder(ord._id)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 border border-red-700 text-red-700 text-xs uppercase tracking-wider"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 border border-red-700 text-red-700 text-xs tracking-wide font-medium"
                     >
                       <XCircle className="w-3.5 h-3.5" /> Cancel Order
                     </button>
@@ -498,7 +498,7 @@ function AccountContent() {
                     <button
                       type="button"
                       onClick={() => handleReturnOrder(ord._id)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#946B4A] text-[#946B4A] text-xs uppercase tracking-wider"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#946B4A] text-[#946B4A] text-xs tracking-wide font-medium"
                     >
                       <RotateCcw className="w-3.5 h-3.5" /> Request Return
                     </button>
@@ -517,7 +517,7 @@ function AccountContent() {
             <button
               type="button"
               onClick={() => setShowAddressForm((p) => !p)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#472807] text-[#FFFDF9] text-xs uppercase tracking-wider"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#472807] text-[#FFFDF9] text-xs sm:text-sm tracking-wide font-medium"
             >
               <Plus className="w-4 h-4" /> Add Address
             </button>
@@ -586,7 +586,7 @@ function AccountContent() {
               />
               <button
                 type="submit"
-                className="sm:col-span-2 py-3 bg-[#472807] text-[#FFFDF9] text-xs uppercase tracking-widest"
+                className="sm:col-span-2 py-3 bg-[#472807] text-[#FFFDF9] text-xs sm:text-sm tracking-wide font-semibold"
               >
                 Save Address
               </button>
@@ -602,7 +602,7 @@ function AccountContent() {
                 <div className="space-y-1 text-sm">
                   <p className="font-semibold text-[#472807]">
                     {addr.fullName}{' '}
-                    <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 bg-[#FFDEC1] ml-2">
+                    <span className="text-[11px] tracking-wide px-2 py-0.5 bg-[#FFDEC1] ml-2">
                       {addr.addressType}
                     </span>
                   </p>
@@ -651,7 +651,7 @@ function AccountContent() {
         >
           <h2 className="font-serif text-2xl text-[#472807]">Profile Preferences</h2>
           <div>
-            <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1">
+            <label className="text-xs tracking-wide text-[#946B4A] block mb-1">
               Full Name
             </label>
             <input
@@ -663,7 +663,7 @@ function AccountContent() {
             />
           </div>
           <div>
-            <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1">
+            <label className="text-xs tracking-wide text-[#946B4A] block mb-1">
               Mobile Number
             </label>
             <input
@@ -675,7 +675,7 @@ function AccountContent() {
           </div>
           <button
             type="submit"
-            className="px-7 py-3 bg-[#472807] text-[#FFFDF9] text-xs uppercase tracking-widest"
+            className="px-7 py-3 bg-[#472807] text-[#FFFDF9] text-xs sm:text-sm tracking-wide font-semibold"
           >
             Save Profile
           </button>

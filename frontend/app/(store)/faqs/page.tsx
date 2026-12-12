@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Frequently Asked Questions | Dark Power',
   description:
-    'Answers on ingredients, shelf life, chilled Pan-India shipping, and luxury corporate chocolate gifting.',
+    'Answers on ingredients, shelf life, chilled All-India delivery, and corporate or festive chocolate gifting.',
 };
 
 export default async function FaqsPage() {
@@ -29,7 +29,7 @@ export default async function FaqsPage() {
   return (
     <div className="luxury-container py-14 max-w-3xl space-y-10">
       <div className="text-center space-y-3 border-b border-[#E3BE9E] pb-8">
-        <p className="text-xs uppercase tracking-[0.25em] text-[#946B4A]">Care & Concierge</p>
+        <p className="text-xs sm:text-sm tracking-wide text-[#946B4A]">Care &amp; Support</p>
         <h1 className="font-serif text-4xl text-[#472807]">Frequently Asked Questions</h1>
       </div>
 

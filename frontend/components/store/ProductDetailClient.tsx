@@ -88,23 +88,23 @@ export function ProductDetailFallbackLoader({ slug }: { slug: string }) {
   if (notFoundState) {
     return (
       <div className="luxury-container py-20 text-center space-y-5">
-        <p className="text-xs uppercase tracking-[0.28em] text-[#946B4A] font-semibold">
+        <p className="text-xs tracking-wide text-[#946B4A] font-semibold">
           404 — Dark Power
         </p>
         <h1 className="font-serif text-4xl text-[#472807]">Flavour Not Found</h1>
         <p className="text-sm text-[#946B4A] max-w-md mx-auto">
-          The creation or tasting box you are looking for may have moved or is currently unavailable.
+          The product or gift box you are looking for may have moved or is currently unavailable.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Link
             href="/"
-            className="px-6 py-2.5 bg-[#472807] text-[#FFFDF9] rounded-full text-xs uppercase tracking-[0.16em] font-semibold"
+            className="px-6 py-2.5 bg-[#472807] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold"
           >
             Return Home
           </Link>
           <Link
             href="/products"
-            className="px-6 py-2.5 border border-[#472807] text-[#472807] rounded-full text-xs uppercase tracking-[0.16em] font-semibold"
+            className="px-6 py-2.5 border border-[#472807] text-[#472807] rounded-full text-xs sm:text-sm tracking-wide font-semibold"
           >
             Browse Products
           </Link>
@@ -121,7 +121,7 @@ export function ProductDetailFallbackLoader({ slug }: { slug: string }) {
         <button
           type="button"
           onClick={() => void load()}
-          className="px-6 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs font-semibold uppercase tracking-wider"
+          className="px-6 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm font-semibold tracking-wide"
         >
           Retry
         </button>
@@ -351,7 +351,7 @@ export function ProductDetailClient({
           <div className="space-y-3 border-b border-[#E3BE9E] pb-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span
-                className={`px-3.5 py-1 rounded-full text-[11px] uppercase tracking-[0.18em] font-semibold ${fTheme.pill}`}
+                className={`px-3.5 py-1 rounded-full text-xs tracking-wide font-semibold ${fTheme.pill}`}
               >
                 {fTheme.label}
               </span>
@@ -375,7 +375,7 @@ export function ProductDetailClient({
                   <span className="text-base text-[#946B4A]/60 line-through">
                     {formatINR(price)}
                   </span>
-                  <span className="text-xs uppercase tracking-wider px-3 py-0.5 rounded-full bg-[#946B4A]/25 text-[#472807] font-medium">
+                  <span className="text-xs tracking-wide px-3 py-0.5 rounded-full bg-[#946B4A]/25 text-[#472807] font-medium">
                     Save {Math.round(((price - effectivePrice) / price) * 100)}%
                   </span>
                 </>
@@ -408,19 +408,19 @@ export function ProductDetailClient({
 
           <div className="grid grid-cols-3 gap-2.5 border-y border-[#3B2118]/15 py-4 text-center">
             <div className="border-r border-[#3B2118]/10 px-2.5">
-              <p className="text-[10px] uppercase tracking-wider text-[#946B4A]">Date Variety</p>
+              <p className="text-[11px] tracking-wide text-[#946B4A]">Date Variety</p>
               <p className="text-xs font-semibold text-[#472807] mt-0.5">
                 {product.dateVariety || 'Royal Medjool'}
               </p>
             </div>
             <div className="border-r border-[#3B2118]/10 px-2.5">
-              <p className="text-[10px] uppercase tracking-wider text-[#946B4A]">Chocolate Base</p>
+              <p className="text-[11px] tracking-wide text-[#946B4A]">Chocolate Base</p>
               <p className="text-xs font-semibold text-[#472807] capitalize mt-0.5">
                 {product.chocolateType} {product.cacaoPercentage ? `(${product.cacaoPercentage}%)` : ''}
               </p>
             </div>
             <div className="px-2.5">
-              <p className="text-[10px] uppercase tracking-wider text-[#946B4A]">Best Before</p>
+              <p className="text-[11px] tracking-wide text-[#946B4A]">Best Before</p>
               <p className="text-xs font-semibold text-[#472807] mt-0.5">
                 {product.shelfLifeDays || 45} Days
               </p>
@@ -430,7 +430,7 @@ export function ProductDetailClient({
           {/* Weight / Box Size Selector */}
           {product.variants?.length > 0 && (
             <div className="space-y-2.5">
-              <label className="text-xs uppercase tracking-[0.18em] text-[#472807] font-semibold block">
+              <label className="text-xs sm:text-sm tracking-wide text-[#472807] font-semibold block">
                 Available Packaging Sizes
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -473,8 +473,8 @@ export function ProductDetailClient({
           {allowCart ? (
             <>
               <div>
-                <label className="text-xs uppercase tracking-[0.16em] text-[#946B4A] block mb-1.5">
-                  Complimentary Gift Card Message (Optional)
+                <label className="text-xs tracking-wide text-[#946B4A] block mb-1.5">
+                  Free Gift Card Message (Optional)
                 </label>
                 <input
                   type="text"
@@ -662,14 +662,14 @@ export function ProductDetailClient({
             </h2>
             <Link
               href={`/feedback?productId=${product._id}`}
-              className="text-xs uppercase tracking-[0.16em] font-semibold text-[#7A2326] underline underline-offset-4 hover:text-[#472807]"
+              className="text-xs tracking-wide font-semibold text-[#7A2326] underline underline-offset-4 hover:text-[#472807]"
             >
               See All Customer Feedback
             </Link>
           </div>
           {reviews.length === 0 ? (
             <p className="text-sm text-[#946B4A]">
-              Be the first connoisseur to share your impressions of {product.name}.
+              Be the first to share your review of {product.name}.
             </p>
           ) : (
             <div className="space-y-4">
@@ -682,7 +682,7 @@ export function ProductDetailClient({
                       ))}
                     </div>
                     {rev.isVerifiedPurchase && (
-                      <span className="text-[10px] uppercase tracking-widest text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                      <span className="text-[11px] tracking-wide text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full">
                         Verified Purchase
                       </span>
                     )}
@@ -706,7 +706,7 @@ export function ProductDetailClient({
             className="p-6 sm:p-7 bg-[#FFFDF9] border border-[#E3BE9E] rounded-2xl space-y-4"
           >
             <div>
-              <p className="text-[11px] uppercase tracking-[0.2em] text-[#7A2326] font-semibold">
+              <p className="text-xs tracking-wide text-[#7A2326] font-semibold">
                 Product Feedback
               </p>
               <h3 className="font-serif text-2xl text-[#472807] mt-1">
@@ -715,7 +715,7 @@ export function ProductDetailClient({
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1 font-semibold">
+                <label className="text-xs tracking-wide text-[#946B4A] block mb-1 font-semibold">
                   Your Name *
                 </label>
                 <input
@@ -730,7 +730,7 @@ export function ProductDetailClient({
                 />
               </div>
               <div>
-                <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1 font-semibold">
+                <label className="text-xs tracking-wide text-[#946B4A] block mb-1 font-semibold">
                   City (Optional)
                 </label>
                 <input
@@ -743,7 +743,7 @@ export function ProductDetailClient({
               </div>
             </div>
             <div>
-              <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1 font-semibold">
+              <label className="text-xs tracking-wide text-[#946B4A] block mb-1 font-semibold">
                 Rating *
               </label>
               <LuxurySelect
@@ -761,7 +761,7 @@ export function ProductDetailClient({
               />
             </div>
             <div>
-              <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1 font-semibold">
+              <label className="text-xs tracking-wide text-[#946B4A] block mb-1 font-semibold">
                 Headline *
               </label>
               <input
@@ -775,7 +775,7 @@ export function ProductDetailClient({
               />
             </div>
             <div>
-              <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1 font-semibold">
+              <label className="text-xs tracking-wide text-[#946B4A] block mb-1 font-semibold">
                 Your Review *
               </label>
               <textarea

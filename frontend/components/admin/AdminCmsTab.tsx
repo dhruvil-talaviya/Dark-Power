@@ -98,19 +98,19 @@ const HOMEPAGE_SECTION_META: Array<{
   },
   {
     key: 'showInstagramGallery',
-    label: 'Atelier Visual Gallery',
+    label: 'Brand Photo Gallery',
     desc: '4-photo square showcase linking to Instagram',
     icon: Instagram,
   },
   {
     key: 'showNewsletter',
     label: 'Newsletter Sign-Up Box',
-    desc: 'Email signup box for tasting releases',
+    desc: 'Email signup box for new batch updates',
     icon: Mail,
   },
   {
     key: 'showContactCta',
-    label: 'Concierge Contact Box',
+    label: 'Support & Bulk Gifting Box',
     desc: 'Direct event / bulk inquiry button to /contact',
     icon: PhoneCall,
   },
@@ -180,7 +180,7 @@ export function AdminCmsTab() {
                     },
                     {
                       imageUrl: '/images/hero/hero-royal-gifting.jpg',
-                      caption: 'Bespoke Gifting & Presentation Boxes',
+                      caption: 'Custom Gift Boxes & Hampers',
                     },
                   ],
           },
@@ -517,7 +517,7 @@ export function AdminCmsTab() {
                       announcementBar: { ...settings.announcementBar, text: e.target.value },
                     })
                   }
-                  placeholder="Complimentary Insulated Pan-India Delivery..."
+                  placeholder="Free Chilled All-India Delivery..."
                   className="w-full px-3.5 py-2.5 bg-[#FFDEC1]/25 border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
                 />
               </div>
@@ -641,7 +641,7 @@ export function AdminCmsTab() {
                       },
                     })
                   }
-                  placeholder="Write your atelier story paragraph..."
+                  placeholder="Write your brand story paragraph..."
                   helperText="Shown in the Our Brand Story section on the homepage."
                 />
               </div>

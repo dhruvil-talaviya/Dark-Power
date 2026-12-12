@@ -388,8 +388,8 @@ export const subscribeNewsletter = asyncHandler(async (req: Request, res: Respon
   );
   await notificationService.sendEmail(
     email,
-    'Welcome to the Dark Power Atelier List',
-    'Thank you for joining Dark Power. Enjoy priority updates on fresh batches of Mango, Vanilla, and Rose Chocolate Dates.'
+    'Welcome to Dark Power Updates',
+    'Thank you for joining Dark Power. Enjoy early updates on fresh batches of Mango, Vanilla, and Rose Chocolate Dates.'
   );
   res.status(201).json({ success: true, message: 'Thank you for subscribing to Dark Power.' });
 });
@@ -404,7 +404,7 @@ export const submitContactInquiry = asyncHandler(async (req: Request, res: Respo
   };
   await notificationService.notifyAdminAlert(
     'contact_inquiry',
-    `New Concierge Inquiry: ${subject || 'General'}`,
+    `New Customer Inquiry: ${subject || 'General'}`,
     `From ${name} (${email}, ${phone}): ${message}`,
     {
       name,
@@ -416,7 +416,7 @@ export const submitContactInquiry = asyncHandler(async (req: Request, res: Respo
   );
   res.status(201).json({
     success: true,
-    message: 'Your message has been received by our concierge. We will respond within 1 business day.',
+    message: 'Your message has been received by our support team. We will respond within 1 business day.',
   });
 });
 

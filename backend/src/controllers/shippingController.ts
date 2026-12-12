@@ -293,11 +293,11 @@ export const getSandboxShippingDocument = asyncHandler(async (req: Request, res:
       <head><title>Dark Power ${docType.toUpperCase()}</title></head>
       <body style="font-family:Inter,Arial,sans-serif;padding:32px;background:#FFF8EE;color:#351B16;">
         <div style="max-width:560px;margin:0 auto;background:#fff;border:2px solid #351B16;padding:24px;">
-          <h1 style="margin:0 0 8px;">MAISON TAMRA — ${docType.toUpperCase()}</h1>
+          <h1 style="margin:0 0 8px;">DARK POWER — ${docType.toUpperCase()}</h1>
           <p style="margin:0 0 16px;color:#5B352B;">Shiprocket Sandbox Logistics Document</p>
           <p><strong>Shipment ID(s):</strong> ${ids}</p>
-          <p><strong>Pickup Origin:</strong> Fort Heritage Atelier, Mumbai 400001</p>
-          <p><strong>Handling Instruction:</strong> Perishable Luxury Confectionery — Keep Cool (16°C–20°C)</p>
+          <p><strong>Pickup Origin:</strong> Fort, Mumbai 400001</p>
+          <p><strong>Handling Instruction:</strong> Fresh Chocolate Dates — Keep Cool (16°C–20°C)</p>
         </div>
       </body>
     </html>

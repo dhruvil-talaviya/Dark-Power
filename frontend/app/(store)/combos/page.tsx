@@ -60,17 +60,9 @@ function CombosContent() {
       {/* Editorial Hero Header */}
       <div className="grid gap-8 border-b border-[#3B2118]/20 pb-8 sm:gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
         <div>
-          <p className="atelier-eyebrow mb-3 inline-flex items-center gap-1.5">
-            <Gift className="w-3.5 h-3.5 text-[#7A2326]" />
-            Curated Tasting &amp; Gifting Assortments
-          </p>
           <h1 className="max-w-2xl font-serif text-5xl leading-[0.95] text-[#29150F] sm:text-6xl">
             Dark Power Combos
           </h1>
-          <p className="mt-4 max-w-xl text-sm leading-6 text-[#B87942]">
-            Experience Alphonso Mango, Madagascar Vanilla, and Damask Rose Chocolate Dates curated
-            together for effortless gifting, family tables, and corporate hampers.
-          </p>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
@@ -128,7 +120,7 @@ function CombosContent() {
 
         <Link
           href="/contact"
-          className="text-xs uppercase tracking-[0.16em] font-semibold text-[#7A2326] hover:text-[#472807] inline-flex items-center gap-1.5"
+          className="text-xs sm:text-sm tracking-wide font-semibold text-[#7A2326] hover:text-[#472807] inline-flex items-center gap-1.5"
         >
           Custom Corporate Gifting <ArrowRight className="w-3.5 h-3.5" />
         </Link>
@@ -163,21 +155,21 @@ function CombosContent() {
           <h2 className="font-serif text-2xl text-[#472807]">No Matching Combo Boxes</h2>
           <p className="text-sm text-[#946B4A] max-w-md mx-auto">
             Explore our complete range of Mango, Vanilla, and Rose Chocolate Dates or reach out to
-            our concierge for custom assorted hampers.
+            our team for custom combo hampers.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             {search ? (
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="px-6 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs font-semibold uppercase tracking-wider"
+                className="px-6 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm font-semibold tracking-wide"
               >
                 Show All Combos
               </button>
             ) : null}
             <Link
               href="/products"
-              className="px-6 py-2.5 border border-[#472807] text-[#472807] rounded-full text-xs font-semibold uppercase tracking-wider hover:bg-[#472807] hover:text-[#FFFDF9] transition-colors"
+              className="px-6 py-2.5 border border-[#472807] text-[#472807] rounded-full text-xs sm:text-sm font-semibold tracking-wide hover:bg-[#472807] hover:text-[#FFFDF9] transition-colors"
             >
               Browse All Products
             </Link>
@@ -190,28 +182,6 @@ function CombosContent() {
           ))}
         </div>
       )}
-
-      {/* Bespoke Gifting Callout */}
-      <div className="rounded-3xl border border-[#E3BE9E] bg-[#FFFDF9] p-6 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-1.5 max-w-xl">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-[#946B4A] font-semibold">
-            Wedding, Festive &amp; Corporate Hampers
-          </p>
-          <h2 className="font-serif text-2xl sm:text-3xl text-[#472807]">
-            Need Custom Assorted Quantities?
-          </h2>
-          <p className="text-xs sm:text-sm text-[#946B4A] leading-relaxed">
-            Our Mumbai chocolatier team curates personalized ribbon-tied boxes combining Mango,
-            Vanilla, and Rose flavours with chilled pan-India delivery.
-          </p>
-        </div>
-        <Link
-          href="/contact"
-          className="px-6 py-3 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs uppercase tracking-[0.16em] font-semibold hover:bg-[#472807] transition-colors shrink-0 inline-flex items-center justify-center gap-2"
-        >
-          Enquire for Custom Combos <ArrowRight className="w-4 h-4" />
-        </Link>
-      </div>
     </div>
   );
 }

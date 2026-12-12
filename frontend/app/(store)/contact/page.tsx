@@ -10,9 +10,9 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const INDIAN_MOBILE_PATTERN = /^[6-9]\d{9}$/;
 
 const DEFAULT_INQUIRY_SUBJECTS = [
-  'Order & Delivery Concierge',
-  'Vanilla / Mango / Rose Tasting Inquiry',
-  'Bulk Tasting Orders',
+  'Order & Delivery Support',
+  'Vanilla / Mango / Rose Flavour Inquiry',
+  'Bulk Orders',
   'Corporate & Festive Gifting',
   'Press & Media',
 ];
@@ -79,7 +79,7 @@ export default function ContactPage() {
       setEmail('');
       setPhone('');
       setMessage('');
-      showToast('Your message has been received by our concierge');
+      showToast('Your message has been received by our team');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Unable to send inquiry', 'error');
     } finally {
@@ -90,11 +90,11 @@ export default function ContactPage() {
   return (
     <div className="luxury-container py-8 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8 lg:gap-12">
       <div className="lg:col-span-5 space-y-5 sm:space-y-6">
-        <p className="text-xs uppercase tracking-[0.25em] text-[#946B4A] font-semibold">Concierge</p>
+        <p className="text-xs sm:text-sm tracking-wide text-[#946B4A] font-semibold">Customer Support</p>
         <h1 className="font-serif text-3xl sm:text-4xl text-[#472807]">Connect With Dark Power</h1>
         <p className="text-sm text-[#946B4A] leading-relaxed">
-          For flavor inquiries, chilled pan-India delivery updates, or order assistance, our atelier
-          concierge responds within one business day.
+          For flavour questions, chilled All-India delivery updates, or order help, our support team
+          responds within one business day.
         </p>
 
         <div className="space-y-4 pt-4 text-sm text-[#472807]">
@@ -102,7 +102,7 @@ export default function ContactPage() {
             <MapPin className="w-4 h-4 text-[#946B4A] mt-1 shrink-0" />
             <span>
               {settings?.atelierAddress ||
-                'Atelier 14, Kala Ghoda Heritage Precinct, Fort, Mumbai 400001'}
+                'Fort, Mumbai 400001, Maharashtra'}
             </span>
           </p>
           <p className="flex items-center gap-3">

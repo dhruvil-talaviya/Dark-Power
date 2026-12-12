@@ -61,7 +61,7 @@ const COLLECTION_IDENTITIES = [
     title: 'Rose Chocolate Dates',
     eyebrow: 'Collection III • Damask Rose',
     description:
-      'Delicate Damask rose petals and roasted pistachios folded into whole Medjool dates and finished in rose-ivory couverture inside a dusty pink & rose gold box.',
+      'Delicate Damask rose petals and roasted pistachios folded into whole Medjool dates and coated in rose-ivory chocolate inside a dusty pink & rose gold box.',
     image: '/images/products/darkpower-rose-box.jpg',
     accentBg: 'bg-[#FF8AA2]/20',
     accentBorder: 'border-[#FF8AA2]/70',
@@ -75,8 +75,8 @@ const TASTING_LOOKBOOK = [
     key: 'mango',
     shortLabel: 'Mango',
     label: 'Alphonso Mango',
-    chapter: 'Expression I • Ratnagiri Harvest',
-    headline: 'Alphonso Mango & Dark Couverture',
+    chapter: 'Flavour I • Ratnagiri Harvest',
+    headline: 'Alphonso Mango & Dark Chocolate',
     productSlug: 'mango-chocolate-dates',
     image: '/images/products/darkpower-mango.jpg',
     description:
@@ -92,14 +92,14 @@ const TASTING_LOOKBOOK = [
     key: 'vanilla',
     shortLabel: 'Vanilla',
     label: 'Ivory Vanilla',
-    chapter: 'Expression II • Madagascar Bourbon',
+    chapter: 'Flavour II • Madagascar Bourbon',
     headline: 'Vanilla Bean & Roasted Almond Praline',
     productSlug: 'vanilla-chocolate-dates',
     image: '/images/products/darkpower-vanilla.jpg',
     description:
       'Fragrant Madagascar vanilla bean cream and slow-roasted almond praline tucked inside tender Medjool dates, cloaked in smooth chocolate.',
     specs: [
-      { label: 'Outer Shell', value: 'Velvet couverture with signature ivory drizzle' },
+      { label: 'Outer Shell', value: 'Silky chocolate with signature white drizzle' },
       { label: 'Fruit Heart', value: 'Whole hand-pitted Royal Medjool date' },
       { label: 'Signature Filling', value: 'Vanilla bean cremeux & crushed roasted almonds' },
       { label: 'Serving & Boxes', value: 'Pair with espresso • 180g, 360g & 720g' },
@@ -109,14 +109,14 @@ const TASTING_LOOKBOOK = [
     key: 'rose',
     shortLabel: 'Rose',
     label: 'Damask Rose',
-    chapter: 'Expression III • Kannauj Floral',
+    chapter: 'Flavour III • Kannauj Floral',
     headline: 'Damask Rose & Green Pistachio',
     productSlug: 'rose-chocolate-dates',
     image: '/images/products/rose-pistachio-dates.jpg',
     description:
       'Aromatic Damask rose ganache and crisp roasted pistachios wrapped in plump Medjool dates and crowned with dried rose petals.',
     specs: [
-      { label: 'Outer Shell', value: 'Silky couverture dusted with crimson rose petals' },
+      { label: 'Outer Shell', value: 'Silky chocolate topped with crimson rose petals' },
       { label: 'Fruit Heart', value: 'Whole hand-pitted Royal Medjool date' },
       { label: 'Signature Filling', value: 'Kannauj rose cream & roasted green pistachios' },
       { label: 'Serving & Boxes', value: 'Festive & hospitality gifting • 180g, 360g & 720g' },
@@ -182,7 +182,7 @@ export function HomeClient({
   const heroBanner = banners.find((b) => b.placement === 'hero') || {
     title: 'Luxury Chocolate Dates, Perfected in Three Signature Flavours.',
     subtitle:
-      'Discover Dark Power—hand-pitted Royal Medjool dates wrapped in velvet couverture across Mango, Vanilla, and Rose. Crafted for refined indulgence and thoughtful gifting across India.',
+      'Discover Dark Power—hand-pitted Royal Medjool dates coated in rich chocolate across Mango, Vanilla, and Rose. Crafted for everyday enjoyment and thoughtful gifting across All India.',
     ctaLabel: 'Explore Products',
     ctaHref: '/products',
     secondaryCtaLabel: 'Our Story',
@@ -227,7 +227,7 @@ export function HomeClient({
     },
     {
       imageUrl: '/images/hero/hero-royal-gifting.jpg',
-      caption: 'Bespoke Gifting & Presentation Boxes',
+      caption: 'Custom Gift Boxes & Hampers',
     },
   ];
 
@@ -371,7 +371,7 @@ export function HomeClient({
       <section className="bg-[#FFFDF9] border-b border-[#E3BE9E]">
         <div className="luxury-container py-7 sm:py-12 lg:py-14">
           <div className="max-w-4xl mx-auto text-center space-y-4 sm:space-y-6">
-            <p className="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-[#946B4A] font-semibold">
+            <p className="text-xs sm:text-sm tracking-wide text-[#946B4A] font-semibold">
               About Dark Power Chocolates
             </p>
             <h1 className="font-serif text-[26px] sm:text-5xl lg:text-[54px] leading-[1.15] sm:leading-[1.1] text-[#472807]">
@@ -397,15 +397,15 @@ export function HomeClient({
         <section id="collections" className="py-8 sm:py-14 bg-[#FFDEC1]">
           <div className="luxury-container space-y-6 sm:space-y-9">
             <div className="text-center max-w-2xl mx-auto space-y-2">
-              <p className="text-[11px] sm:text-xs uppercase tracking-[0.24em] text-[#946B4A] font-semibold">
+              <p className="text-xs sm:text-sm tracking-wide text-[#946B4A] font-semibold">
                 Three Signature Flavour Collections
               </p>
               <h2 className="font-serif text-2xl sm:text-4xl text-[#472807]">
                 Mango, Vanilla &amp; Rose
               </h2>
               <p className="text-xs sm:text-base text-[#946B4A]">
-                Each collection carries its own visual identity, bespoke packaging palette, and
-                calibrated balance of date and couverture.
+                Each flavour comes in its own signature gift box with a balanced blend of soft
+                Medjool dates and rich chocolate.
               </p>
             </div>
 
@@ -452,7 +452,7 @@ export function HomeClient({
                         className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                       <span
-                        className={`absolute top-2 left-2 sm:top-3.5 sm:left-3.5 text-[9px] sm:text-[10px] uppercase tracking-[0.14em] font-semibold px-2 py-0.5 sm:px-3 sm:py-1 rounded-full ${col.accentTag}`}
+                        className={`absolute top-2 left-2 sm:top-3.5 sm:left-3.5 text-[10px] sm:text-xs capitalize tracking-wide font-semibold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full ${col.accentTag}`}
                       >
                         {col.slug}
                       </span>
@@ -465,7 +465,7 @@ export function HomeClient({
 
                     <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between gap-2.5 sm:gap-4">
                       <div className="space-y-1 sm:space-y-2">
-                        <p className="text-[9px] sm:text-[11px] uppercase tracking-[0.14em] text-[#946B4A] font-medium truncate">
+                        <p className="text-[10px] sm:text-xs tracking-wide text-[#946B4A] font-medium truncate">
                           Royal Medjool
                         </p>
                         <Link href={`/products/${col.productSlug}`} className="block">
@@ -558,14 +558,14 @@ export function HomeClient({
           <div className="luxury-container py-8 sm:py-14 space-y-6 sm:space-y-10">
             {/* Editorial Header + Clean Single-Row Underline Tabs (Zero Wrapping on Mobile) */}
             <div className="text-center max-w-2xl mx-auto space-y-3">
-              <p className="text-[11px] uppercase tracking-[0.26em] text-[#946B4A] font-semibold">
-                The Tasting Lookbook
+              <p className="text-xs tracking-wide text-[#946B4A] font-semibold">
+                Flavour Tasting Guide
               </p>
               <h2 className="font-serif text-3xl sm:text-4xl text-[#472807]">
                 Crafted Layer by Layer
               </h2>
               <p className="text-xs sm:text-base text-[#946B4A]">
-                Select a signature flavour to inspect its chocolatier composition.
+                Select a flavour to explore its ingredients and chocolate layers.
               </p>
 
               <div className="pt-3 border-b border-[#E3BE9E] flex items-center justify-center gap-6 sm:gap-12">
@@ -627,7 +627,7 @@ export function HomeClient({
                 {/* Bespoke Chocolatier Specification Panel */}
                 <div className="lg:col-span-6 p-6 sm:p-10 lg:p-12 flex flex-col justify-center space-y-6">
                   <div className="space-y-2.5">
-                    <p className="text-[11px] uppercase tracking-[0.22em] text-[#946B4A] font-semibold">
+                    <p className="text-xs tracking-wide text-[#946B4A] font-semibold">
                       {activeTaste.chapter}
                     </p>
                     <h3 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#472807] leading-tight">
@@ -674,7 +674,7 @@ export function HomeClient({
               <div className="relative aspect-[16/10] sm:aspect-[4/3] rounded-2xl overflow-hidden border border-[#E3BE9E]">
                 <Image
                   src="/images/story/cacao-craftsmanship.jpg"
-                  alt="Dark Power chocolatiers tempering couverture"
+                  alt="Dark Power chocolatiers tempering chocolate"
                   fill
                   sizes="(max-width: 1024px) 100vw, 42vw"
                   className="object-cover object-center"
@@ -682,12 +682,12 @@ export function HomeClient({
               </div>
             </div>
             <div className="lg:col-span-7 space-y-4">
-              <p className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#946B4A] font-semibold">
+              <p className="text-xs sm:text-sm tracking-wide text-[#946B4A] font-semibold">
                 Our Story
               </p>
               <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#472807] leading-tight">
                 {editorial.brandStoryHeading ||
-                  'An Atelier Devoted to Chocolate-Coated Dates'}
+                  'Dedicated to Crafting Chocolate-Coated Dates'}
               </h2>
               <p className="text-xs sm:text-base text-[#472807]/80 leading-relaxed max-w-2xl line-clamp-3">
                 {editorial.brandStoryBody ||
@@ -698,10 +698,10 @@ export function HomeClient({
                   Hand-Pitted Royal Medjool
                 </span>
                 <span className="px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#E3BE9E]">
-                  Small-Batch Couverture
+                  Small-Batch Pure Chocolate
                 </span>
                 <span className="px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#E3BE9E]">
-                  Chilled Pan-India Dispatch
+                  Chilled All-India Delivery
                 </span>
               </div>
               <div className="pt-2">
@@ -756,9 +756,9 @@ export function HomeClient({
             >
               <div className="luxury-container mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1.5">
-                  <p className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#946B4A] font-semibold flex items-center gap-2">
+                  <p className="text-xs sm:text-sm tracking-wide text-[#946B4A] font-semibold flex items-center gap-2">
                     <MessageSquareQuote className="w-4 h-4 text-[#7A2326]" />
-                    Client Impressions
+                    Customer Reviews
                   </p>
                   <h2 className="font-serif text-2xl sm:text-4xl text-[#472807]">
                     Loved by Dark Power Customers
@@ -851,14 +851,14 @@ export function HomeClient({
           <div className="luxury-container">
             <div className="bg-[#7A2326] text-[#FFFDF9] rounded-2xl sm:rounded-3xl p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
               <div className="space-y-1.5">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-[#FF8AA2] font-semibold flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5" /> Concierge &amp; Bulk Gifting
+                <p className="text-xs tracking-wide text-[#FF8AA2] font-semibold flex items-center gap-1.5">
+                  <Mail className="w-3.5 h-3.5" /> Custom &amp; Bulk Gifting
                 </p>
                 <h2 className="font-serif text-xl sm:text-3xl text-[#FFFDF9]">
-                  Planning Bespoke Event or Festive Boxes?
+                  Planning Wedding, Festive or Corporate Gift Boxes?
                 </h2>
                 <p className="text-xs sm:text-sm text-[#FFDEC1]/85 max-w-xl">
-                  Connect with our team for custom presentation hampers and chilled pan-India delivery.
+                  Connect with our team for custom gift hampers and chilled All-India delivery.
                 </p>
               </div>
               <AnimatedLuxuryButton

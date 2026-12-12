@@ -100,7 +100,7 @@ export function LuxurySelect({
                   <span className="truncate">{opt.label}</span>
                   <span className="flex items-center gap-2 shrink-0">
                     {opt.badge && (
-                      <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FF8AA2]/25 text-[#472807]">
+                      <span className="text-[11px] capitalize tracking-wide px-2 py-0.5 rounded-full bg-[#FF8AA2]/25 text-[#472807]">
                         {opt.badge}
                       </span>
                     )}

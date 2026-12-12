@@ -42,7 +42,7 @@ const seoSettingsSchema = new Schema<ISEOSettings>(
     homepageDescription: {
       type: String,
       default:
-        'Discover Dark Power Belgian chocolate enrobed Royal Medjool dates in Vanilla, Mango, and Rose flavors. Zero refined sugar, delivered chilled across India.',
+        'Discover Dark Power Belgian chocolate coated Royal Medjool dates in Vanilla, Mango, and Rose flavours. Zero refined sugar, delivered chilled across All India.',
     },
     homepageKeywords: {
       type: [String],

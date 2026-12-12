@@ -46,7 +46,7 @@ export function EditorialCmsView({
   return (
     <div className="luxury-container min-w-0 max-w-5xl space-y-10 overflow-hidden py-12 sm:py-20">
       <div className="grid gap-6 border-b border-[#3B2118]/20 pb-10 lg:grid-cols-[0.8fr_1.5fr] lg:items-end">
-        <p className="atelier-eyebrow">Dark Power / Atelier journal</p>
+        <p className="atelier-eyebrow">Dark Power</p>
         <div className="space-y-4">
           <h1 className="break-words font-serif text-4xl leading-[0.98] text-[#29150F] sm:text-7xl">{title}</h1>
           <p className="max-w-2xl text-base leading-relaxed text-[#B87942]">{subtitle}</p>

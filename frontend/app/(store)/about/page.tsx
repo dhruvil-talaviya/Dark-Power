@@ -31,7 +31,7 @@ const DEFAULT_SECTIONS = [
   {
     key: 'who_we_are',
     heading: 'Who We Are',
-    body: 'Dark Power is an independent luxury confectionery house based in Mumbai, specializing exclusively in artisanal chocolate-covered dates crafted in small batches.',
+    body: 'Dark Power is an independent Indian chocolate brand based in Mumbai, specializing in handcrafted chocolate-coated dates made in small batches.',
   },
   {
     key: 'our_beginning',
@@ -41,7 +41,7 @@ const DEFAULT_SECTIONS = [
   {
     key: 'how_we_started',
     heading: 'How We Started',
-    body: 'Starting from a single marble tempering table and small family tastings in 2023, word-of-mouth demand for our Mango, Vanilla, and Rose boxes shaped our flagship atelier.',
+    body: 'Starting from a single marble tempering table and small family tastings in 2023, word-of-mouth demand for our Mango, Vanilla, and Rose boxes shaped our Mumbai kitchen.',
   },
   {
     key: 'our_mission',
@@ -66,7 +66,7 @@ const DEFAULT_SECTIONS = [
   {
     key: 'future_goals',
     heading: 'Our Future Goals',
-    body: 'Expanding our temperature-controlled delivery network across every Indian city, introducing tasting salons, and launching seasonal reserve harvests.',
+    body: 'Expanding our chilled delivery network across every Indian city and bringing fresh seasonal batches to more celebrations.',
   },
 ];
 
@@ -75,7 +75,7 @@ const DEFAULT_TIMELINE = [
     year: '2023',
     title: 'The First Tempering Table',
     description:
-      'Small-batch trials began in Mumbai pairing Medjool dates with pure couverture and hand-roasted nut centres.',
+      'Small-batch trials began in Mumbai pairing Medjool dates with pure chocolate and hand-roasted nuts.',
   },
   {
     year: '2024',
@@ -85,15 +85,15 @@ const DEFAULT_TIMELINE = [
   },
   {
     year: '2025',
-    title: 'Fort Atelier & Cold-Chain Launch',
+    title: 'Mumbai Kitchen & Chilled Delivery Launch',
     description:
-      'Opened our dedicated Mumbai chocolaterie and introduced insulated pan-India express shipping.',
+      'Opened our dedicated Mumbai chocolate kitchen and introduced chilled All-India express delivery.',
   },
   {
     year: '2026',
-    title: 'Dark Power Digital Flagship',
+    title: 'Dark Power Online Store',
     description:
-      'Launched our direct-to-connoisseur storefront with real-time PIN serviceability and bespoke presentation boxes.',
+      'Launched our direct-to-customer online store with real-time PIN code delivery checks and custom gift boxes.',
   },
 ];
 
@@ -116,18 +116,18 @@ export default async function AboutPage() {
             </h1>
             <p className="text-base sm:text-lg text-[#946B4A] leading-relaxed">
               {page?.subtitle ||
-                'An editorial Indian chocolaterie uniting hand-selected Medjool dates with finely tempered couverture.'}
+                'A handcrafted Indian chocolate brand uniting hand-selected Medjool dates with smooth tempered chocolate.'}
             </p>
             <p className="text-sm sm:text-base text-[#7A2326] leading-relaxed">
               {page?.content ||
-                'Dark Power was founded with a singular focus: elevating whole dates into a memorable luxury confection through three deeply expressive flavours—Mango, Vanilla, and Rose.'}
+                'Dark Power was founded with a clear focus: turning whole dates into a rich chocolate treat in three signature flavours—Mango, Vanilla, and Rose.'}
             </p>
           </div>
           <div className="lg:col-span-6">
             <div className="atelier-image-frame relative aspect-[4/3] overflow-hidden">
               <Image
                 src={page?.heroImage || '/images/story/cacao-craftsmanship.jpg'}
-                alt="Dark Power Atelier Craftsmanship"
+                alt="Dark Power Chocolate Craftsmanship"
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -184,7 +184,7 @@ export default async function AboutPage() {
               <div key={`${item.year}-${idx}`} className="relative">
                 <span className="absolute -left-[33px] sm:-left-[49px] top-1.5 w-4 h-4 rounded-full bg-[#7A2326] border-4 border-[#FFDEC1]" />
                 <div className="border-t border-[#3B2118]/15 bg-[#F1E8DA]/60 p-5 sm:p-7 space-y-2">
-                  <span className="inline-block text-xs uppercase tracking-[0.2em] font-semibold text-[#946B4A]">
+                  <span className="inline-block text-xs tracking-wide font-semibold text-[#946B4A]">
                     {item.year}
                   </span>
                   <h3 className="font-serif text-xl sm:text-2xl text-[#472807]">{item.title}</h3>

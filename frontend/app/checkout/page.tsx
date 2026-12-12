@@ -360,13 +360,13 @@ export default function CheckoutPage() {
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Link
             href="/products"
-            className="px-7 py-3 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs uppercase tracking-[0.18em] font-semibold"
+            className="px-7 py-3 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold"
           >
             Explore Products
           </Link>
           <Link
             href="/contact"
-            className="px-7 py-3 border border-[#7A2326] text-[#7A2326] rounded-full text-xs uppercase tracking-[0.18em] font-semibold"
+            className="px-7 py-3 border border-[#7A2326] text-[#7A2326] rounded-full text-xs sm:text-sm tracking-wide font-semibold"
           >
             Contact Us
           </Link>
@@ -385,7 +385,7 @@ export default function CheckoutPage() {
         </p>
         <Link
           href="/products"
-          className="inline-block px-8 py-3.5 bg-[#472807] text-[#FFFDF9] text-xs uppercase tracking-[0.2em]"
+          className="inline-block px-8 py-3.5 bg-[#472807] text-[#FFFDF9] text-xs sm:text-sm tracking-wide font-semibold"
         >
           Explore Chocolates
         </Link>
@@ -406,10 +406,10 @@ export default function CheckoutPage() {
 
       {/* Stepper */}
       <div className="mb-8 sm:mb-10 pb-5 border-b border-[#E3BE9E]">
-        <p className="text-xs uppercase tracking-[0.25em] text-[#946B4A] mb-2">
-          Darkpower Checkout
+        <p className="text-xs sm:text-sm tracking-wide text-[#946B4A] mb-2">
+          Dark Power Checkout
         </p>
-        <div className="flex flex-wrap gap-3 sm:gap-7 text-[11px] sm:text-xs uppercase tracking-[0.14em]">
+        <div className="flex flex-wrap gap-3 sm:gap-7 text-xs sm:text-sm tracking-wide">
           {[
             { num: 1, label: '1. Information' },
             { num: 2, label: '2. Address' },
@@ -444,7 +444,7 @@ export default function CheckoutPage() {
               <h2 className="font-serif text-2xl text-[#472807]">Step 1: Customer Information</h2>
               <div className="space-y-4">
                 <div>
-                  <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1">
+                  <label className="text-xs tracking-wide text-[#946B4A] block mb-1">
                     Full Name
                   </label>
                   <input
@@ -456,8 +456,8 @@ export default function CheckoutPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1">
-                    Email Address (For Invoice & Tracking)
+                  <label className="text-xs tracking-wide text-[#946B4A] block mb-1">
+                    Email Address (For Invoice &amp; Tracking)
                   </label>
                   <input
                     type="email"
@@ -468,7 +468,7 @@ export default function CheckoutPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1">
+                  <label className="text-xs tracking-wide text-[#946B4A] block mb-1">
                     10-Digit Mobile Number (India)
                   </label>
                   <input
@@ -484,7 +484,7 @@ export default function CheckoutPage() {
               </div>
               <button
                 type="submit"
-                className="w-full py-3.5 bg-[#472807] text-[#FFFDF9] text-xs uppercase tracking-[0.2em] hover:bg-[#946B4A]"
+                className="w-full py-3.5 bg-[#472807] text-[#FFFDF9] text-sm tracking-wide font-semibold hover:bg-[#946B4A]"
               >
                 Continue to Delivery Address
               </button>
@@ -509,7 +509,7 @@ export default function CheckoutPage() {
 
               {savedAddresses.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-xs uppercase tracking-wider text-[#946B4A]">
+                  <p className="text-xs tracking-wide text-[#946B4A]">
                     Saved Addresses
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -544,7 +544,7 @@ export default function CheckoutPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1">
+                  <label className="text-xs tracking-wide text-[#946B4A] block mb-1">
                     Recipient Full Name
                   </label>
                   <input
@@ -556,7 +556,7 @@ export default function CheckoutPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1">
+                  <label className="text-xs tracking-wide text-[#946B4A] block mb-1">
                     Recipient Mobile
                   </label>
                   <input
@@ -569,7 +569,7 @@ export default function CheckoutPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1">
+                  <label className="text-xs tracking-wide text-[#946B4A] block mb-1">
                     PIN Code
                   </label>
                   <input
@@ -583,7 +583,7 @@ export default function CheckoutPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1">
+                  <label className="text-xs tracking-wide text-[#946B4A] block mb-1">
                     Address Type
                   </label>
                   <select
@@ -600,7 +600,7 @@ export default function CheckoutPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1">
+                  <label className="text-xs tracking-wide text-[#946B4A] block mb-1">
                     City
                   </label>
                   <input
@@ -612,7 +612,7 @@ export default function CheckoutPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1">
+                  <label className="text-xs tracking-wide text-[#946B4A] block mb-1">
                     State
                   </label>
                   <input
@@ -624,7 +624,7 @@ export default function CheckoutPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1">
+                  <label className="text-xs tracking-wide text-[#946B4A] block mb-1">
                     House / Flat / Suite No.
                   </label>
                   <input
@@ -636,7 +636,7 @@ export default function CheckoutPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1">
+                  <label className="text-xs tracking-wide text-[#946B4A] block mb-1">
                     Landmark (Optional)
                   </label>
                   <input
@@ -647,7 +647,7 @@ export default function CheckoutPage() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1">
+                  <label className="text-xs tracking-wide text-[#946B4A] block mb-1">
                     Street / Building / Area
                   </label>
                   <input
@@ -664,7 +664,7 @@ export default function CheckoutPage() {
 
               <button
                 type="submit"
-                className="w-full py-3.5 bg-[#472807] text-[#FFFDF9] text-xs uppercase tracking-[0.2em] hover:bg-[#946B4A]"
+                className="w-full py-3.5 bg-[#472807] text-[#FFFDF9] text-sm tracking-wide font-semibold hover:bg-[#946B4A]"
               >
                 Verify PIN Serviceability & Continue
               </button>
@@ -675,7 +675,7 @@ export default function CheckoutPage() {
             <div className="bg-white border border-[#E3BE9E] p-8 space-y-6">
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-2xl text-[#472807]">
-                  Step 3: Delivery & Cold-Chain Shipping
+                  Step 3: Chilled Delivery
                 </h2>
                 <button
                   type="button"
@@ -716,18 +716,18 @@ export default function CheckoutPage() {
                     />
                     <div>
                       <p className="text-sm font-medium text-[#472807]">
-                        Standard Insulated Chilled Delivery
+                        Standard Chilled Delivery
                       </p>
                       <p className="text-xs text-[#946B4A]">
                         {serviceability?.estimatedDeliveryDate
                           ? `Est. Arrival by ${serviceability.estimatedDeliveryDate}`
-                          : '2–4 Business Days across India'}
+                          : '2–4 Business Days across All India'}
                       </p>
                     </div>
                   </div>
                   <span className="text-sm font-semibold">
                     {cart.subtotal - cart.discount >= (settings?.freeShippingThreshold ?? 1499)
-                      ? 'Complimentary'
+                      ? 'Free'
                       : formatINR(settings?.standardShippingCharge ?? 99)}
                   </span>
                 </label>
@@ -749,7 +749,7 @@ export default function CheckoutPage() {
                     />
                     <div>
                       <p className="text-sm font-medium text-[#472807]">
-                        Air Priority Express Cold-Chain
+                        Air Express Chilled Delivery
                       </p>
                       <p className="text-xs text-[#946B4A]">
                         Priority air dispatch with dual thermal gel packs (1–2 Business Days)
@@ -764,8 +764,8 @@ export default function CheckoutPage() {
 
               {serviceability?.couriers?.length ? (
                 <div className="space-y-2">
-                  <label className="text-xs uppercase tracking-wider text-[#946B4A] block">
-                    Preferred Shiprocket Courier Partner
+                  <label className="text-xs tracking-wide text-[#946B4A] block">
+                    Preferred Courier Partner
                   </label>
                   <select
                     value={selectedCourier}
@@ -782,7 +782,7 @@ export default function CheckoutPage() {
               ) : null}
 
               <div>
-                <label className="text-xs uppercase tracking-wider text-[#946B4A] block mb-1">
+                <label className="text-xs tracking-wide text-[#946B4A] block mb-1">
                   Order Gift Note / Delivery Instructions (Optional)
                 </label>
                 <textarea
@@ -797,7 +797,7 @@ export default function CheckoutPage() {
               <button
                 type="button"
                 onClick={() => setStep(4)}
-                className="w-full py-3.5 bg-[#472807] text-[#FFFDF9] text-xs uppercase tracking-[0.2em] hover:bg-[#946B4A]"
+                className="w-full py-3.5 bg-[#472807] text-[#FFFDF9] text-sm tracking-wide font-semibold hover:bg-[#946B4A]"
               >
                 Continue to Payment
               </button>
@@ -874,7 +874,7 @@ export default function CheckoutPage() {
                 type="button"
                 disabled={processing}
                 onClick={handlePlaceOrder}
-                className="w-full py-4 bg-[#472807] text-[#FFFDF9] text-xs uppercase tracking-[0.22em] font-semibold hover:bg-[#946B4A] inline-flex items-center justify-center gap-2 disabled:opacity-60"
+                className="w-full py-4 bg-[#472807] text-[#FFFDF9] text-sm tracking-wide font-semibold hover:bg-[#946B4A] inline-flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 <Lock className="w-4 h-4 text-[#946B4A]" />
                 {processing
@@ -896,7 +896,7 @@ export default function CheckoutPage() {
               <div className="flex items-center gap-3 text-emerald-800">
                 <CheckCircle2 className="w-8 h-8" />
                 <div>
-                  <p className="text-xs uppercase tracking-[0.2em]">Step 5: Order Confirmed</p>
+                  <p className="text-xs tracking-wide">Step 5: Order Confirmed</p>
                   <h2 className="font-serif text-3xl text-[#472807]">
                     Thank You, {customerName.split(' ')[0]}
                   </h2>
@@ -914,7 +914,7 @@ export default function CheckoutPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#946B4A]">Payment Status</span>
-                  <span className="uppercase font-medium text-[#472807]">
+                  <span className="capitalize font-medium text-[#472807]">
                     {confirmedOrder.paymentStatus}
                   </span>
                 </div>
@@ -928,8 +928,8 @@ export default function CheckoutPage() {
 
               <p className="text-sm text-[#946B4A] leading-relaxed">
                 A confirmation email and tracking summary have been sent to{' '}
-                <strong className="text-[#472807]">{customerEmail}</strong>. Our Mumbai atelier is
-                now preparing your insulated dispatch.
+                <strong className="text-[#472807]">{customerEmail}</strong>. Our Mumbai kitchen is
+                now preparing your chilled order.
               </p>
 
               <div className="flex flex-wrap gap-3 pt-2">
@@ -937,7 +937,7 @@ export default function CheckoutPage() {
                   href={`/track-order?orderNumber=${encodeURIComponent(
                     confirmedOrder.orderNumber
                   )}&email=${encodeURIComponent(customerEmail)}`}
-                  className="px-6 py-3 bg-[#472807] text-[#FFFDF9] text-xs uppercase tracking-[0.18em] inline-flex items-center gap-2"
+                  className="px-6 py-3 bg-[#472807] text-[#FFFDF9] text-xs sm:text-sm tracking-wide font-medium inline-flex items-center gap-2"
                 >
                   <Truck className="w-4 h-4" /> Track Order
                 </Link>
@@ -946,14 +946,14 @@ export default function CheckoutPage() {
                     href={`${API_BASE_URL}/account/orders/${confirmedOrder._id}/invoice`}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-6 py-3 border border-[#472807] text-[#472807] text-xs uppercase tracking-[0.18em]"
+                    className="px-6 py-3 border border-[#472807] text-[#472807] text-xs sm:text-sm tracking-wide font-medium"
                   >
                     Download GST Invoice
                   </a>
                 )}
                 <Link
                   href="/products"
-                  className="px-6 py-3 border border-[#E3BE9E] text-[#946B4A] text-xs uppercase tracking-[0.18em]"
+                  className="px-6 py-3 border border-[#E3BE9E] text-[#946B4A] text-xs sm:text-sm tracking-wide font-medium"
                 >
                   Continue Shopping
                 </Link>
@@ -1022,7 +1022,7 @@ export default function CheckoutPage() {
           <div className="bg-white max-w-md w-full border border-[#946B4A] p-6 space-y-5 shadow-xl">
             <div className="bg-[#472807] text-[#FFFDF9] -m-6 mb-4 p-5 flex items-center justify-between">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#946B4A]">
+                <p className="text-xs tracking-wide text-[#946B4A]">
                   Razorpay Sandbox Gateway
                 </p>
                 <p className="font-serif text-lg">Dark Power • {sandboxModal.orderNumber}</p>
@@ -1033,7 +1033,7 @@ export default function CheckoutPage() {
             </div>
 
             <div className="space-y-2">
-              <p className="text-xs uppercase tracking-wider text-[#946B4A]">
+              <p className="text-xs tracking-wide text-[#946B4A]">
                 Select Payment Instrument
               </p>
               <div className="grid grid-cols-2 gap-2 text-xs">
@@ -1042,7 +1042,7 @@ export default function CheckoutPage() {
                     key={m}
                     type="button"
                     onClick={() => setSandboxMethod(m)}
-                    className={`p-2.5 border uppercase tracking-wider ${
+                    className={`p-2.5 border capitalize tracking-wide ${
                       sandboxMethod === m
                         ? 'bg-[#472807] text-[#FFFDF9] border-[#472807]'
                         : 'border-[#E3BE9E] text-[#472807]'
@@ -1059,7 +1059,7 @@ export default function CheckoutPage() {
                 type="button"
                 disabled={processing}
                 onClick={() => handleSandboxOutcome('paid')}
-                className="w-full py-3 bg-emerald-800 text-white text-xs uppercase tracking-[0.18em] font-semibold hover:bg-emerald-900"
+                className="w-full py-3 bg-emerald-800 text-white text-xs sm:text-sm tracking-wide font-semibold hover:bg-emerald-900"
               >
                 {processing ? 'Verifying Signature...' : 'Simulate Payment Success'}
               </button>
@@ -1067,7 +1067,7 @@ export default function CheckoutPage() {
                 type="button"
                 disabled={processing}
                 onClick={() => handleSandboxOutcome('failed')}
-                className="w-full py-2.5 border border-red-700 text-red-700 text-xs uppercase tracking-[0.16em]"
+                className="w-full py-2.5 border border-red-700 text-red-700 text-xs sm:text-sm tracking-wide"
               >
                 Simulate Payment Failure
               </button>

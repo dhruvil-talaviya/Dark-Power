@@ -169,7 +169,7 @@ function FeedbackContent() {
       <section className="bg-[#FFFDF9] border-b border-[#E3BE9E]">
         <div className="luxury-container py-8 sm:py-14 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-center">
           <div className="lg:col-span-8 space-y-3 sm:space-y-4">
-            <p className="text-[11px] sm:text-xs uppercase tracking-[0.24em] text-[#946B4A] font-semibold">
+            <p className="text-xs sm:text-sm tracking-wide text-[#946B4A] font-semibold">
               Customer Reviews &amp; Tasting Notes
             </p>
             <h1 className="font-serif text-3xl sm:text-5xl lg:text-[52px] text-[#472807] leading-[1.12]">
@@ -195,7 +195,7 @@ function FeedbackContent() {
             <div className="rounded-2xl border border-[#E3BE9E] bg-[#FFDEC1]/25 p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-[#E3BE9E] pb-4">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#946B4A]">
+                  <p className="text-[11px] font-semibold tracking-wide text-[#946B4A]">
                     Average Rating
                   </p>
                   <div className="mt-1 flex items-baseline gap-1.5">
@@ -239,7 +239,7 @@ function FeedbackContent() {
             <h2 className="mt-2 font-serif text-3xl text-[#472807] sm:text-4xl">Find your flavour</h2>
           </div>
           <p className="max-w-sm text-xs leading-5 text-[#946B4A] sm:text-right">
-            Filter the journal to discover notes on the box you are considering.
+            Filter reviews to see feedback on the box you are considering.
           </p>
         </div>
 
@@ -307,7 +307,7 @@ function FeedbackContent() {
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#FFDEC1] text-[#7A2326]">
                   <RefreshCcw className="h-5 w-5" />
                 </div>
-                <h3 className="mt-4 font-serif text-2xl text-[#472807]">The journal is resting</h3>
+                <h3 className="mt-4 font-serif text-2xl text-[#472807]">Reviews unavailable</h3>
                 <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#946B4A]">{reviewError}</p>
                 <button
                   type="button"
@@ -358,8 +358,8 @@ function FeedbackContent() {
                               <Star key={index} className="h-4 w-4 fill-[#FF8AA2] text-[#7A2326]" />
                             ))}
                           </div>
-                          <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#946B4A]">
-                            Tasting note
+                          <p className="mt-2 text-[11px] font-semibold tracking-wide text-[#946B4A]">
+                            Customer review
                           </p>
                         </div>
 
@@ -411,7 +411,7 @@ function FeedbackContent() {
                           </div>
                         </div>
                         {review.isVerifiedPurchase && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-800">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-emerald-800">
                             <CheckCircle2 className="h-3.5 w-3.5" /> Verified purchase
                           </span>
                         )}
@@ -431,7 +431,7 @@ function FeedbackContent() {
             >
               <div className="bg-[#472807] px-5 py-6 text-[#FFFDF9] sm:px-7 sm:py-7">
                 <div>
-                  <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E9B84A]">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#E9B84A]">
                     <MessageSquarePlus className="h-3.5 w-3.5" /> Add product feedback
                   </p>
                   <h2 className="mt-2 font-serif text-3xl text-[#FFFDF9]">Share your experience</h2>
@@ -451,7 +451,7 @@ function FeedbackContent() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#946B4A]">
+                  <label className="mb-1.5 block text-xs font-semibold tracking-wide text-[#946B4A]">
                     Product <span className="text-[#7A2326]">*</span>
                   </label>
                   <LuxurySelect
@@ -478,7 +478,7 @@ function FeedbackContent() {
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="feedback-name" className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#946B4A]">
+                    <label htmlFor="feedback-name" className="mb-1.5 block text-xs font-semibold tracking-wide text-[#946B4A]">
                       Your name <span className="text-[#7A2326]">*</span>
                     </label>
                     <input
@@ -496,8 +496,8 @@ function FeedbackContent() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="feedback-city" className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#946B4A]">
-                      City <span className="font-normal normal-case tracking-normal text-[#946B4A]/70">(optional)</span>
+                    <label htmlFor="feedback-city" className="mb-1.5 block text-xs font-semibold tracking-wide text-[#946B4A]">
+                      City <span className="font-normal text-[#946B4A]/70">(optional)</span>
                     </label>
                     <input
                       id="feedback-city"
@@ -521,7 +521,7 @@ function FeedbackContent() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#946B4A]">
+                  <label className="mb-1.5 block text-xs font-semibold tracking-wide text-[#946B4A]">
                     Rating <span className="text-[#7A2326]">*</span>
                   </label>
                   <LuxurySelect
@@ -540,7 +540,7 @@ function FeedbackContent() {
                 </div>
 
                 <div>
-                  <label htmlFor="feedback-title" className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#946B4A]">
+                  <label htmlFor="feedback-title" className="mb-1.5 block text-xs font-semibold tracking-wide text-[#946B4A]">
                     Review headline <span className="text-[#7A2326]">*</span>
                   </label>
                   <input
@@ -557,7 +557,7 @@ function FeedbackContent() {
                 </div>
 
                 <div>
-                  <label htmlFor="feedback-comment" className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#946B4A]">
+                  <label htmlFor="feedback-comment" className="mb-1.5 block text-xs font-semibold tracking-wide text-[#946B4A]">
                     Detailed review <span className="text-[#7A2326]">*</span>
                   </label>
                   <textarea

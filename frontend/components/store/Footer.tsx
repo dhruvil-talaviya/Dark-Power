@@ -56,7 +56,7 @@ function FooterContent({
         body: JSON.stringify({ email: email.trim(), source: 'footer' }),
       });
       setEmail('');
-      showToast('Welcome to the Dark Power Atelier List');
+      showToast('Welcome to Dark Power updates');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Subscription failed', 'error');
     } finally {
@@ -148,7 +148,7 @@ function FooterContent({
         <div className="luxury-container py-10 sm:py-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 sm:gap-8">
           <div className="max-w-xl space-y-1.5">
             <p className="atelier-eyebrow text-[#D9AE61]">
-              The Atelier Circle
+              Stay Connected
             </p>
             <h3 className="max-w-xl font-serif text-3xl leading-none text-[#FBF8F1] sm:text-4xl">
               Receive Seasonal Releases &amp; Tasting Invitations
@@ -179,7 +179,7 @@ function FooterContent({
         <div className="col-span-2 lg:col-span-4 space-y-4">
           <div className="inline-flex flex-col items-start">
             <DarkPowerLogo size="md" />
-            <span className="font-sans font-medium text-[9px] tracking-[0.26em] text-[#D9AE61] uppercase mt-1.5">
+            <span className="font-sans font-medium text-[11px] tracking-[0.06em] text-[#D9AE61] mt-1.5">
               {settings?.slogan?.trim() || 'Luxury Chocolate Dates'}
             </span>
           </div>
@@ -210,7 +210,7 @@ function FooterContent({
         </div>
 
         <div className="lg:col-span-2 space-y-3.5">
-          <h4 className="text-xs uppercase tracking-[0.2em] text-[#D9AE61] font-semibold">
+          <h4 className="text-sm tracking-wide text-[#D9AE61] font-semibold">
             Products
           </h4>
           <ul className="space-y-2.5 text-sm">
@@ -232,7 +232,7 @@ function FooterContent({
         </div>
 
         <div className="lg:col-span-2 space-y-3.5">
-          <h4 className="text-xs uppercase tracking-[0.2em] text-[#D9AE61] font-semibold">
+          <h4 className="text-sm tracking-wide text-[#D9AE61] font-semibold">
             Explore
           </h4>
           <ul className="space-y-2.5 text-sm">
@@ -256,7 +256,7 @@ function FooterContent({
         {/* Policy Pages + All Social Media Logos */}
         <div className="col-span-2 lg:col-span-4 space-y-6">
           <div className="space-y-3">
-            <h4 className="text-xs uppercase tracking-[0.2em] text-[#D9AE61] font-semibold">
+            <h4 className="text-sm tracking-wide text-[#D9AE61] font-semibold">
               Care &amp; Policies
             </h4>
             <p className="text-xs text-[#FFDEC1]/75 leading-relaxed">
@@ -283,7 +283,7 @@ function FooterContent({
           </div>
 
           <div className="space-y-3 pt-4 border-t border-[#946B4A]/25">
-            <h4 className="text-xs uppercase tracking-[0.2em] text-[#D9AE61] font-semibold">
+            <h4 className="text-sm tracking-wide text-[#D9AE61] font-semibold">
               Follow Dark Power
             </h4>
             <div className="flex flex-wrap gap-2.5">
@@ -317,7 +317,7 @@ function FooterContent({
           </p>
           <span className="flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-[#D9AE61]" />
-            Small-Batch Handcrafted • Cold-Chain Pan-India
+            Small-Batch Handcrafted • Chilled All-India Delivery
           </span>
         </div>
       </div>

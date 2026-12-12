@@ -8,9 +8,9 @@ import { WebsiteSettings } from '@/types';
 import { useAdminToast } from './AdminToastContext';
 
 export const DEFAULT_INQUIRY_SUBJECTS = [
-  'Order & Delivery Concierge',
-  'Vanilla / Mango / Rose Tasting Inquiry',
-  'Bulk Tasting Orders',
+  'Order & Delivery Support',
+  'Vanilla / Mango / Rose Flavour Inquiry',
+  'Bulk Orders',
   'Corporate & Festive Gifting',
   'Press & Media',
 ];

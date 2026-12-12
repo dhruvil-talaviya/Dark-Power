@@ -69,11 +69,11 @@ function TrackOrderContent() {
   return (
     <div className="luxury-container py-14 max-w-3xl space-y-10">
       <div className="text-center space-y-3">
-        <p className="text-xs uppercase tracking-[0.25em] text-[#946B4A]">Pan-India Dispatch</p>
+        <p className="text-xs sm:text-sm tracking-wide text-[#946B4A]">All-India Delivery</p>
         <h1 className="font-serif text-4xl text-[#472807]">Track Your Order</h1>
         <p className="text-sm text-[#946B4A]">
-          Enter your Dark Power order number and email address for real-time atelier and
-          Shiprocket courier updates.
+          Enter your Dark Power order number and email address for real-time order and
+          courier tracking updates.
         </p>
       </div>
 
@@ -100,7 +100,7 @@ function TrackOrderContent() {
         <button
           type="submit"
           disabled={loading}
-          className="sm:col-span-2 bg-[#472807] text-[#FFFDF9] text-xs uppercase tracking-widest py-3 flex items-center justify-center gap-1.5 hover:bg-[#946B4A]"
+          className="sm:col-span-2 bg-[#472807] text-[#FFFDF9] text-xs sm:text-sm tracking-wide py-3 flex items-center justify-center gap-1.5 hover:bg-[#946B4A]"
         >
           <Search className="w-4 h-4" /> Track
         </button>
@@ -121,7 +121,7 @@ function TrackOrderContent() {
               </p>
             </div>
             <div className="text-right">
-              <span className="inline-block px-3 py-1 bg-[#472807] text-[#946B4A] text-xs uppercase tracking-wider">
+              <span className="inline-block px-3 py-1 bg-[#472807] text-[#FFDEC1] text-xs tracking-wide">
                 {result.order.orderStatus}
               </span>
               <p className="text-sm font-semibold text-[#472807] mt-1">

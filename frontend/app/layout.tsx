@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
     'Dark Power | Dates Chocolate Online India — Vanilla, Mango & Rose';
   const description =
     seo?.homepageDescription ||
-    'Meet Dark Power—Belgian chocolate enrobed Royal Medjool dates in Vanilla, Mango, and Rose flavors with zero refined sugar across India.';
+    'Meet Dark Power—Belgian chocolate coated Royal Medjool dates in Vanilla, Mango, and Rose flavours with zero refined sugar delivered across All India.';
   const gsc =
     seo?.googleSearchConsoleVerification || process.env.NEXT_PUBLIC_GSC_VERIFICATION;
 

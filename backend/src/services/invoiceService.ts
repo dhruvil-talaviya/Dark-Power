@@ -44,7 +44,7 @@ export async function generateGstInvoicePdf(
     const gstin = settings?.gstNumber || '27AABCM8942K1Z5';
     const address =
       settings?.atelierAddress ||
-      'Atelier 14, Kala Ghoda Heritage Precinct, Fort, Mumbai 400001, Maharashtra';
+      'Fort, Mumbai 400001, Maharashtra';
 
     // Header
     doc.rect(0, 0, doc.page.width, 96).fill('#351B16');

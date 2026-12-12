@@ -192,7 +192,7 @@ export class ShiprocketProvider implements IShippingProvider {
       estimatedDays: info.days,
       estimatedDeliveryDate: addDaysFormatted(info.days),
       couriers,
-      message: `Insulated Pan-India delivery available to ${info.city}, ${info.state} (${query.deliveryPincode}). Est. delivery by ${addDaysFormatted(info.days)}.`,
+      message: `Chilled All-India delivery available to ${info.city}, ${info.state} (${query.deliveryPincode}). Est. delivery by ${addDaysFormatted(info.days)}.`,
     };
   }
 
@@ -407,7 +407,7 @@ export class ShiprocketProvider implements IShippingProvider {
         {
           date: new Date(Date.now() - 18 * 3600 * 1000).toISOString(),
           status: 'Picked Up',
-          activity: 'Insulated parcel picked up from Dark Power Mumbai Atelier',
+          activity: 'Chilled parcel picked up from Dark Power Mumbai Kitchen',
           location: 'Mumbai Hub, MH',
         },
         {

@@ -95,11 +95,10 @@
 
   .atelier-eyebrow {
     color: var(--caramel);
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.24em;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
     line-height: 1.4;
-    text-transform: uppercase;
   }
 
   .atelier-rule {

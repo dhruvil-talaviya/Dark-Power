@@ -96,8 +96,7 @@ function ProductsContent() {
           </p>
           <h1 className="max-w-2xl font-serif text-5xl leading-[0.95] text-[#29150F] sm:text-6xl">Dark Power Products</h1>
           <p className="mt-4 max-w-xl text-sm leading-6 text-[#B87942]">
-            {total} signature creation{total === 1 ? '' : 's'} • Mango, Vanilla, Rose &amp; Combos • Multiple
-            packaging sizes
+            {total} product{total === 1 ? '' : 's'} • Mango, Vanilla, Rose &amp; Combos • Multiple box sizes
           </p>
         </div>
 
@@ -182,7 +181,7 @@ function ProductsContent() {
           <button
             type="button"
             onClick={resetFilters}
-            className="text-xs uppercase tracking-[0.16em] text-[#7A2326] underline underline-offset-4"
+            className="text-xs sm:text-sm tracking-wide text-[#7A2326] underline underline-offset-4"
           >
             Reset View
           </button>

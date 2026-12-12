@@ -57,7 +57,7 @@ const DEFAULT_FORM_STATE: StoreSettingsFormState = {
   contactEmail: 'concierge@darkpower.in',
   contactPhone: '+91 22 4890 2710',
   supportHours: 'Mon–Sat, 10:00 AM – 7:00 PM IST',
-  atelierAddress: 'Atelier 14, Kala Ghoda Heritage Precinct, Fort, Mumbai 400001, Maharashtra',
+  atelierAddress: 'Fort, Mumbai 400001, Maharashtra',
   gstNumber: '',
   legalEntityName: 'Dark Power Confectionery Pvt. Ltd.',
   invoicePrefix: 'INV/DP',
@@ -236,7 +236,7 @@ export function AdminSettingsTab() {
       return;
     }
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedEmail)) {
-      setSaveError('Please enter a valid Concierge Email address.');
+      setSaveError('Please enter a valid Support Email address.');
       return;
     }
 
@@ -393,7 +393,7 @@ export function AdminSettingsTab() {
               onToggle={(val) => updateField('enableCustomerAuth', val)}
               icon={<UserRoundCheck className="w-4 h-4" />}
               title="Customer Sign In, Register & Wishlist"
-              description="When ON, visitors see the Account & Heart icons in the header and product cards. Keep OFF for a pure catalogue & WhatsApp concierge flow."
+              description="When ON, visitors see the Account & Heart icons in the header and product cards. Keep OFF for a pure catalogue & WhatsApp order flow."
             />
 
             <ToggleSwitchCard
@@ -434,7 +434,7 @@ export function AdminSettingsTab() {
             </div>
             <div>
               <h2 className="font-serif text-xl text-[#472807]">
-                Business Identity, Billing &amp; Concierge Info
+                Business Identity, Billing &amp; Support Info
               </h2>
               <p className="text-[11px] text-[#946B4A]">
                 Updates immediately across your Header tagline, Footer, Contact page, and downloadable GST invoices.
@@ -470,8 +470,8 @@ export function AdminSettingsTab() {
               />
             </div>
             <div>
-              <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1.5">
-                Concierge Email
+              <label className="tracking-wide text-[#946B4A] font-semibold block mb-1.5">
+                Support Email
               </label>
               <input
                 type="email"
@@ -573,7 +573,7 @@ export function AdminSettingsTab() {
                 maxLength={300}
                 value={form.atelierAddress}
                 onChange={(e) => updateField('atelierAddress', e.target.value)}
-                placeholder="Enter full atelier street, city, state and PIN code"
+                placeholder="Enter full studio street, city, state and PIN code"
                 helperText="Shown verbatim in the website Footer and on the Contact Us page."
               />
             </div>
@@ -756,7 +756,7 @@ export function AdminSettingsTab() {
           </h2>
           <div className="space-y-2.5 max-h-64 overflow-y-auto">
             {notifications.length === 0 ? (
-              <p className="text-[#946B4A]">No concierge messages or alerts logged yet.</p>
+              <p className="text-[#946B4A]">No support messages or alerts logged yet.</p>
             ) : (
               pagedNotifications.map((n) => (
                 <div key={n._id} className="p-3 bg-[#FFDEC1]/30 border border-[#E3BE9E] rounded-xl">

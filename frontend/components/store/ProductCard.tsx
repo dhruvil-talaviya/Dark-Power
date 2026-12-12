@@ -95,7 +95,7 @@ export function ProductCard({
 
           <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 flex flex-wrap items-center gap-1 sm:gap-1.5">
             <span
-              className={`backdrop-blur-xs border text-[9px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.16em] font-semibold px-2 py-0.5 sm:px-3 sm:py-1 rounded-full ${badge.bg} ${badge.text}`}
+              className={`backdrop-blur-xs border text-[10px] sm:text-xs tracking-wide font-semibold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full ${badge.bg} ${badge.text}`}
             >
               {badge.label}
             </span>
@@ -122,7 +122,7 @@ export function ProductCard({
         </div>
 
         <div className="p-3 sm:p-5 space-y-1.5 sm:space-y-2.5">
-          <div className="flex items-center justify-between text-[9px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.16em] text-[#946B4A]">
+          <div className="flex items-center justify-between text-[10px] sm:text-xs tracking-wide text-[#946B4A]">
             <span className="truncate">{product.dateVariety || 'Royal Medjool'}</span>
             {product.reviewCount > 0 && (
               <span className="flex items-center gap-0.5 sm:gap-1 text-[#472807] font-medium shrink-0">

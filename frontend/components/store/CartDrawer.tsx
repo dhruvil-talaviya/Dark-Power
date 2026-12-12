@@ -75,7 +75,7 @@ export function CartDrawer() {
           <div className="px-5 sm:px-6 py-3 bg-[#FFDEC1] border-b border-[#E3BE9E] text-xs text-[#946B4A]">
             {remainingForFree === 0 ? (
               <p className="text-[#472807] font-medium">
-                Complimentary insulated Pan-India delivery unlocked.
+                Free chilled All-India delivery unlocked.
               </p>
             ) : (
               <p>
@@ -97,7 +97,7 @@ export function CartDrawer() {
               <Link
                 href="/products"
                 onClick={() => setCartOpen(false)}
-                className="px-7 py-3 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs uppercase tracking-[0.16em] font-semibold hover:bg-[#472807]"
+                className="px-7 py-3 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807]"
               >
                 Explore Collection
               </Link>
@@ -195,14 +195,14 @@ export function CartDrawer() {
               </div>
               {cart.discount > 0 && (
                 <div className="flex justify-between text-emerald-700 font-medium">
-                  <span>Privilege Discount ({cart.couponCode})</span>
+                  <span>Coupon Discount ({cart.couponCode})</span>
                   <span>-{formatINR(cart.discount)}</span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span>Insulated Shipping</span>
+                <span>Chilled Delivery</span>
                 <span className="text-[#472807]">
-                  {cart.shippingCharge === 0 ? 'Complimentary' : formatINR(cart.shippingCharge)}
+                  {cart.shippingCharge === 0 ? 'Free' : formatINR(cart.shippingCharge)}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -218,7 +218,7 @@ export function CartDrawer() {
             <Link
               href="/checkout"
               onClick={() => setCartOpen(false)}
-              className="block w-full py-3.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-center text-xs uppercase tracking-[0.18em] font-semibold hover:bg-[#472807] transition-colors"
+              className="block w-full py-3.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-center text-sm tracking-wide font-semibold hover:bg-[#472807] transition-colors"
             >
               Proceed to Checkout
             </Link>

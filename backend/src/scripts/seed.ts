@@ -417,25 +417,25 @@ export async function ensureDefaultSeed(options: { reset?: boolean } = {}) {
         slug: 'about',
         title: 'About Dark Power',
         subtitle:
-          'An editorial Indian chocolaterie uniting hand-selected Medjool dates with finely tempered couverture.',
+          'A handcrafted Indian chocolate brand uniting hand-selected Medjool dates with smooth tempered chocolate.',
         heroImage: '/images/story/cacao-craftsmanship.jpg',
         content:
-          'Dark Power was founded with a singular focus: elevating whole dates into a memorable luxury confection through three deeply expressive flavours—Mango, Vanilla, and Rose.',
+          'Dark Power was founded with a clear focus: turning whole dates into a rich chocolate treat in three signature flavours—Mango, Vanilla, and Rose.',
         sections: [
           {
             key: 'who_we_are',
             heading: 'Who We Are',
-            body: 'Dark Power is an independent luxury confectionery house based in Mumbai, specializing exclusively in artisanal chocolate-covered dates crafted in small batches.',
+            body: 'Dark Power is an independent Indian chocolate brand based in Mumbai, specializing in handcrafted chocolate-coated dates made in small batches.',
           },
           {
             key: 'our_beginning',
             heading: 'Our Beginning',
-            body: 'Our story began with a simple curiosity—what happens when whole Royal Medjool dates are treated with the same reverence as fine European pralines.',
+            body: 'Our story began with a simple idea—what happens when whole Royal Medjool dates are crafted with the same care as fine chocolates.',
           },
           {
             key: 'how_we_started',
             heading: 'How We Started',
-            body: 'Starting from a single marble tempering table and small family tastings in 2023, word-of-mouth demand for our Mango, Vanilla, and Rose boxes shaped our flagship atelier.',
+            body: 'Starting from a single marble tempering table and small family tastings in 2023, word-of-mouth demand for our Mango, Vanilla, and Rose boxes shaped our Mumbai kitchen.',
           },
           {
             key: 'our_mission',
@@ -445,7 +445,7 @@ export async function ensureDefaultSeed(options: { reset?: boolean } = {}) {
           {
             key: 'our_vision',
             heading: 'Our Vision',
-            body: 'To become India’s most admired luxury chocolate-date house, celebrated for purity of flavour, design restraint, and memorable presentation.',
+            body: 'To become India’s most loved chocolate-date brand, known for pure taste, quality ingredients, and memorable gifting.',
           },
           {
             key: 'our_values',
@@ -455,12 +455,12 @@ export async function ensureDefaultSeed(options: { reset?: boolean } = {}) {
           {
             key: 'our_philosophy',
             heading: 'Our Brand Philosophy',
-            body: 'Instead of overwhelming menus, we focus on three perfected expressions—Mango, Vanilla, and Rose—so every piece reflects quiet precision.',
+            body: 'Instead of a crowded menu, we focus on three perfected flavours—Mango, Vanilla, and Rose—so every piece tastes balanced and memorable.',
           },
           {
             key: 'future_goals',
             heading: 'Our Future Goals',
-            body: 'Expanding our temperature-controlled delivery network across every Indian city, introducing tasting salons, and launching seasonal reserve harvests.',
+            body: 'Expanding our chilled delivery network across every Indian city and bringing fresh seasonal batches to more celebrations.',
           },
         ],
         timeline: [
@@ -468,7 +468,7 @@ export async function ensureDefaultSeed(options: { reset?: boolean } = {}) {
             year: '2023',
             title: 'The First Tempering Table',
             description:
-              'Small-batch trials began in Mumbai pairing Medjool dates with pure couverture and hand-roasted nut centres.',
+              'Small-batch trials began in Mumbai pairing Medjool dates with pure chocolate and hand-roasted nuts.',
           },
           {
             year: '2024',
@@ -478,15 +478,15 @@ export async function ensureDefaultSeed(options: { reset?: boolean } = {}) {
           },
           {
             year: '2025',
-            title: 'Fort Atelier & Cold-Chain Launch',
+            title: 'Mumbai Kitchen & Chilled Delivery Launch',
             description:
-              'Opened our dedicated Mumbai chocolaterie and introduced insulated pan-India express shipping.',
+              'Opened our dedicated Mumbai chocolate kitchen and introduced chilled All-India express delivery.',
           },
           {
             year: '2026',
-            title: 'Dark Power Digital Flagship',
+            title: 'Dark Power Online Store',
             description:
-              'Launched our direct-to-connoisseur storefront with real-time PIN serviceability and bespoke presentation boxes.',
+              'Launched our direct-to-customer online store with real-time PIN code delivery checks and custom gift boxes.',
           },
         ],
         isPublished: true,
@@ -494,7 +494,7 @@ export async function ensureDefaultSeed(options: { reset?: boolean } = {}) {
       {
         slug: 'ingredients',
         title: 'Our Ingredients',
-        subtitle: 'Whole Royal Medjool dates, finely tempered chocolate, and aromatic botanicals.',
+        subtitle: 'Whole Royal Medjool dates, finely tempered chocolate, and natural flavours.',
         heroImage: '/images/products/rose-pistachio-dates.jpg',
         content:
           'Every Dark Power collection pairs hand-graded Royal Medjool dates with Alphonso mango puree, vanilla bean infusion, dried rose petals, roasted almonds, and pistachios.',
@@ -503,10 +503,10 @@ export async function ensureDefaultSeed(options: { reset?: boolean } = {}) {
       {
         slug: 'process',
         title: 'Our Craftsmanship & Process',
-        subtitle: 'Five careful stages from date grading to insulated delivery.',
+        subtitle: 'Five careful stages from date grading to chilled All-India delivery.',
         heroImage: '/images/story/cacao-craftsmanship.jpg',
         content:
-          '1. Hand-Grading & Pitting. 2. Flavour Centre Preparation. 3. Marble Slab Tempering. 4. Hand Enrobing & Garnishing. 5. Temperature-Insulated Pan-India Dispatch.',
+          '1. Hand-Sorting & Pitting. 2. Flavour Filling Preparation. 3. Marble Slab Tempering. 4. Hand Dipping & Garnishing. 5. Chilled All-India Delivery.',
         isPublished: true,
       },
       {
@@ -514,7 +514,7 @@ export async function ensureDefaultSeed(options: { reset?: boolean } = {}) {
         title: 'Chocolate Care & Brand Policy',
         subtitle: 'Freshness preservation, storage care, allergen notice & privacy assurance for Dark Power.',
         content:
-          'STORAGE & FRESHNESS CARE\nEvery batch of Dark Power Mango, Vanilla, and Rose Chocolate Dates is small-batch tempered and sealed to preserve its natural shine and aroma. Keep boxed chocolates in a cool, dry place between 16°C and 20°C away from direct sunlight. In warmer climates, refrigerate inside an airtight container and bring to room temperature for 10 minutes before serving.\n\nINSULATED DELIVERY & QUALITY ASSURANCE\nAll dispatches travel with insulated thermal protection. If any unopened box arrives heat-affected or damaged in transit, reach out to our concierge within 48 hours with your order photo for priority assistance.\n\nALLERGEN & INGREDIENT TRANSPARENCY\nDark Power Chocolate Dates are 100% vegetarian and crafted in a facility handling tree nuts (almonds, pistachios) and milk solids. Full ingredient disclosures appear on every product page.\n\nPRIVACY & DATA CARE\nContact, feedback, and inquiry details shared on darkpower.in are used strictly to fulfill orders and answer concierge requests.',
+          'Storage & Freshness Care\nEvery batch of Dark Power Mango, Vanilla, and Rose Chocolate Dates is small-batch tempered and sealed to preserve its natural shine and aroma. Keep boxed chocolates in a cool, dry place between 16°C and 20°C away from direct sunlight. In warmer climates, refrigerate inside an airtight container and bring to room temperature for 10 minutes before serving.\n\nChilled Delivery & Quality Assurance\nAll orders travel with temperature-controlled protection across All India. If any unopened box arrives heat-affected or damaged in transit, reach out to our support team within 48 hours with your order photo for quick help.\n\nAllergen & Ingredient Information\nDark Power Chocolate Dates are 100% vegetarian and made in a kitchen handling tree nuts (almonds, pistachios) and milk solids. Full ingredient details appear on every product page.\n\nPrivacy & Data Care\nContact, feedback, and inquiry details shared on darkpower.in are used strictly to fulfil orders and answer support requests.',
         isPublished: true,
       },
     ]);

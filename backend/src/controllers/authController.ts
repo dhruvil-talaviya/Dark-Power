@@ -114,7 +114,7 @@ export const loginCustomer = asyncHandler(async (req: Request, res: Response) =>
     throw new AppError('Invalid email or password.', 401, 'INVALID_CREDENTIALS');
   }
   if (user.isBlocked) {
-    throw new AppError('Your account has been suspended. Please contact concierge.', 403, 'ACCOUNT_BLOCKED');
+    throw new AppError('Your account has been suspended. Please contact support.', 403, 'ACCOUNT_BLOCKED');
   }
 
   const payload = { sub: String(user._id), email: user.email, type: 'customer' as const };

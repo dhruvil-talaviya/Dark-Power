@@ -50,7 +50,7 @@ function ResetPasswordForm() {
         <button
           type="submit"
           disabled={saving}
-          className="w-full py-3 bg-[#472807] text-[#FFFDF9] text-xs uppercase tracking-widest"
+          className="w-full py-3 bg-[#472807] text-[#FFFDF9] text-xs sm:text-sm tracking-wide font-semibold"
         >
           {saving ? 'Updating...' : 'Update Password'}
         </button>

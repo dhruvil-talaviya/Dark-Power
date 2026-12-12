@@ -141,7 +141,7 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
     supportHours: { type: String, default: 'Mon–Sat, 10:00 AM – 7:00 PM IST' },
     atelierAddress: {
       type: String,
-      default: 'Atelier 14, Kala Ghoda Heritage Precinct, Fort, Mumbai 400001, Maharashtra',
+      default: 'Fort, Mumbai 400001, Maharashtra',
     },
     gstNumber: { type: String, default: '27AABCD8942K1Z5' },
     legalEntityName: { type: String, default: 'Dark Power Confectionery Pvt. Ltd.' },
@@ -184,7 +184,7 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
       enabled: { type: Boolean, default: false },
       text: {
         type: String,
-        default: 'Complimentary Insulated Pan-India Delivery on Orders Above ₹1,499 • Use DARKPOWER10',
+        default: 'Free Chilled All-India Delivery on Orders Above ₹1,499 • Use DARKPOWER10',
       },
       linkText: { type: String, default: 'Explore Products' },
       linkHref: { type: String, default: '/products' },
@@ -209,7 +209,7 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
       aboutText: {
         type: String,
         default:
-          'Dark Power pairs hand-harvested Royal Medjool dates with single-origin Belgian couverture chocolate in three signature flavors—Vanilla, Mango, and Rose—crafted without refined sugar.',
+          'Dark Power pairs hand-selected Royal Medjool dates with rich Belgian chocolate in three signature flavours—Vanilla, Mango, and Rose—crafted without refined sugar.',
       },
       copyrightText: {
         type: String,
@@ -303,12 +303,12 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
         },
         {
           imageUrl: '/images/products/rose-pistachio-dates.jpg',
-          caption: 'Dark Power Rose — Kannauj Damask rose petals meet roasted pistachios & silky couverture.',
+          caption: 'Dark Power Rose — Kannauj Damask rose petals meet roasted pistachios & silky chocolate.',
           handle: '@darkpowerchocolates',
         },
         {
           imageUrl: '/images/story/cacao-craftsmanship.jpg',
-          caption: 'Tempered on marble slabs in small morning batches at our Fort atelier.',
+          caption: 'Tempered on marble slabs in small morning batches at our Mumbai kitchen.',
           handle: '@darkpowerchocolates',
         },
       ],
@@ -331,12 +331,12 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
     editorialContent: {
       brandStoryHeading: {
         type: String,
-        default: 'An Atelier Devoted to the Art of Chocolate-Coated Dates',
+        default: 'Dedicated to Crafting Chocolate-Coated Dates',
       },
       brandStoryBody: {
         type: String,
         default:
-          'Dark Power began with a pursuit of balance—pairing velvet Medjool dates with finely tempered chocolate and delicate botanicals. Every box is composed to feel effortless at a quiet evening table or an unforgettable celebration.',
+          'Dark Power began with a simple idea—pairing soft Medjool dates with smooth tempered chocolate and natural flavours. Every box is made to feel special at a quiet evening table or family celebration.',
       },
       howWeStartedHeading: {
         type: String,
@@ -345,7 +345,7 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
       howWeStartedBody: {
         type: String,
         default:
-          'What started as weekend tastings among family in Mumbai quickly revealed how extraordinary whole dates taste when paired with pure couverture instead of heavy sugar syrups. We refined three signature expressions—Mango, Vanilla, and Rose—and built our dedicated chocolaterie around them.',
+          'What started as weekend tastings among family in Mumbai quickly showed how delicious whole dates taste when paired with pure chocolate instead of heavy sugar syrups. We perfected three signature flavours—Mango, Vanilla, and Rose—and built our dedicated kitchen around them.',
       },
       craftsmanshipHeading: {
         type: String,
@@ -354,11 +354,11 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
       craftsmanshipBody: {
         type: String,
         default:
-          'Each date is graded by hand, pitted individually, filled with slow-prepared centres, and enrobed in marble-tempered couverture. Insulated packaging protects the satin snap and aroma on every journey across India.',
+          'Each date is graded by hand, pitted individually, filled with slow-prepared centres, and dipped in marble-tempered chocolate. Chilled packaging protects the crisp finish and aroma on every delivery across All India.',
       },
       giftingHeading: {
         type: String,
-        default: 'Curated Boxes for Thoughtful Gifting',
+        default: 'Gift Boxes for Every Occasion',
       },
       giftingBody: {
         type: String,
@@ -407,7 +407,7 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
           },
           {
             imageUrl: '/images/hero/hero-royal-gifting.jpg',
-            caption: 'Bespoke Gifting & Presentation Boxes',
+            caption: 'Custom Gift Boxes & Hampers',
           },
         ],
       },
@@ -415,9 +415,9 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
     inquirySubjects: {
       type: [String],
       default: [
-        'Order & Delivery Concierge',
-        'Vanilla / Mango / Rose Tasting Inquiry',
-        'Bulk Tasting Orders',
+        'Order & Delivery Support',
+        'Vanilla / Mango / Rose Flavour Inquiry',
+        'Bulk Orders',
         'Corporate & Festive Gifting',
         'Press & Media',
       ],

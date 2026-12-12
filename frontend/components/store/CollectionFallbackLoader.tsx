@@ -42,7 +42,7 @@ export function CollectionFallbackLoader({ slug }: { slug: string }) {
   if (notFoundState) {
     return (
       <div className="luxury-container py-20 text-center space-y-5">
-        <p className="text-xs uppercase tracking-[0.28em] text-[#946B4A] font-semibold">
+        <p className="text-xs tracking-wide text-[#946B4A] font-semibold">
           404 — Dark Power
         </p>
         <h1 className="font-serif text-4xl text-[#472807]">Collection Not Found</h1>
@@ -51,7 +51,7 @@ export function CollectionFallbackLoader({ slug }: { slug: string }) {
         </p>
         <Link
           href="/products"
-          className="inline-block px-6 py-2.5 bg-[#472807] text-[#FFFDF9] rounded-full text-xs uppercase tracking-[0.16em] font-semibold"
+          className="inline-block px-6 py-2.5 bg-[#472807] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold"
         >
           Browse All Products
         </Link>
@@ -66,7 +66,7 @@ export function CollectionFallbackLoader({ slug }: { slug: string }) {
         <button
           type="button"
           onClick={() => void load()}
-          className="px-6 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs font-semibold uppercase tracking-wider"
+          className="px-6 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm font-semibold tracking-wide"
         >
           Retry
         </button>
@@ -105,7 +105,7 @@ export function CollectionView({
         </div>
         <Link
           href="/products"
-          className="text-xs uppercase tracking-[0.18em] font-semibold text-[#7A2326] underline underline-offset-4 hover:text-[#472807] w-fit shrink-0"
+          className="text-xs sm:text-sm tracking-wide font-semibold text-[#7A2326] underline underline-offset-4 hover:text-[#472807] w-fit shrink-0"
         >
           View All Products
         </Link>

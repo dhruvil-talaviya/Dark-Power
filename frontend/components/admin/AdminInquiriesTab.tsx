@@ -136,8 +136,8 @@ export function AdminInquiriesTab({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#946B4A]">
-            Concierge inbox
+          <p className="text-xs font-semibold tracking-wide text-[#946B4A]">
+            Support Inbox
           </p>
           <h1 className="mt-1 font-serif text-3xl text-[#472807]">Customer Inquiries</h1>
           <p className="mt-1 text-xs text-[#946B4A]">
@@ -169,15 +169,15 @@ export function AdminInquiriesTab({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-[#E3BE9E] bg-[#FFFDF9] p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#946B4A]">Total</p>
+          <p className="text-[11px] font-semibold tracking-wide text-[#946B4A]">Total</p>
           <p className="mt-1 font-serif text-2xl text-[#472807]">{inquiries.length}</p>
         </div>
         <div className="rounded-2xl border border-[#E3BE9E] bg-[#FFFDF9] p-4">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#946B4A]">Unread</p>
+          <p className="text-[11px] font-semibold tracking-wide text-[#946B4A]">Unread</p>
           <p className="mt-1 font-serif text-2xl text-[#7A2326]">{unreadCount}</p>
         </div>
         <div className="col-span-2 rounded-2xl border border-[#E3BE9E] bg-[#FFFDF9] p-4 sm:col-span-1">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-[#946B4A]">Showing</p>
+          <p className="text-[11px] font-semibold tracking-wide text-[#946B4A]">Showing</p>
           <p className="mt-1 font-serif text-2xl text-[#472807]">{visibleInquiries.length}</p>
         </div>
       </div>
@@ -225,7 +225,7 @@ export function AdminInquiriesTab({
         <div className="space-y-3">
           {pagedInquiries.map((inquiry) => {
             const metadata = inquiry.metadata || {};
-            const subject = metadata.subject || inquiry.title.replace(/^New Concierge Inquiry:\s*/i, '');
+            const subject = metadata.subject || inquiry.title.replace(/^New (?:Concierge|Customer) Inquiry:\s*/i, '');
             const message = metadata.message || inquiry.message;
             const rawPhone =
               metadata.phone ||
@@ -247,7 +247,7 @@ export function AdminInquiriesTab({
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       {!inquiry.isRead && (
-                        <span className="rounded-full bg-[#7A2326] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#FFFDF9]">
+                        <span className="rounded-full bg-[#7A2326] px-2.5 py-1 text-[11px] font-semibold tracking-wide text-[#FFFDF9]">
                           New
                         </span>
                       )}

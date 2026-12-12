@@ -50,7 +50,7 @@ const createEmptyForm = (categoryId: string) => ({
   shelfLifeDays: 45,
   basePrice: 1290,
   discountPrice: 1150,
-  ingredientsText: 'Royal Medjool Dates, Chocolate Couverture, Roasted Almonds',
+  ingredientsText: 'Royal Medjool Dates, Pure Chocolate, Roasted Almonds',
   allergensText: 'Tree Nuts (Almonds)',
   highlightsText: 'Small-Batch Crafted, Hand-Pitted Dates, Signature Presentation Box',
   isFeatured: true,
@@ -762,8 +762,8 @@ export function AdminProductsTab() {
                 </select>
               </div>
               <div>
-                <label className="uppercase tracking-wider text-[#946B4A] block mb-1">
-                  Chocolate Couverture Base
+                <label className="tracking-wide text-[#946B4A] block mb-1">
+                  Chocolate Base
                 </label>
                 <select
                   value={form.chocolateType}
@@ -772,10 +772,10 @@ export function AdminProductsTab() {
                   }
                   className="w-full px-3.5 py-2.5 bg-[#FFDEC1] border border-[#E3BE9E] rounded-xl text-sm"
                 >
-                  <option value="dark">Dark Couverture</option>
-                  <option value="milk">Milk Couverture</option>
-                  <option value="white">White Couverture</option>
-                  <option value="ruby">Ruby Couverture</option>
+                  <option value="dark">Dark Chocolate</option>
+                  <option value="milk">Milk Chocolate</option>
+                  <option value="white">White Chocolate</option>
+                  <option value="ruby">Ruby Chocolate</option>
                   <option value="assorted">Assorted</option>
                 </select>
               </div>
