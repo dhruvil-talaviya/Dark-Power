@@ -63,7 +63,7 @@ export function StoreProvider({
   const [storefrontVersion, setStorefrontVersion] = useState(0);
 
   useEffect(() => {
-    if (initialSettings) {
+    if (initialSettings && lastSettingsRefreshAtRef.current === 0) {
       setSettings(initialSettings);
       setSettingsLoaded(true);
     }
@@ -111,9 +111,14 @@ export function StoreProvider({
       return inFlightSettingsRef.current;
     }
 
-    const reqPromise = apiFetch<{ settings: WebsiteSettings }>('/storefront/bootstrap', {
-      cache: 'no-store',
-    })
+    const cacheBust = force ? `?_t=${now}` : '';
+    const reqPromise = apiFetch<{ settings: WebsiteSettings }>(
+      `/storefront/bootstrap${cacheBust}`,
+      {
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' },
+      }
+    )
       .then((res) => {
         if (res?.settings) {
           setSettings(res.settings);
@@ -191,18 +196,23 @@ export function StoreProvider({
     };
 
     const handleVisibilityChange = () => {
-      if (!document.hidden) refreshSoft();
+      if (!document.hidden) refreshForced();
     };
+
+    const pollInterval = window.setInterval(() => {
+      if (!document.hidden) refreshSoft();
+    }, 20_000);
 
     window.addEventListener('storage', handleStorage);
     window.addEventListener(STOREFRONT_SETTINGS_UPDATED_EVENT, handleSettingsUpdated);
-    window.addEventListener('focus', refreshSoft);
+    window.addEventListener('focus', refreshForced);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
+      window.clearInterval(pollInterval);
       window.removeEventListener('storage', handleStorage);
       window.removeEventListener(STOREFRONT_SETTINGS_UPDATED_EVENT, handleSettingsUpdated);
-      window.removeEventListener('focus', refreshSoft);
+      window.removeEventListener('focus', refreshForced);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [refreshSettings]);

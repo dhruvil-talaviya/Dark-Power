@@ -25,6 +25,7 @@ import { AppError } from '../utils/AppError';
 import { invalidateAuthCache } from '../middleware/auth';
 import { asyncHandler, slugify } from '../utils/helpers';
 import { recordAdminAudit } from '../services/auditService';
+import { invalidateBootstrapCache } from '../utils/bootstrapCache';
 import { razorpayService } from '../integrations/razorpay/razorpayService';
 import { notificationService } from '../services/notificationService';
 import { generateGstInvoicePdf } from '../services/invoiceService';
@@ -667,11 +668,82 @@ export const adminUpdateWebsiteSettings = asyncHandler(async (req: Request, res:
     }
   }
 
+  if (
+    editableFields.tastingLookbook &&
+    typeof editableFields.tastingLookbook === 'object' &&
+    !Array.isArray(editableFields.tastingLookbook)
+  ) {
+    const tl = editableFields.tastingLookbook as Record<string, unknown>;
+    const rawItems = Array.isArray(tl.items) ? tl.items : [];
+    const rawMarquee = Array.isArray(tl.marqueeItems) ? tl.marqueeItems : [];
+    editableFields.tastingLookbook = {
+      eyebrow: String(tl.eyebrow || '').trim() || 'Flavour Tasting Guide',
+      heading: String(tl.heading || '').trim() || 'Crafted Layer by Layer',
+      subtitle:
+        String(tl.subtitle || '').trim() ||
+        'Select a flavour to explore its ingredients and chocolate layers.',
+      marqueeEnabled: tl.marqueeEnabled !== false,
+      marqueeItems: rawMarquee
+        .map((raw) => {
+          const item = (raw || {}) as { text?: string; tone?: string };
+          return {
+            text: String(item.text || '').trim(),
+            tone: item.tone === 'rose' || item.tone === 'gold' ? item.tone : 'ivory',
+          };
+        })
+        .filter((m) => m.text.length > 0),
+      items: rawItems
+        .map((raw, idx) => {
+          const item = (raw || {}) as {
+            key?: string;
+            shortLabel?: string;
+            label?: string;
+            chapter?: string;
+            headline?: string;
+            productSlug?: string;
+            image?: string;
+            description?: string;
+            ctaLabel?: string;
+            specs?: Array<{ label?: string; value?: string }>;
+          };
+          const shortLabel = String(item.shortLabel || '').trim() || `Flavour ${idx + 1}`;
+          const key =
+            String(item.key || '')
+              .trim()
+              .toLowerCase()
+              .replace(/[^a-z0-9_-]+/g, '-') || `flavour-${idx + 1}`;
+          const label = String(item.label || '').trim() || shortLabel;
+          const specs = Array.isArray(item.specs)
+            ? item.specs
+                .map((sp) => ({
+                  label: String(sp?.label || '').trim(),
+                  value: String(sp?.value || '').trim(),
+                }))
+                .filter((sp) => sp.label || sp.value)
+            : [];
+          return {
+            key,
+            shortLabel,
+            label,
+            chapter: String(item.chapter || '').trim(),
+            headline: String(item.headline || '').trim() || shortLabel,
+            productSlug: String(item.productSlug || '').trim() || 'mango-chocolate-dates',
+            image: String(item.image || '').trim() || '/images/products/darkpower-mango.jpg',
+            description: String(item.description || '').trim(),
+            ctaLabel: String(item.ctaLabel || '').trim(),
+            specs,
+          };
+        })
+        .filter((it) => it.shortLabel && it.image),
+    };
+  }
+
   const settings = await WebsiteSettings.findOneAndUpdate(
     { key: 'global' },
     { $set: editableFields },
     { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
   );
+  invalidateBootstrapCache();
   await recordAdminAudit(req, 'UPDATE_SETTINGS', 'WebsiteSettings', String(settings._id));
   res.json({ success: true, data: settings });
 });

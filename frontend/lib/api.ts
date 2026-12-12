@@ -270,3 +270,42 @@ export function resolveProductFlavour(product: {
   if (lowerName.includes('rose')) return 'rose';
   return 'vanilla';
 }
+
+/** Resolves relative asset or page paths into an absolute public URL for sharing/OG tags. */
+export function toAbsolutePublicUrl(pathOrUrl?: string, baseUrl = SITE_URL): string {
+  const raw = (pathOrUrl || '').trim();
+  if (!raw) return '';
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const cleanBase = baseUrl.replace(/\/$/, '');
+  const cleanPath = raw.startsWith('/') ? raw : `/${raw}`;
+  return `${cleanBase}${cleanPath}`;
+}
+
+/** Builds a WhatsApp order/enquiry URL containing product details, link, and photo URL. */
+export function buildProductWhatsAppUrl(params: {
+  whatsappNumber?: string;
+  productName: string;
+  productSlug: string;
+  variantLabel?: string;
+  weightGrams?: number;
+  price: number;
+  imageUrl?: string;
+}): string {
+  const cleanPhone = (params.whatsappNumber || '919800000000').replace(/[^0-9]/g, '');
+  const productUrl = toAbsolutePublicUrl(`/products/${params.productSlug}`);
+  const photoUrl = toAbsolutePublicUrl(params.imageUrl);
+  const packInfo = params.variantLabel
+    ? `${params.variantLabel}${params.weightGrams ? ` (${params.weightGrams}g)` : ''}`
+    : 'Standard Box';
+
+  const lines = [
+    'Hi Dark Power, I would like to order:',
+    `• *Product:* ${params.productName}`,
+    `• *Pack:* ${packInfo}`,
+    `• *Price:* ${formatINR(params.price)}`,
+    `• *Product Link:* ${productUrl}`,
+    ...(photoUrl ? [`• *Product Photo:* ${photoUrl}`] : []),
+  ];
+
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
+}

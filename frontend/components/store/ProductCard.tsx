@@ -6,7 +6,13 @@ import Link from 'next/link';
 import { Heart, ShoppingBag, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Product } from '@/types';
-import { formatINR, getPrimaryProductImage, isRemoteImageUrl, resolveProductFlavour } from '@/lib/api';
+import {
+  buildProductWhatsAppUrl,
+  formatINR,
+  getPrimaryProductImage,
+  isRemoteImageUrl,
+  resolveProductFlavour,
+} from '@/lib/api';
 import { useStore } from '@/context/StoreContext';
 
 const FLAVOUR_BADGE_MAP: Record<string, { bg: string; text: string; label: string }> = {
@@ -184,9 +190,15 @@ export function ProductCard({
           </button>
         ) : (
           <a
-            href={`https://wa.me/${waNum}?text=${encodeURIComponent(
-              `Hi Dark Power, I would like to enquire about ${product.name} (${defaultVariant?.label || 'Box'} - ${formatINR(effectivePrice)}).`
-            )}`}
+            href={buildProductWhatsAppUrl({
+              whatsappNumber: waNum,
+              productName: product.name,
+              productSlug: product.slug,
+              variantLabel: defaultVariant?.label,
+              weightGrams: defaultVariant?.weightGrams,
+              price: effectivePrice,
+              imageUrl: imageSrc,
+            })}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 rounded-full bg-[#7A2326] px-2.5 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold tracking-wide text-[#FFFDF9] transition-colors hover:bg-[#472807] shrink-0 whitespace-nowrap"

@@ -108,7 +108,9 @@ export const getStorefrontBootstrap = asyncHandler(async (_req: Request, res: Re
     };
   });
 
-  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
   res.json({
     success: true,
     data: responseData,

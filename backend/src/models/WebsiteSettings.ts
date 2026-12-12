@@ -124,6 +124,28 @@ export interface IWebsiteSettings extends Document {
       caption?: string;
     }>;
   };
+  tastingLookbook?: {
+    eyebrow: string;
+    heading: string;
+    subtitle: string;
+    marqueeEnabled?: boolean;
+    marqueeItems?: Array<{
+      text: string;
+      tone?: 'ivory' | 'rose' | 'gold';
+    }>;
+    items: Array<{
+      key: string;
+      shortLabel: string;
+      label: string;
+      chapter: string;
+      headline: string;
+      productSlug: string;
+      image: string;
+      description: string;
+      ctaLabel?: string;
+      specs: Array<{ label: string; value: string }>;
+    }>;
+  };
   inquirySubjects: string[];
   updatedAt: Date;
   createdAt: Date;
@@ -408,6 +430,110 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
           {
             imageUrl: '/images/hero/hero-royal-gifting.jpg',
             caption: 'Custom Gift Boxes & Hampers',
+          },
+        ],
+      },
+    },
+    tastingLookbook: {
+      eyebrow: { type: String, default: 'Flavour Tasting Guide' },
+      heading: { type: String, default: 'Crafted Layer by Layer' },
+      subtitle: {
+        type: String,
+        default: 'Select a flavour to explore its ingredients and chocolate layers.',
+      },
+      marqueeEnabled: { type: Boolean, default: true },
+      marqueeItems: {
+        type: [
+          {
+            text: { type: String, required: true },
+            tone: { type: String, enum: ['ivory', 'rose', 'gold'], default: 'ivory' },
+          },
+        ],
+        default: [
+          { text: 'Small-Batch Marble Tempered', tone: 'rose' },
+          { text: 'Hand-Pitted Royal Medjool Dates', tone: 'ivory' },
+          { text: 'Zero Refined Sugar Added', tone: 'gold' },
+          { text: 'Mango • Vanilla • Rose', tone: 'ivory' },
+          { text: 'Chilled All-India Delivery', tone: 'ivory' },
+        ],
+      },
+      items: {
+        type: [
+          {
+            key: { type: String, required: true },
+            shortLabel: { type: String, required: true },
+            label: { type: String, default: '' },
+            chapter: { type: String, default: '' },
+            headline: { type: String, required: true },
+            productSlug: { type: String, default: 'mango-chocolate-dates' },
+            image: { type: String, required: true },
+            description: { type: String, default: '' },
+            ctaLabel: { type: String, default: '' },
+            specs: {
+              type: [
+                {
+                  label: { type: String, default: '' },
+                  value: { type: String, default: '' },
+                },
+              ],
+              default: [],
+            },
+          },
+        ],
+        default: [
+          {
+            key: 'mango',
+            shortLabel: 'Mango',
+            label: 'Alphonso Mango',
+            chapter: 'Flavour I • Ratnagiri Harvest',
+            headline: 'Alphonso Mango & Dark Chocolate',
+            productSlug: 'mango-chocolate-dates',
+            image: '/images/products/darkpower-mango.jpg',
+            description:
+              'Sun-ripened Ratnagiri Alphonso mango cream folded into hand-pitted Royal Medjool dates and finished beneath a satin dark chocolate coat.',
+            ctaLabel: 'Discover Alphonso Mango',
+            specs: [
+              { label: 'Outer Shell', value: 'Single-origin marble-tempered dark chocolate' },
+              { label: 'Fruit Heart', value: 'Whole hand-pitted Royal Medjool date' },
+              { label: 'Signature Filling', value: 'Silky Alphonso mango ganache, zero sugar syrup' },
+              { label: 'Serving & Boxes', value: 'Serve cool (16°C–20°C) • 180g, 360g & 720g' },
+            ],
+          },
+          {
+            key: 'vanilla',
+            shortLabel: 'Vanilla',
+            label: 'Ivory Vanilla',
+            chapter: 'Flavour II • Madagascar Bourbon',
+            headline: 'Vanilla Bean & Roasted Almond Praline',
+            productSlug: 'vanilla-chocolate-dates',
+            image: '/images/products/darkpower-vanilla.jpg',
+            description:
+              'Fragrant Madagascar vanilla bean cream and slow-roasted almond praline tucked inside tender Medjool dates, cloaked in smooth chocolate.',
+            ctaLabel: 'Discover Ivory Vanilla',
+            specs: [
+              { label: 'Outer Shell', value: 'Silky chocolate with signature white drizzle' },
+              { label: 'Fruit Heart', value: 'Whole hand-pitted Royal Medjool date' },
+              { label: 'Signature Filling', value: 'Vanilla bean cremeux & crushed roasted almonds' },
+              { label: 'Serving & Boxes', value: 'Pair with espresso • 180g, 360g & 720g' },
+            ],
+          },
+          {
+            key: 'rose',
+            shortLabel: 'Rose',
+            label: 'Damask Rose',
+            chapter: 'Flavour III • Kannauj Floral',
+            headline: 'Damask Rose & Green Pistachio',
+            productSlug: 'rose-chocolate-dates',
+            image: '/images/products/rose-pistachio-dates.jpg',
+            description:
+              'Aromatic Damask rose ganache and crisp roasted pistachios wrapped in plump Medjool dates and crowned with dried rose petals.',
+            ctaLabel: 'Discover Damask Rose',
+            specs: [
+              { label: 'Outer Shell', value: 'Silky chocolate topped with crimson rose petals' },
+              { label: 'Fruit Heart', value: 'Whole hand-pitted Royal Medjool date' },
+              { label: 'Signature Filling', value: 'Kannauj rose cream & roasted green pistachios' },
+              { label: 'Serving & Boxes', value: 'Festive & hospitality gifting • 180g, 360g & 720g' },
+            ],
           },
         ],
       },

@@ -35,7 +35,16 @@ import {
 import { apiFetch } from '@/lib/api';
 import { prepareImageForUpload } from '@/lib/imageUpload';
 import { notifyStorefrontSettingsUpdated } from '@/lib/storefrontSync';
-import { Banner, CmsPageData, FAQ, WebsiteSettings } from '@/types';
+import { DEFAULT_TASTING_LOOKBOOK, resolveTastingLookbook } from '@/lib/tastingLookbook';
+import {
+  Banner,
+  CmsPageData,
+  FAQ,
+  MarqueeItem,
+  TastingLookbookConfig,
+  TastingLookbookItem,
+  WebsiteSettings,
+} from '@/types';
 import { LuxurySelect } from '@/components/ui/LuxurySelect';
 import { useAdminToast } from './AdminToastContext';
 import { AdminPagination } from './AdminPagination';
@@ -56,8 +65,8 @@ const HOMEPAGE_SECTION_META: Array<{
   },
   {
     key: 'showBestSellers',
-    label: 'Featured Products Grid',
-    desc: 'Displays top 3 featured products with pricing',
+    label: 'Flavour Tasting Guide',
+    desc: 'Shows interactive Mango, Vanilla & Rose layer breakdown on Home',
     icon: Grid,
   },
   {
@@ -137,6 +146,7 @@ export function AdminCmsTab() {
 
   const [newFaqQ, setNewFaqQ] = useState('');
   const [newFaqA, setNewFaqA] = useState('');
+  const [selectedLookbookIdx, setSelectedLookbookIdx] = useState(0);
   const [faqPage, setFaqPage] = useState(1);
   const faqPageSize = 6;
   const faqPageCount = Math.max(1, Math.ceil(faqs.length / faqPageSize));
@@ -188,6 +198,7 @@ export function AdminCmsTab() {
               res.settings.inquirySubjects && res.settings.inquirySubjects.length > 0
                 ? res.settings.inquirySubjects
                 : DEFAULT_INQUIRY_SUBJECTS,
+            tastingLookbook: resolveTastingLookbook(res.settings.tastingLookbook),
           }
         : res.settings;
       setSettings(loadedSettings);
@@ -320,6 +331,51 @@ export function AdminCmsTab() {
     }
   };
 
+  const updateTastingLookbook = (patch: Partial<TastingLookbookConfig>) => {
+    setSettings((prev) => {
+      if (!prev) return prev;
+      const current = prev.tastingLookbook || DEFAULT_TASTING_LOOKBOOK;
+      return {
+        ...prev,
+        tastingLookbook: {
+          ...current,
+          ...patch,
+        },
+      };
+    });
+  };
+
+  const updateLookbookItem = (idx: number, patch: Partial<TastingLookbookItem>) => {
+    const items = settings?.tastingLookbook?.items || DEFAULT_TASTING_LOOKBOOK.items;
+    updateTastingLookbook({
+      items: items.map((it, i) => (i === idx ? { ...it, ...patch } : it)),
+    });
+  };
+
+  const handleLookbookImageUpload = async (idx: number, file: File) => {
+    setUploading(`lookbook:${idx}`);
+    setUploadError('');
+    try {
+      const fd = new FormData();
+      fd.append('images', await prepareImageForUpload(file));
+      const uploaded = await apiFetch<Array<{ url: string }>>('/admin/upload', {
+        method: 'POST',
+        body: fd,
+        isAdmin: true,
+      });
+      if (uploaded[0]) {
+        updateLookbookItem(idx, { image: uploaded[0].url });
+        flashSaved('Tasting guide photo uploaded — click Save Flavour Tasting Guide to publish');
+      }
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : 'Tasting guide photo upload failed. Please try again.'
+      );
+    } finally {
+      setUploading(null);
+    }
+  };
+
   const handleSaveSettings = async () => {
     if (!settings) return;
     setSavingAction('settings');
@@ -351,6 +407,7 @@ export function AdminCmsTab() {
           homepageSections: settings.homepageSections,
           editorialContent: settings.editorialContent,
           heroCarousel: heroCarouselPayload,
+          tastingLookbook: settings.tastingLookbook,
           inquirySubjects: settings.inquirySubjects,
         }),
         isAdmin: true,
@@ -361,6 +418,7 @@ export function AdminCmsTab() {
             ? {
                 ...updated,
                 heroCarousel: buildHeroCarouselState(updated.heroCarousel, {}),
+                tastingLookbook: resolveTastingLookbook(updated.tastingLookbook),
               }
             : updated
         );
@@ -758,6 +816,491 @@ export function AdminCmsTab() {
               </div>
             </div>
           </div>
+
+          {/* Interactive Flavour Tasting Guide ("Crafted Layer by Layer") */}
+          {(() => {
+            const lookbook = settings.tastingLookbook || DEFAULT_TASTING_LOOKBOOK;
+            const items = lookbook.items || [];
+            const activeIdx = Math.min(selectedLookbookIdx, Math.max(0, items.length - 1));
+            const activeItem = items[activeIdx];
+
+            return (
+              <div className="bg-[#FFFDF9] border border-[#E3BE9E] rounded-2xl p-6 space-y-5 shadow-[0_6px_20px_rgba(71,40,7,0.04)]">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#FFDEC1] pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-[#FFDEC1] flex items-center justify-center text-[#7A2326] shrink-0">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h2 className="font-serif text-xl text-[#472807]">
+                        Flavour Tasting Guide (Crafted Layer by Layer)
+                      </h2>
+                      <p className="text-xs text-[#946B4A]">
+                        Edit the section headings, flavour tabs (Mango, Vanilla, Rose), photos, ingredient rows, and Discover button link on your Home page.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextKey = `flavour-${items.length + 1}`;
+                      const nextItems: TastingLookbookItem[] = [
+                        ...items,
+                        {
+                          key: nextKey,
+                          shortLabel: `Flavour ${items.length + 1}`,
+                          label: `Signature Flavour ${items.length + 1}`,
+                          chapter: `Flavour ${items.length + 1}`,
+                          headline: 'New Chocolate Date Flavour',
+                          productSlug: 'mango-chocolate-dates',
+                          image: '/images/products/darkpower-mango.jpg',
+                          description: 'Describe this chocolate date flavour and texture.',
+                          ctaLabel: `Discover Flavour ${items.length + 1}`,
+                          specs: [
+                            { label: 'Outer Shell', value: 'Single-origin tempered chocolate' },
+                            { label: 'Fruit Heart', value: 'Whole hand-pitted Royal Medjool date' },
+                          ],
+                        },
+                      ];
+                      updateTastingLookbook({ items: nextItems });
+                      setSelectedLookbookIdx(nextItems.length - 1);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FFDEC1] text-[#472807] text-xs font-semibold hover:bg-[#E3BE9E]"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Flavour Tab
+                  </button>
+                </div>
+
+                {/* Section Header Inputs */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                  <div>
+                    <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                      Section Eyebrow
+                    </label>
+                    <input
+                      type="text"
+                      value={lookbook.eyebrow || ''}
+                      onChange={(e) => updateTastingLookbook({ eyebrow: e.target.value })}
+                      placeholder="Flavour Tasting Guide"
+                      className="w-full px-3.5 py-2.5 bg-[#FFDEC1]/25 border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+                    />
+                  </div>
+                  <div>
+                    <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                      Section Heading
+                    </label>
+                    <input
+                      type="text"
+                      value={lookbook.heading || ''}
+                      onChange={(e) => updateTastingLookbook({ heading: e.target.value })}
+                      placeholder="Crafted Layer by Layer"
+                      className="w-full px-3.5 py-2.5 bg-[#FFDEC1]/25 border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+                    />
+                  </div>
+                  <div>
+                    <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                      Section Subtitle
+                    </label>
+                    <input
+                      type="text"
+                      value={lookbook.subtitle || ''}
+                      onChange={(e) => updateTastingLookbook({ subtitle: e.target.value })}
+                      placeholder="Select a flavour to explore its ingredients and chocolate layers."
+                      className="w-full px-3.5 py-2.5 bg-[#FFDEC1]/25 border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+                    />
+                  </div>
+                </div>
+
+                {/* Tab Switcher */}
+                <div className="flex flex-wrap items-center gap-2 border-b border-[#E3BE9E] pb-3">
+                  {items.map((item, idx) => (
+                    <button
+                      key={`${item.key}-${idx}`}
+                      type="button"
+                      onClick={() => setSelectedLookbookIdx(idx)}
+                      className={`px-4 py-2 rounded-full text-xs font-semibold border transition-colors ${
+                        idx === activeIdx
+                          ? 'bg-[#7A2326] text-[#FFFDF9] border-[#7A2326]'
+                          : 'bg-[#FFDEC1]/30 text-[#472807] border-[#E3BE9E] hover:border-[#7A2326]'
+                      }`}
+                    >
+                      {item.shortLabel || `Tab ${idx + 1}`}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Active Flavour Tab Editor */}
+                {activeItem && (
+                  <div className="p-4 sm:p-5 rounded-xl border border-[#E3BE9E] bg-[#FFDEC1]/20 space-y-4 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={activeItem.image || '/images/products/darkpower-mango.jpg'}
+                          alt={activeItem.headline}
+                          className="w-12 h-12 rounded-xl object-cover border border-[#E3BE9E] bg-[#FFFDF9] shrink-0"
+                        />
+                        <div>
+                          <p className="font-semibold text-sm text-[#7A2326]">
+                            Editing: {activeItem.shortLabel}
+                          </p>
+                          <p className="text-[11px] text-[#946B4A]">
+                            Recommended photo ratio: 1:1 Square (1200 × 1200 px)
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={activeIdx === 0}
+                          onClick={() => {
+                            const copy = [...items];
+                            [copy[activeIdx - 1], copy[activeIdx]] = [
+                              copy[activeIdx],
+                              copy[activeIdx - 1],
+                            ];
+                            updateTastingLookbook({ items: copy });
+                            setSelectedLookbookIdx(activeIdx - 1);
+                          }}
+                          aria-label="Move tab left"
+                          className="p-1.5 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] disabled:opacity-40"
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={activeIdx === items.length - 1}
+                          onClick={() => {
+                            const copy = [...items];
+                            [copy[activeIdx], copy[activeIdx + 1]] = [
+                              copy[activeIdx + 1],
+                              copy[activeIdx],
+                            ];
+                            updateTastingLookbook({ items: copy });
+                            setSelectedLookbookIdx(activeIdx + 1);
+                          }}
+                          aria-label="Move tab right"
+                          className="p-1.5 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] disabled:opacity-40"
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        </button>
+                        {items.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = items.filter((_, i) => i !== activeIdx);
+                              updateTastingLookbook({ items: next });
+                              setSelectedLookbookIdx(Math.max(0, activeIdx - 1));
+                            }}
+                            aria-label="Remove flavour tab"
+                            className="p-1.5 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] text-red-700 hover:bg-red-50"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      <div>
+                        <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                          Tab Title (e.g. Mango)
+                        </label>
+                        <input
+                          type="text"
+                          value={activeItem.shortLabel}
+                          onChange={(e) =>
+                            updateLookbookItem(activeIdx, { shortLabel: e.target.value })
+                          }
+                          className="w-full px-3.5 py-2.5 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+                        />
+                      </div>
+                      <div>
+                        <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                          Chapter / Flavour Eyebrow
+                        </label>
+                        <input
+                          type="text"
+                          value={activeItem.chapter}
+                          onChange={(e) =>
+                            updateLookbookItem(activeIdx, { chapter: e.target.value })
+                          }
+                          placeholder="Flavour I • Ratnagiri Harvest"
+                          className="w-full px-3.5 py-2.5 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+                        />
+                      </div>
+                      <div>
+                        <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                          Card Headline
+                        </label>
+                        <input
+                          type="text"
+                          value={activeItem.headline}
+                          onChange={(e) =>
+                            updateLookbookItem(activeIdx, { headline: e.target.value })
+                          }
+                          className="w-full px-3.5 py-2.5 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+                        />
+                      </div>
+                      <div>
+                        <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                          Button Label
+                        </label>
+                        <input
+                          type="text"
+                          value={activeItem.ctaLabel || ''}
+                          onChange={(e) =>
+                            updateLookbookItem(activeIdx, { ctaLabel: e.target.value })
+                          }
+                          placeholder={`Discover ${activeItem.label || activeItem.shortLabel}`}
+                          className="w-full px-3.5 py-2.5 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+                        />
+                      </div>
+                      <div>
+                        <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                          Product Slug or Path
+                        </label>
+                        <input
+                          type="text"
+                          value={activeItem.productSlug}
+                          onChange={(e) =>
+                            updateLookbookItem(activeIdx, { productSlug: e.target.value })
+                          }
+                          placeholder="mango-chocolate-dates"
+                          className="w-full px-3.5 py-2.5 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
+                        />
+                      </div>
+                      <div>
+                        <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                          Photo URL / Upload
+                        </label>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            value={activeItem.image}
+                            onChange={(e) =>
+                              updateLookbookItem(activeIdx, { image: e.target.value })
+                            }
+                            placeholder="Image URL"
+                            className="flex-1 min-w-0 px-3 py-2.5 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-xs text-[#472807]"
+                          />
+                          <label
+                            className={`cursor-pointer shrink-0 inline-flex items-center gap-1.5 px-3 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-xl hover:bg-[#472807] transition-colors whitespace-nowrap ${
+                              uploading === `lookbook:${activeIdx}` ? 'pointer-events-none opacity-60' : ''
+                            }`}
+                          >
+                            <Upload className="w-3.5 h-3.5" />
+                            {uploading === `lookbook:${activeIdx}` ? 'Uploading...' : 'Upload'}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              disabled={uploading !== null}
+                              className="hidden"
+                              onChange={(e) =>
+                                e.target.files?.[0] &&
+                                handleLookbookImageUpload(activeIdx, e.target.files[0])
+                              }
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1">
+                        Description Paragraph
+                      </label>
+                      <AdminTextarea
+                        rows={2}
+                        maxLength={400}
+                        value={activeItem.description}
+                        onChange={(e) =>
+                          updateLookbookItem(activeIdx, { description: e.target.value })
+                        }
+                      />
+                    </div>
+
+                    {/* Specification Rows */}
+                    <div className="space-y-2.5 pt-2 border-t border-[#E3BE9E]">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-semibold uppercase tracking-wider text-[#946B4A]">
+                          Detail Rows ({activeItem.specs?.length || 0})
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateLookbookItem(activeIdx, {
+                              specs: [
+                                ...(activeItem.specs || []),
+                                { label: 'New Detail', value: '' },
+                              ],
+                            })
+                          }
+                          className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#E3BE9E] text-[#472807] text-[11px] font-semibold hover:border-[#7A2326]"
+                        >
+                          <Plus className="w-3 h-3" /> Add Row
+                        </button>
+                      </div>
+
+                      <div className="space-y-2">
+                        {(activeItem.specs || []).map((spec, sIdx) => (
+                          <div
+                            key={sIdx}
+                            className="grid grid-cols-1 sm:grid-cols-[1fr_2fr_auto] gap-2 items-center"
+                          >
+                            <input
+                              type="text"
+                              value={spec.label}
+                              placeholder="Label (e.g. Outer Shell)"
+                              onChange={(e) => {
+                                const nextSpecs = (activeItem.specs || []).map((row, i) =>
+                                  i === sIdx ? { ...row, label: e.target.value } : row
+                                );
+                                updateLookbookItem(activeIdx, { specs: nextSpecs });
+                              }}
+                              className="px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-lg text-xs text-[#472807]"
+                            />
+                            <input
+                              type="text"
+                              value={spec.value}
+                              placeholder="Detail value"
+                              onChange={(e) => {
+                                const nextSpecs = (activeItem.specs || []).map((row, i) =>
+                                  i === sIdx ? { ...row, value: e.target.value } : row
+                                );
+                                updateLookbookItem(activeIdx, { specs: nextSpecs });
+                              }}
+                              className="px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-lg text-xs text-[#472807]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const nextSpecs = (activeItem.specs || []).filter(
+                                  (_, i) => i !== sIdx
+                                );
+                                updateLookbookItem(activeIdx, { specs: nextSpecs });
+                              }}
+                              aria-label="Remove detail row"
+                              className="p-2 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] text-red-700 hover:bg-red-50 justify-self-end"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Scrolling Ribbon Banner Editor */}
+                <div className="p-4 sm:p-5 rounded-xl border border-[#E3BE9E] bg-[#FFDEC1]/20 space-y-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="font-semibold text-sm text-[#7A2326]">
+                        Scrolling Highlight Ribbon
+                      </p>
+                      <p className="text-[11px] text-[#946B4A]">
+                        The dark brown scrolling text strip shown directly above the Flavour Tasting Guide.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateTastingLookbook({
+                            marqueeEnabled: lookbook.marqueeEnabled === false,
+                          })
+                        }
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                          lookbook.marqueeEnabled !== false
+                            ? 'bg-[#7A2326] text-[#FFFDF9]'
+                            : 'bg-[#FFDEC1] text-[#472807]'
+                        }`}
+                      >
+                        {lookbook.marqueeEnabled !== false ? 'Ribbon ON' : 'Ribbon OFF'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateTastingLookbook({
+                            marqueeItems: [
+                              ...(lookbook.marqueeItems || []),
+                              { text: 'Freshly Packed in Mumbai', tone: 'ivory' },
+                            ],
+                          })
+                        }
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FFFDF9] border border-[#E3BE9E] text-[#472807] text-xs font-semibold hover:border-[#7A2326]"
+                      >
+                        <Plus className="w-3.5 h-3.5" /> Add Phrase
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    {(lookbook.marqueeItems || []).map((mItem, mIdx, mArr) => (
+                      <div
+                        key={mIdx}
+                        className="grid grid-cols-1 sm:grid-cols-[1fr_140px_auto] gap-2 items-center"
+                      >
+                        <input
+                          type="text"
+                          value={mItem.text}
+                          placeholder="Ribbon highlight text"
+                          onChange={(e) => {
+                            const next = mArr.map((row, i) =>
+                              i === mIdx ? { ...row, text: e.target.value } : row
+                            );
+                            updateTastingLookbook({ marqueeItems: next });
+                          }}
+                          className="px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-lg text-xs text-[#472807]"
+                        />
+                        <select
+                          value={mItem.tone || 'ivory'}
+                          onChange={(e) => {
+                            const next = mArr.map((row, i) =>
+                              i === mIdx
+                                ? { ...row, tone: e.target.value as MarqueeItem['tone'] }
+                                : row
+                            );
+                            updateTastingLookbook({ marqueeItems: next });
+                          }}
+                          aria-label="Highlight text color"
+                          className="px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-lg text-xs text-[#472807]"
+                        >
+                          <option value="ivory">Cream Text</option>
+                          <option value="rose">Rose Highlight</option>
+                          <option value="gold">Gold Highlight</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = mArr.filter((_, i) => i !== mIdx);
+                            updateTastingLookbook({ marqueeItems: next });
+                          }}
+                          aria-label="Remove ribbon phrase"
+                          className="p-2 rounded-lg border border-[#E3BE9E] bg-[#FFFDF9] text-red-700 hover:bg-red-50 justify-self-end"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={handleSaveSettings}
+                    disabled={savingAction === 'settings'}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807] disabled:cursor-wait disabled:opacity-60"
+                  >
+                    <Save className="w-3.5 h-3.5" />{' '}
+                    {savingAction === 'settings' ? 'Saving...' : 'Save Flavour Tasting Guide'}
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Show / Hide Homepage Sections with Plain Descriptions & Icons */}
           <div className="bg-[#FFFDF9] border border-[#E3BE9E] rounded-2xl p-6 space-y-4 shadow-[0_6px_20px_rgba(71,40,7,0.04)]">

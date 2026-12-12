@@ -121,6 +121,38 @@ export interface FAQ {
   showOnHome: boolean;
 }
 
+export interface TastingLookbookSpec {
+  label: string;
+  value: string;
+}
+
+export interface TastingLookbookItem {
+  key: string;
+  shortLabel: string;
+  label: string;
+  chapter: string;
+  headline: string;
+  productSlug: string;
+  image: string;
+  description: string;
+  ctaLabel?: string;
+  specs: TastingLookbookSpec[];
+}
+
+export interface MarqueeItem {
+  text: string;
+  tone?: 'ivory' | 'rose' | 'gold';
+}
+
+export interface TastingLookbookConfig {
+  eyebrow: string;
+  heading: string;
+  subtitle: string;
+  marqueeEnabled?: boolean;
+  marqueeItems?: MarqueeItem[];
+  items: TastingLookbookItem[];
+}
+
 export interface WebsiteSettings {
   brandName: string;
   slogan: string;
@@ -200,6 +232,7 @@ export interface WebsiteSettings {
       caption?: string;
     }>;
   };
+  tastingLookbook?: TastingLookbookConfig;
   inquirySubjects?: string[];
 }
 

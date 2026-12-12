@@ -15,7 +15,14 @@ import {
   Star,
 } from 'lucide-react';
 import { Product, ProductVariant, Review } from '@/types';
-import { apiFetch, formatINR, isRemoteImageUrl, resolveProductFlavour } from '@/lib/api';
+import {
+  API_BASE_URL,
+  apiFetch,
+  buildProductWhatsAppUrl,
+  formatINR,
+  isRemoteImageUrl,
+  resolveProductFlavour,
+} from '@/lib/api';
 import { useStore } from '@/context/StoreContext';
 import { ProductCard } from './ProductCard';
 import { BrandLoader } from './BrandLoader';
@@ -556,9 +563,15 @@ export function ProductDetailClient({
           ) : (
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-2">
               <a
-                href={`https://wa.me/${waNum}?text=${encodeURIComponent(
-                  `Hi Dark Power, I would like to order / enquire about ${product.name} (${selectedVariant?.label || 'Standard Box'} - ${formatINR(effectivePrice)}).`
-                )}`}
+                href={buildProductWhatsAppUrl({
+                  whatsappNumber: waNum,
+                  productName: product.name,
+                  productSlug: product.slug,
+                  variantLabel: selectedVariant?.label,
+                  weightGrams: selectedVariant?.weightGrams,
+                  price: effectivePrice,
+                  imageUrl: activeImage,
+                })}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto sm:flex-1 min-h-[48px] px-7 py-3 bg-[#7A2326] text-[#FFFDF9] rounded-full text-sm tracking-wide font-semibold hover:bg-[#472807] transition-colors inline-flex items-center justify-center gap-2 shadow-sm"

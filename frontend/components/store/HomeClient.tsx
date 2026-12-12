@@ -11,11 +11,12 @@ import {
   MessageSquareQuote,
   Star,
 } from 'lucide-react';
-import { Banner, Category, FAQ, Product, Review, WebsiteSettings } from '@/types';
+import { Banner, Category, FAQ, Product, Review, TastingLookbookItem, WebsiteSettings } from '@/types';
 import { apiFetch, formatINR, isRemoteImageUrl } from '@/lib/api';
+import { resolveTastingLookbook } from '@/lib/tastingLookbook';
 import { useStore } from '@/context/StoreContext';
 import { LazyVideo } from '@/components/ui/LazyVideo';
-import { AnimatedLuxuryButton } from '@/components/ui/AnimatedLuxuryButton';
+import { AnimatedLuxuryButton, ButtonFlavour } from '@/components/ui/AnimatedLuxuryButton';
 
 interface HomeClientProps {
   settings: WebsiteSettings | null;
@@ -70,60 +71,6 @@ const COLLECTION_IDENTITIES = [
   },
 ];
 
-const TASTING_LOOKBOOK = [
-  {
-    key: 'mango',
-    shortLabel: 'Mango',
-    label: 'Alphonso Mango',
-    chapter: 'Flavour I • Ratnagiri Harvest',
-    headline: 'Alphonso Mango & Dark Chocolate',
-    productSlug: 'mango-chocolate-dates',
-    image: '/images/products/darkpower-mango.jpg',
-    description:
-      'Sun-ripened Ratnagiri Alphonso mango cream folded into hand-pitted Royal Medjool dates and finished beneath a satin dark chocolate coat.',
-    specs: [
-      { label: 'Outer Shell', value: 'Single-origin marble-tempered dark chocolate' },
-      { label: 'Fruit Heart', value: 'Whole hand-pitted Royal Medjool date' },
-      { label: 'Signature Filling', value: 'Silky Alphonso mango ganache, zero sugar syrup' },
-      { label: 'Serving & Boxes', value: 'Serve cool (16°C–20°C) • 180g, 360g & 720g' },
-    ],
-  },
-  {
-    key: 'vanilla',
-    shortLabel: 'Vanilla',
-    label: 'Ivory Vanilla',
-    chapter: 'Flavour II • Madagascar Bourbon',
-    headline: 'Vanilla Bean & Roasted Almond Praline',
-    productSlug: 'vanilla-chocolate-dates',
-    image: '/images/products/darkpower-vanilla.jpg',
-    description:
-      'Fragrant Madagascar vanilla bean cream and slow-roasted almond praline tucked inside tender Medjool dates, cloaked in smooth chocolate.',
-    specs: [
-      { label: 'Outer Shell', value: 'Silky chocolate with signature white drizzle' },
-      { label: 'Fruit Heart', value: 'Whole hand-pitted Royal Medjool date' },
-      { label: 'Signature Filling', value: 'Vanilla bean cremeux & crushed roasted almonds' },
-      { label: 'Serving & Boxes', value: 'Pair with espresso • 180g, 360g & 720g' },
-    ],
-  },
-  {
-    key: 'rose',
-    shortLabel: 'Rose',
-    label: 'Damask Rose',
-    chapter: 'Flavour III • Kannauj Floral',
-    headline: 'Damask Rose & Green Pistachio',
-    productSlug: 'rose-chocolate-dates',
-    image: '/images/products/rose-pistachio-dates.jpg',
-    description:
-      'Aromatic Damask rose ganache and crisp roasted pistachios wrapped in plump Medjool dates and crowned with dried rose petals.',
-    specs: [
-      { label: 'Outer Shell', value: 'Silky chocolate topped with crimson rose petals' },
-      { label: 'Fruit Heart', value: 'Whole hand-pitted Royal Medjool date' },
-      { label: 'Signature Filling', value: 'Kannauj rose cream & roasted green pistachios' },
-      { label: 'Serving & Boxes', value: 'Festive & hospitality gifting • 180g, 360g & 720g' },
-    ],
-  },
-];
-
 export function HomeClient({
   settings,
   banners: initialBanners,
@@ -159,7 +106,10 @@ export function HomeClient({
       bestSellers?: Product[];
       topReviews?: Review[];
       totalReviewsCount?: number;
-    }>('/storefront/bootstrap', { cache: 'no-store' })
+    }>(`/storefront/bootstrap?_v=${storefrontVersion}`, {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' },
+    })
       .then((res) => {
         if (!active || !res) return;
         if (Array.isArray(res.banners)) setBanners(res.banners);
@@ -176,7 +126,7 @@ export function HomeClient({
     };
   }, [storefrontVersion]);
 
-  const [activeTastingKey, setActiveTastingKey] = useState<'mango' | 'vanilla' | 'rose'>('mango');
+  const [activeTastingKey, setActiveTastingKey] = useState<string>('mango');
   const [reviewsPaused, setReviewsPaused] = useState(false);
 
   const heroBanner = banners.find((b) => b.placement === 'hero') || {
@@ -193,8 +143,10 @@ export function HomeClient({
 
   const sections = resolvedSettings?.homepageSections || {};
   const editorial = resolvedSettings?.editorialContent || {};
+  const lookbook = resolveTastingLookbook(resolvedSettings?.tastingLookbook);
+  const lookbookItems: TastingLookbookItem[] = lookbook.items;
   const activeTaste =
-    TASTING_LOOKBOOK.find((t) => t.key === activeTastingKey) || TASTING_LOOKBOOK[0];
+    lookbookItems.find((t) => t.key === activeTastingKey) || lookbookItems[0];
 
   const carouselCfg = resolvedSettings?.heroCarousel;
   const carouselEnabled = carouselCfg?.enabled !== false;
@@ -203,7 +155,7 @@ export function HomeClient({
   const carouselSize = carouselCfg?.carouselSize || 'standard';
   const heroHeightClass =
     carouselSize === 'compact'
-      ? 'w-full h-[240px] sm:aspect-[2/1] sm:h-auto lg:h-[420px]'
+      ? 'w-full aspect-[16/9] sm:aspect-[2/1] md:aspect-[21/9]'
       : carouselSize === 'grand'
         ? 'w-full aspect-[4/5] sm:aspect-[4/3] md:aspect-[16/9]'
         : 'w-full aspect-square sm:aspect-[4/3] md:aspect-[2/1]';
@@ -239,36 +191,39 @@ export function HomeClient({
   const effectiveSlides = heroSlides.length > 0 ? heroSlides : fallbackSlides;
   const [slideIdx, setSlideIdx] = useState(0);
   const [carouselPaused, setCarouselPaused] = useState(false);
-  const touchStartXRef = React.useRef<number | null>(null);
+  const [brokenSlideUrls, setBrokenSlideUrls] = useState<Record<string, boolean>>({});
+  const touchStartRef = React.useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
-    setSlideIdx(0);
+    setSlideIdx((prev) => (prev >= effectiveSlides.length ? 0 : prev));
   }, [effectiveSlides.length]);
 
   const activeSlideIndex = slideIdx % effectiveSlides.length;
 
   useEffect(() => {
     if (!carouselEnabled || carouselPaused || effectiveSlides.length <= 1) return;
-    const timer = setInterval(() => {
+    const timer = window.setInterval(() => {
       setSlideIdx((prev) => (prev + 1) % effectiveSlides.length);
     }, autoPlayMs);
-    return () => clearInterval(timer);
+    return () => window.clearInterval(timer);
   }, [carouselEnabled, carouselPaused, effectiveSlides.length, autoPlayMs]);
 
   const handleCarouselTouchStart = (e: React.TouchEvent<HTMLElement>) => {
-    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+    const touch = e.touches[0];
+    touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
     setCarouselPaused(true);
   };
 
   const handleCarouselTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
-    const startX = touchStartXRef.current;
-    touchStartXRef.current = null;
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
     setCarouselPaused(false);
-    if (startX === null || !carouselEnabled || effectiveSlides.length <= 1) return;
-    const endX = e.changedTouches[0]?.clientX;
-    if (typeof endX !== 'number') return;
-    const deltaX = endX - startX;
-    if (Math.abs(deltaX) < 40) return;
+    if (!start || !carouselEnabled || effectiveSlides.length <= 1) return;
+    const endTouch = e.changedTouches[0];
+    if (!endTouch) return;
+    const deltaX = endTouch.clientX - start.x;
+    const deltaY = endTouch.clientY - start.y;
+    if (Math.abs(deltaY) > Math.abs(deltaX) || Math.abs(deltaX) < 40) return;
     setSlideIdx((prev) =>
       deltaX < 0
         ? (prev + 1) % effectiveSlides.length
@@ -276,15 +231,30 @@ export function HomeClient({
     );
   };
 
+  const handleCarouselTouchCancel = () => {
+    touchStartRef.current = null;
+    setCarouselPaused(false);
+  };
+
+  const markBrokenSlideUrl = (url: string) => {
+    if (!url || url === '/images/hero/hero-dates-chocolate.jpg') return;
+    setBrokenSlideUrls((prev) => (prev[url] ? prev : { ...prev, [url]: true }));
+  };
+
   return (
     <div className="bg-[#FFDEC1] text-[#472807]">
       {/* 3. PURE AUTOMATED FULL-WIDTH HERO CAROUSEL (Zero Overlay Text, Zero Buttons — Auto-Cycles by Seconds + Mobile Swipe) */}
       <section
         className="relative w-full overflow-hidden bg-[#FFFDF9] border-b border-[#E3BE9E]"
-        onMouseEnter={() => setCarouselPaused(true)}
-        onMouseLeave={() => setCarouselPaused(false)}
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') setCarouselPaused(true);
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse') setCarouselPaused(false);
+        }}
         onTouchStart={handleCarouselTouchStart}
         onTouchEnd={handleCarouselTouchEnd}
+        onTouchCancel={handleCarouselTouchCancel}
       >
         <div className={`relative w-full ${heroHeightClass} overflow-hidden bg-[#FFFDF9]`}>
           {awaitingLiveSettings ? (
@@ -311,18 +281,25 @@ export function HomeClient({
                       ? '-100%'
                       : '100%'
                   : '0%';
+              const desktopSrc =
+                brokenSlideUrls[slide.imageUrl]
+                  ? '/images/hero/hero-dates-chocolate.jpg'
+                  : slide.imageUrl;
+              const rawMobileSrc = slide.mobileImageUrl?.trim() || desktopSrc;
+              const mobileSrc = brokenSlideUrls[rawMobileSrc] ? desktopSrc : rawMobileSrc;
 
               return (
                 <motion.div
-                  key={`${slide.imageUrl}-${idx}`}
+                  key={`${slide.imageUrl}-${slide.mobileImageUrl || ''}-${idx}`}
                   initial={false}
                   animate={{
                     opacity: isActive ? 1 : 0,
-                    scale: 1,
+                    scale: animationStyle === 'kenburns' && isActive ? 1.05 : 1,
                     x: slideOffset,
                   }}
                   transition={{
                     opacity: { duration: 0.85, ease: 'easeInOut' },
+                    scale: { duration: autoPlayMs / 1000, ease: 'easeOut' },
                     x: { duration: 0.8, ease: 'easeOut' },
                   }}
                   style={{ zIndex: isActive ? 2 : 1 }}
@@ -339,22 +316,24 @@ export function HomeClient({
                     ) : (
                       <>
                         <Image
-                          src={slide.imageUrl}
+                          src={desktopSrc}
                           alt={slide.caption || 'Dark Power Luxury Chocolate Dates'}
                           fill
                           priority={idx === 0}
                           loading={idx === 0 ? 'eager' : 'lazy'}
-                          unoptimized={isRemoteImageUrl(slide.imageUrl)}
+                          unoptimized={isRemoteImageUrl(desktopSrc)}
+                          onError={() => markBrokenSlideUrl(slide.imageUrl)}
                           sizes="100vw"
                           className="hidden md:block object-cover object-center"
                         />
                         <Image
-                          src={slide.mobileImageUrl?.trim() || slide.imageUrl}
+                          src={mobileSrc}
                           alt={slide.caption || 'Dark Power Luxury Chocolate Dates'}
                           fill
                           priority={idx === 0}
                           loading={idx === 0 ? 'eager' : 'lazy'}
-                          unoptimized={isRemoteImageUrl(slide.mobileImageUrl?.trim() || slide.imageUrl)}
+                          unoptimized={isRemoteImageUrl(mobileSrc)}
+                          onError={() => markBrokenSlideUrl(rawMobileSrc)}
                           sizes="100vw"
                           className="md:hidden object-cover object-center"
                         />
@@ -528,58 +507,63 @@ export function HomeClient({
       {sections.showBestSellers !== false && (
         <section className="bg-[#FFFDF9] border-y border-[#E3BE9E] overflow-hidden">
           {/* Smooth Infinite Scrolling Luxury Ribbon */}
-          <div className="bg-[#472807] text-[#FFDEC1] py-3.5 border-b border-[#946B4A]/35 overflow-hidden select-none">
-            <motion.div
-              animate={{ x: ['0%', '-50%'] }}
-              transition={{ duration: 24, ease: 'linear', repeat: Infinity }}
-              className="flex items-center gap-8 whitespace-nowrap w-max text-xs sm:text-sm tracking-wide font-medium"
-            >
-              {[0, 1].map((dup) => (
-                <div key={dup} className="flex items-center gap-8 pr-8">
-                  <span className="text-[#FF8AA2]">
-                    Small-Batch Marble Tempered
-                  </span>
-                  <span>•</span>
-                  <span>Hand-Pitted Royal Medjool Dates</span>
-                  <span>•</span>
-                  <span className="text-[#E9B84A]">
-                    Zero Refined Sugar Added
-                  </span>
-                  <span>•</span>
-                  <span>Mango • Vanilla • Rose</span>
-                  <span>•</span>
-                  <span>Chilled Insulated Delivery Across India</span>
-                  <span>•</span>
-                </div>
-              ))}
-            </motion.div>
-          </div>
+          {lookbook.marqueeEnabled !== false &&
+            lookbook.marqueeItems &&
+            lookbook.marqueeItems.length > 0 && (
+              <div className="bg-[#472807] text-[#FFDEC1] py-3.5 border-b border-[#946B4A]/35 overflow-hidden select-none">
+                <motion.div
+                  animate={{ x: ['0%', '-50%'] }}
+                  transition={{ duration: 24, ease: 'linear', repeat: Infinity }}
+                  className="flex items-center gap-8 whitespace-nowrap w-max text-xs sm:text-sm tracking-wide font-medium"
+                >
+                  {[0, 1].map((dup) => (
+                    <div key={dup} className="flex items-center gap-8 pr-8">
+                      {lookbook.marqueeItems!.map((item, idx) => (
+                        <React.Fragment key={`${dup}-${idx}`}>
+                          <span
+                            className={
+                              item.tone === 'rose'
+                                ? 'text-[#FF8AA2]'
+                                : item.tone === 'gold'
+                                  ? 'text-[#E9B84A]'
+                                  : undefined
+                            }
+                          >
+                            {item.text}
+                          </span>
+                          <span>•</span>
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  ))}
+                </motion.div>
+              </div>
+            )}
 
           <div className="luxury-container py-8 sm:py-14 space-y-6 sm:space-y-10">
             {/* Editorial Header + Clean Single-Row Underline Tabs (Zero Wrapping on Mobile) */}
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <p className="text-xs tracking-wide text-[#946B4A] font-semibold">
-                Flavour Tasting Guide
+                {lookbook.eyebrow}
               </p>
               <h2 className="font-serif text-3xl sm:text-4xl text-[#472807]">
-                Crafted Layer by Layer
+                {lookbook.heading}
               </h2>
               <p className="text-xs sm:text-base text-[#946B4A]">
-                Select a flavour to explore its ingredients and chocolate layers.
+                {lookbook.subtitle}
               </p>
 
-              <div className="pt-3 border-b border-[#E3BE9E] flex items-center justify-center gap-6 sm:gap-12">
-                {TASTING_LOOKBOOK.map((item) => {
+              <div className="pt-3 border-b border-[#E3BE9E] flex items-center justify-center flex-wrap gap-6 sm:gap-12">
+                {lookbookItems.map((item) => {
                   const selected = activeTaste.key === item.key;
                   return (
                     <button
                       key={item.key}
                       type="button"
-                      onClick={() =>
-                        setActiveTastingKey(item.key as 'mango' | 'vanilla' | 'rose')
-                      }
-                      className={`relative pb-3 text-sm sm:text-base font-serif tracking-wide transition-colors whitespace-nowrap ${selected ? 'text-[#7A2326] font-semibold' : 'text-[#946B4A] hover:text-[#472807]'
-                        }`}
+                      onClick={() => setActiveTastingKey(item.key)}
+                      className={`relative pb-3 text-sm sm:text-base font-serif tracking-wide transition-colors whitespace-nowrap ${
+                        selected ? 'text-[#7A2326] font-semibold' : 'text-[#946B4A] hover:text-[#472807]'
+                      }`}
                     >
                       {item.shortLabel}
                       {selected && (
@@ -618,44 +602,64 @@ export function HomeClient({
                       src={activeTaste.image}
                       alt={activeTaste.headline}
                       fill
+                      unoptimized={isRemoteImageUrl(activeTaste.image)}
                       sizes="(max-width: 1024px) 100vw, 50vw"
                       className="object-cover object-center"
                     />
                   </motion.div>
                 </div>
 
-                {/* Bespoke Chocolatier Specification Panel */}
+                {/* Specification Panel */}
                 <div className="lg:col-span-6 p-6 sm:p-10 lg:p-12 flex flex-col justify-center space-y-6">
                   <div className="space-y-2.5">
-                    <p className="text-xs tracking-wide text-[#946B4A] font-semibold">
-                      {activeTaste.chapter}
-                    </p>
+                    {activeTaste.chapter ? (
+                      <p className="text-xs tracking-wide text-[#946B4A] font-semibold">
+                        {activeTaste.chapter}
+                      </p>
+                    ) : null}
                     <h3 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#472807] leading-tight">
                       {activeTaste.headline}
                     </h3>
-                    <p className="text-xs sm:text-base text-[#946B4A] leading-relaxed">
-                      {activeTaste.description}
-                    </p>
+                    {activeTaste.description ? (
+                      <p className="text-xs sm:text-base text-[#946B4A] leading-relaxed">
+                        {activeTaste.description}
+                      </p>
+                    ) : null}
                   </div>
 
                   {/* Editorial Hairline Specification Rows */}
-                  <dl className="border-t border-[#E3BE9E] divide-y divide-[#E3BE9E]/75 text-xs sm:text-sm">
-                    {activeTaste.specs.map((spec) => (
-                      <div
-                        key={spec.label}
-                        className="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4"
-                      >
-                        <dt className="text-[#946B4A] font-medium shrink-0">{spec.label}</dt>
-                        <dd className="text-[#472807] font-medium sm:text-right">{spec.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                  {activeTaste.specs?.length > 0 && (
+                    <dl className="border-t border-[#E3BE9E] divide-y divide-[#E3BE9E]/75 text-xs sm:text-sm">
+                      {activeTaste.specs.map((spec, sIdx) => (
+                        <div
+                          key={`${spec.label}-${sIdx}`}
+                          className="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4"
+                        >
+                          <dt className="text-[#946B4A] font-medium shrink-0">{spec.label}</dt>
+                          <dd className="text-[#472807] font-medium sm:text-right">{spec.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
 
                   <div className="pt-2">
                     <AnimatedLuxuryButton
-                      href={`/products/${activeTaste.productSlug}`}
-                      label={`Discover ${activeTaste.label}`}
-                      flavour={activeTaste.key as 'mango' | 'vanilla' | 'rose'}
+                      href={
+                        activeTaste.productSlug?.startsWith('/')
+                          ? activeTaste.productSlug
+                          : `/products/${activeTaste.productSlug || 'mango-chocolate-dates'}`
+                      }
+                      label={
+                        activeTaste.ctaLabel?.trim() ||
+                        `Discover ${activeTaste.label || activeTaste.shortLabel}`
+                      }
+                      flavour={
+                        activeTaste.key === 'mango' ||
+                        activeTaste.key === 'vanilla' ||
+                        activeTaste.key === 'rose'
+                          ? (activeTaste.key as ButtonFlavour)
+                          : undefined
+                      }
                       fullWidthOnMobile
                     />
                   </div>

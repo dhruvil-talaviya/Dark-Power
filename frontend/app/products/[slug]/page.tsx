@@ -1,7 +1,7 @@
 import React, { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { API_BASE_URL, SITE_URL } from '@/lib/api';
+import { API_BASE_URL, SITE_URL, toAbsolutePublicUrl } from '@/lib/api';
 import { Product } from '@/types';
 import type { Review } from '@/types';
 import {
@@ -51,7 +51,9 @@ export async function generateMetadata({
   const title = p.seo?.title || `${p.name} | Buy Luxury Dates Chocolate Online India`;
   const description = p.seo?.description || p.shortDescription;
   const primaryImg = p.images?.find((img) => img.isPrimary)?.url || p.images?.[0]?.url;
-  const image = p.seo?.ogImage || primaryImg || '/images/products/darkpower-vanilla.jpg';
+  const image = toAbsolutePublicUrl(
+    p.seo?.ogImage || primaryImg || '/images/products/darkpower-vanilla.jpg'
+  );
 
   return {
     title,
@@ -61,8 +63,15 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      images: [image],
+      url: toAbsolutePublicUrl(`/products/${p.slug}`),
+      images: [{ url: image, alt: p.name }],
       type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [image],
     },
     robots: p.seo?.noIndex ? { index: false, follow: false } : undefined,
   };
