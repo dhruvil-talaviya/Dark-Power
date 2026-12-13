@@ -319,7 +319,7 @@ export function AdminSeoTab() {
               type="text"
               value={seo.googleTagManagerId}
               onChange={(e) => setSeo({ ...seo, googleTagManagerId: e.target.value })}
-              placeholder="GTM-XXXXXXX"
+              placeholder="GTM-559CGKPG (default active)"
               className="w-full rounded-xl border border-[#E3BE9E] bg-[#FFF5EC]/60 px-3.5 py-2.5 text-sm text-[#472807]"
             />
           </div>

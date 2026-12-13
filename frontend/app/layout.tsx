@@ -7,6 +7,8 @@ import { getStorefrontBootstrap, StorefrontBootstrapData } from '@/lib/bootstrap
 import { JsonLd } from '@/components/store/JsonLd';
 import { RouteAnalyticsTracker } from '@/components/store/RouteAnalyticsTracker';
 
+const DEFAULT_GTM_ID = 'GTM-559CGKPG';
+
 async function getBootstrap(): Promise<StorefrontBootstrapData | null> {
   return getStorefrontBootstrap();
 }
@@ -100,7 +102,7 @@ export default async function RootLayout({
     seo?.googleAnalyticsId || process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID
   );
   const gtmId = sanitizeTrackingId(
-    seo?.googleTagManagerId || process.env.NEXT_PUBLIC_GTM_ID
+    seo?.googleTagManagerId || process.env.NEXT_PUBLIC_GTM_ID || DEFAULT_GTM_ID
   );
   const rawPixel = (seo?.metaPixelId || process.env.NEXT_PUBLIC_META_PIXEL_ID || '').trim();
   const pixelId = rawPixel && !/^0+$/.test(rawPixel) && /^[0-9]{5,24}$/.test(rawPixel) ? rawPixel : '';
@@ -175,9 +177,16 @@ export default async function RootLayout({
         )}
 
         {gtmId && (
-          <Script id="gtm-init" strategy="afterInteractive">
-            {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`}
-          </Script>
+          <>
+            <Script
+              id="gtm-script"
+              src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}
+              strategy="beforeInteractive"
+            />
+            <Script id="gtm-init" strategy="beforeInteractive">
+              {`window.dataLayer = window.dataLayer || []; window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'}); function gtag(){dataLayer.push(arguments);} gtag('js', new Date());`}
+            </Script>
+          </>
         )}
 
         {pixelId && (

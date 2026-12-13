@@ -66,7 +66,7 @@ const seoSettingsSchema = new Schema<ISEOSettings>(
     enableProductSchema: { type: Boolean, default: true },
     enableReviewSchema: { type: Boolean, default: true },
     googleAnalyticsId: { type: String, default: '' },
-    googleTagManagerId: { type: String, default: '' },
+    googleTagManagerId: { type: String, default: 'GTM-559CGKPG' },
     googleSearchConsoleVerification: { type: String, default: '' },
     metaPixelId: { type: String, default: '' },
     redirects: [
