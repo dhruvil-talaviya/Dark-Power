@@ -58,11 +58,13 @@ export async function generateMetadata(): Promise<Metadata> {
     ],
     icons: {
       icon: [
-        { url: '/icon.png', type: 'image/png', sizes: '192x192' },
-        { url: '/favicon.ico', sizes: '48x48' },
+        { url: toAbsolutePublicUrl('/icon.png', baseUrl), type: 'image/png', sizes: '512x512' },
+        { url: toAbsolutePublicUrl('/favicon.ico', baseUrl), sizes: '48x48' },
       ],
-      shortcut: ['/favicon.ico'],
-      apple: [{ url: '/apple-icon.png', type: 'image/png', sizes: '180x180' }],
+      shortcut: [toAbsolutePublicUrl('/favicon.ico', baseUrl)],
+      apple: [
+        { url: toAbsolutePublicUrl('/apple-icon.png', baseUrl), type: 'image/png', sizes: '180x180' },
+      ],
     },
     openGraph: {
       type: 'website',
@@ -136,8 +138,8 @@ export default async function RootLayout({
               logo: {
                 '@type': 'ImageObject',
                 url: `${baseUrl}/icon.png`,
-                width: 192,
-                height: 192,
+                width: 512,
+                height: 512,
               },
               ...(socialSameAs.length > 0 ? { sameAs: socialSameAs } : {}),
               contactPoint: {
