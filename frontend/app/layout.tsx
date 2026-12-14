@@ -58,7 +58,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ],
     icons: {
       icon: [
-        { url: toAbsolutePublicUrl('/icon.png', baseUrl), type: 'image/png', sizes: '512x512' },
+        { url: toAbsolutePublicUrl('/icon.png', baseUrl), type: 'image/png', sizes: '192x192' },
         { url: toAbsolutePublicUrl('/favicon.ico', baseUrl), sizes: '48x48' },
       ],
       shortcut: [toAbsolutePublicUrl('/favicon.ico', baseUrl)],
@@ -138,8 +138,8 @@ export default async function RootLayout({
               logo: {
                 '@type': 'ImageObject',
                 url: `${baseUrl}/icon.png`,
-                width: 512,
-                height: 512,
+                width: 192,
+                height: 192,
               },
               ...(socialSameAs.length > 0 ? { sameAs: socialSameAs } : {}),
               contactPoint: {
