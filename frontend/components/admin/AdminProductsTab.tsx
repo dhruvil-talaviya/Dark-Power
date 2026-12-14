@@ -45,14 +45,14 @@ const createEmptyForm = (categoryId: string) => ({
   description: '',
   category: categoryId,
   chocolateType: 'dark' as 'dark' | 'milk' | 'white' | 'ruby' | 'assorted',
-  dateVariety: 'Royal Medjool',
-  cacaoPercentage: 70,
+  dateVariety: 'Premium Dates',
+  cacaoPercentage: 0,
   shelfLifeDays: 45,
   basePrice: 1290,
   discountPrice: 1150,
-  ingredientsText: 'Royal Medjool Dates, Pure Chocolate, Roasted Almonds',
-  allergensText: 'Tree Nuts (Almonds)',
-  highlightsText: 'Small-Batch Crafted, Hand-Pitted Dates, Signature Presentation Box',
+  ingredientsText: 'Premium Dates, Dark Chocolate',
+  allergensText: '',
+  highlightsText: 'Premium Dates, Rich Dark Chocolate',
   isFeatured: true,
   isBestSeller: false,
   status: 'published' as 'draft' | 'published',
@@ -60,8 +60,8 @@ const createEmptyForm = (categoryId: string) => ({
   seoDescription: '',
   seoKeywordsText: '',
   specifications: [
-    { label: 'Flavour Profile', value: '' },
-    { label: 'Date Origin', value: 'Whole Pitted Royal Medjool' },
+    { label: 'Flavour', value: '' },
+    { label: 'Ingredients Base', value: 'Premium Dates & Dark Chocolate' },
     { label: 'Storage', value: 'Keep cool & dry (16°C–20°C)' },
   ] as SpecForm[],
   faqs: [
@@ -75,12 +75,12 @@ const createEmptyForm = (categoryId: string) => ({
   ] as ImageForm[],
   variants: [
     {
-      label: '360g Signature Box (16 Pcs)',
-      weightGrams: 360,
-      piecesCount: 16,
+      label: '250g Box (25 Pcs)',
+      weightGrams: 250,
+      piecesCount: 25,
       sku: `DP-${Math.floor(10000 + Math.random() * 90000)}`,
-      price: 1290,
-      discountPrice: 1150,
+      price: 500,
+      discountPrice: 449,
       stock: 40,
       isDefault: true,
     },
@@ -150,8 +150,8 @@ export function AdminProductsTab() {
       description: p.description,
       category: typeof p.category === 'object' ? p.category._id : p.category,
       chocolateType: p.chocolateType,
-      dateVariety: p.dateVariety || 'Royal Medjool',
-      cacaoPercentage: p.cacaoPercentage ?? 70,
+      dateVariety: p.dateVariety || 'Premium Dates',
+      cacaoPercentage: p.cacaoPercentage ?? 0,
       shelfLifeDays: p.shelfLifeDays ?? 45,
       basePrice: p.basePrice,
       discountPrice: p.discountPrice || 0,
@@ -166,7 +166,7 @@ export function AdminProductsTab() {
       seoKeywordsText: (p.seo?.keywords || []).join(', '),
       specifications: p.specifications?.length
         ? p.specifications
-        : [{ label: 'Date Origin', value: p.dateVariety || 'Royal Medjool' }],
+        : [{ label: 'Date Base', value: p.dateVariety || 'Premium Dates' }],
       faqs: p.faqs?.length ? p.faqs : [],
       images: (() => {
         const list = p.images?.length
@@ -369,7 +369,7 @@ export function AdminProductsTab() {
         description: form.description,
         category: form.category,
         chocolateType: form.chocolateType,
-        dateVariety: form.dateVariety || 'Royal Medjool',
+        dateVariety: form.dateVariety || 'Premium Dates',
         cacaoPercentage: form.cacaoPercentage ? Number(form.cacaoPercentage) : undefined,
         shelfLifeDays: Number(form.shelfLifeDays) || 45,
         basePrice: defaultVariant?.price ?? Number(form.basePrice),
@@ -787,7 +787,7 @@ export function AdminProductsTab() {
                   type="text"
                   value={form.dateVariety}
                   onChange={(e) => setForm({ ...form, dateVariety: e.target.value })}
-                  placeholder="Royal Medjool"
+                  placeholder="Premium Dates"
                   className="w-full px-3.5 py-2.5 bg-[#FFDEC1] border border-[#E3BE9E] rounded-xl text-sm"
                 />
               </div>

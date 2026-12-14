@@ -1,15 +1,17 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { EditorialCmsView, fetchCmsPage } from '@/components/store/EditorialCmsView';
+import { buildStorePageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
 const POLICY_FALLBACKS: Record<string, { title: string; subtitle: string; content: string }> = {
   'brand-policy': {
     title: 'Chocolate Care & Brand Policy',
-    subtitle: 'Freshness care, storage tips, allergen details & customer privacy for Dark Power Chocolate.',
+    subtitle: 'Freshness care, storage tips & customer privacy for Dark Power Chocolate.',
     content:
-      'Storage & Freshness Care\nEvery batch of Dark Power Mango, Vanilla, and Rose Chocolate Dates is small-batch tempered and sealed to preserve its natural shine and aroma. Store boxed chocolates in a cool, dry place between 16°C and 20°C away from heat or direct sunlight.\n\nIngredient & Allergen Information\nAll Dark Power chocolates are made in a kitchen handling tree nuts (almonds, pistachios) and milk solids. Full ingredient and storage details are published on every product page.',
+      'Storage & Freshness Care\nOur Mango, Vanilla, and Rose Chocolate Dates are carefully prepared and packed to maintain their taste and freshness. Store boxed chocolates in a cool, dry place between 16°C and 20°C away from heat or direct sunlight.\n\nIngredients & Product Information\nDark Power crafts premium dates covered in rich dark chocolate across three flavours: Mango, Vanilla, and Rose. Full ingredient and storage details are shown on every product page.',
   },
   care: {
     title: 'Chocolate Care',
@@ -48,6 +50,25 @@ const POLICY_FALLBACKS: Record<string, { title: string; subtitle: string; conten
       '**1. Customer Information**\nPlease provide the correct name, mobile number and delivery address when placing your order. This helps us process and deliver your order smoothly.\n\n**2. Products & Pricing**\nAll product prices, flavours and availability are subject to change. We may update prices, products or offers at any time.\n\n**3. Orders & Payments**\nYour order will be confirmed once your payment is successfully completed and the order is accepted by us.\n\n**4. Shipping & Delivery**\nWe deliver orders through our delivery partners. Delivery times may vary depending on your location and courier availability.\n\n**5. Returns & Refunds**\nWe do not accept returns or offer refunds for orders once shipped. If your box arrives damaged, please contact our support team through WhatsApp and share a clear video of the damage.\n\n**6. Website Usage**\nPlease use our website responsibly and do not use it for any illegal activities.\n\n**7. Other Policies**\nThese terms should be read along with our Shipping & Delivery, Chocolate Care, and Return & Refund policies.\n\n**Need Help?**\nIf you have any questions about these terms or your order, please contact our support team.',
   },
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const page = await fetchCmsPage(slug);
+  const fallback = POLICY_FALLBACKS[slug];
+  const title = page?.seo?.title || page?.title || fallback?.title || 'Brand Policy';
+  const description =
+    page?.seo?.description || page?.subtitle || fallback?.subtitle;
+
+  return buildStorePageMetadata({
+    path: `/policies/${slug}`,
+    title: `${title} | Dark Power Chocolate`,
+    description,
+  });
+}
 
 export default async function PolicyPage({
   params,

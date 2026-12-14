@@ -271,23 +271,31 @@ export function resolveProductFlavour(product: {
   return 'vanilla';
 }
 
+function normalizePublicOrigin(urlStr: string): string {
+  const withProto = /^https?:\/\//i.test(urlStr) ? urlStr : `https://${urlStr}`;
+  const parsed = new URL(withProto);
+  if (
+    parsed.hostname === 'darkpowerchocolate.com' ||
+    (process.env.NODE_ENV === 'production' &&
+      (parsed.hostname === 'localhost' || parsed.hostname.endsWith('.vercel.app')))
+  ) {
+    return 'https://www.darkpowerchocolate.com';
+  }
+  return parsed.origin;
+}
+
 /** Resolves canonical origin from Admin SEO settings when valid, falling back to SITE_URL. */
 export function getCanonicalBaseUrl(configuredUrl?: string): string {
   const raw = (configuredUrl || '').trim();
   if (raw && !raw.includes('localhost')) {
-    const withProto = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
     try {
-      const parsed = new URL(withProto);
-      if (parsed.hostname === 'darkpowerchocolate.com') {
-        return 'https://www.darkpowerchocolate.com';
-      }
-      return parsed.origin;
+      return normalizePublicOrigin(raw);
     } catch {
       // fall through to SITE_URL
     }
   }
   try {
-    return new URL(SITE_URL).origin;
+    return normalizePublicOrigin(SITE_URL);
   } catch {
     return 'https://www.darkpowerchocolate.com';
   }
@@ -297,8 +305,11 @@ export function getCanonicalBaseUrl(configuredUrl?: string): string {
 export function toAbsolutePublicUrl(pathOrUrl?: string, baseUrl = SITE_URL): string {
   const raw = (pathOrUrl || '').trim();
   if (!raw) return '';
-  if (/^https?:\/\//i.test(raw)) return raw;
+  if (/^https?:\/\//i.test(raw)) {
+    return raw.replace(/^https?:\/\/darkpowerchocolate\.com(?=\/|$)/i, 'https://www.darkpowerchocolate.com');
+  }
   const cleanBase = baseUrl.replace(/\/$/, '');
+  if (raw === '/') return cleanBase;
   const cleanPath = raw.startsWith('/') ? raw : `/${raw}`;
   return `${cleanBase}${cleanPath}`;
 }

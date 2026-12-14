@@ -84,7 +84,7 @@ const productSchema = new Schema<IProduct>(
       required: true,
       index: true,
     },
-    dateVariety: { type: String, default: 'Royal Medjool' },
+    dateVariety: { type: String, default: 'Premium Dates' },
     cacaoPercentage: { type: Number, min: 0, max: 100 },
     images: [
       {

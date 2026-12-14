@@ -42,18 +42,18 @@ const seoSettingsSchema = new Schema<ISEOSettings>(
     homepageDescription: {
       type: String,
       default:
-        'Discover Dark Power Belgian chocolate coated Royal Medjool dates in Vanilla, Mango, and Rose flavours. Zero refined sugar, delivered chilled across All India.',
+        'Discover the rich taste of premium dates wrapped in delicious dark chocolate. Available in three delightful flavours — Mango, Vanilla, and Rose.',
     },
     homepageKeywords: {
       type: [String],
       default: [
         'Dark Power chocolate',
         'Dark Power dates chocolate',
-        'buy dates chocolate online',
-        'vanilla dates chocolate',
-        'mango dates chocolate',
-        'rose dates chocolate',
-        'natural dates chocolates',
+        'chocolate covered dates',
+        'Mango Chocolate Dates',
+        'Vanilla Chocolate Dates',
+        'Rose Chocolate Dates',
+        'premium dates chocolate India',
       ],
     },
     canonicalBaseUrl: { type: String, default: 'https://www.darkpowerchocolate.com' },

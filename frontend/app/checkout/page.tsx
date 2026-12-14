@@ -381,7 +381,7 @@ export default function CheckoutPage() {
         <Package className="w-10 h-10 text-[#946B4A] mx-auto" />
         <h1 className="font-serif text-3xl text-[#472807]">Your Shopping Bag is Empty</h1>
         <p className="text-sm text-[#946B4A]">
-          Select your handcrafted Belgian dates chocolates before proceeding to checkout.
+          Select your premium chocolate-covered dates before proceeding to checkout.
         </p>
         <Link
           href="/products"
@@ -675,7 +675,7 @@ export default function CheckoutPage() {
             <div className="bg-white border border-[#E3BE9E] p-8 space-y-6">
               <div className="flex items-center justify-between">
                 <h2 className="font-serif text-2xl text-[#472807]">
-                  Step 3: Chilled Delivery
+                  Step 3: Delivery Options
                 </h2>
                 <button
                   type="button"
@@ -716,7 +716,7 @@ export default function CheckoutPage() {
                     />
                     <div>
                       <p className="text-sm font-medium text-[#472807]">
-                        Standard Chilled Delivery
+                        Standard Delivery
                       </p>
                       <p className="text-xs text-[#946B4A]">
                         {serviceability?.estimatedDeliveryDate
@@ -749,10 +749,10 @@ export default function CheckoutPage() {
                     />
                     <div>
                       <p className="text-sm font-medium text-[#472807]">
-                        Air Express Chilled Delivery
+                        Express Delivery
                       </p>
                       <p className="text-xs text-[#946B4A]">
-                        Priority air dispatch with dual thermal gel packs (1–2 Business Days)
+                        Priority dispatch across serviceable Indian PIN codes
                       </p>
                     </div>
                   </div>
@@ -928,8 +928,8 @@ export default function CheckoutPage() {
 
               <p className="text-sm text-[#946B4A] leading-relaxed">
                 A confirmation email and tracking summary have been sent to{' '}
-                <strong className="text-[#472807]">{customerEmail}</strong>. Our Mumbai kitchen is
-                now preparing your chilled order.
+                <strong className="text-[#472807]">{customerEmail}</strong>. Our Surat team is
+                now preparing your order.
               </p>
 
               <div className="flex flex-wrap gap-3 pt-2">

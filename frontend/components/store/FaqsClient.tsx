@@ -97,7 +97,7 @@ export function FaqsClient({ initialFaqs }: { initialFaqs: FAQ[] }) {
               Frequently Asked Questions
             </h1>
             <p className="text-xs sm:text-base text-[#946B4A] max-w-xl mx-auto leading-relaxed">
-              Quick answers about Dark Power flavours, box sizes, storage, and chilled All-India delivery.
+              Quick answers about Dark Power flavours, box sizes, storage, and All-India delivery.
             </p>
           </motion.div>
 

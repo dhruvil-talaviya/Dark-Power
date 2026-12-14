@@ -1,14 +1,18 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { EditorialCmsView, fetchCmsPage } from '@/components/store/EditorialCmsView';
+import { buildStorePageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'How We Make It | Dark Power Chocolates',
-  description:
-    'Learn how Dark Power handcrafts, tempers, and delivers chilled Vanilla, Mango, and Rose dates chocolates across All India.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return buildStorePageMetadata({
+    path: '/process',
+    title: 'How We Make It | Dark Power Chocolate',
+    description:
+      'Learn how Dark Power prepares homemade Mango, Vanilla, and Rose chocolate-covered dates with care in Surat, Gujarat.',
+  });
+}
 
 export default async function ProcessPage() {
   const page = await fetchCmsPage('process');
@@ -16,9 +20,9 @@ export default async function ProcessPage() {
     <EditorialCmsView
       page={page}
       fallbackTitle="How We Make It"
-      fallbackSubtitle="Five careful steps from selecting fresh dates to chilled All-India delivery."
-      fallbackContent="Hand-sorting, flavour filling (Vanilla, Mango, Rose), marble slab chocolate tempering, hand dipping, and chilled All-India delivery."
-      fallbackImage="/images/story/cacao-craftsmanship.jpg"
+      fallbackSubtitle="Carefully prepared in small batches from selecting dates to thoughtful gift-ready presentation."
+      fallbackContent="Carefully selected dates, smooth dark chocolate coating, Mango, Vanilla, and Rose flavours, clean home-based preparation, and neat presentation."
+      fallbackImage="/images/hero/hero-tempering-craft.jpg"
     />
   );
 }

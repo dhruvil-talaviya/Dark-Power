@@ -93,8 +93,8 @@ export default function ContactPage() {
         <p className="text-xs sm:text-sm tracking-wide text-[#946B4A] font-semibold">Customer Support</p>
         <h1 className="font-serif text-3xl sm:text-4xl text-[#472807]">Connect With Dark Power</h1>
         <p className="text-sm text-[#946B4A] leading-relaxed">
-          For flavour questions, chilled All-India delivery updates, or order help, our support team
-          responds within one business day.
+          For flavour questions, delivery updates, or order help, our team responds within one
+          business day.
         </p>
 
         <div className="space-y-4 pt-4 text-sm text-[#472807]">
@@ -102,16 +102,16 @@ export default function ContactPage() {
             <MapPin className="w-4 h-4 text-[#946B4A] mt-1 shrink-0" />
             <span>
               {settings?.atelierAddress ||
-                'Fort, Mumbai 400001, Maharashtra'}
+                'Surat, Gujarat, India'}
             </span>
           </p>
           <p className="flex items-center gap-3">
             <Phone className="w-4 h-4 text-[#946B4A] shrink-0" />
-            <span>{settings?.contactPhone || '+91 22 4890 2710'}</span>
+            <span>{settings?.contactPhone || '+91 9173867329'}</span>
           </p>
           <p className="flex items-center gap-3">
             <Mail className="w-4 h-4 text-[#946B4A] shrink-0" />
-            <span>{settings?.contactEmail || 'concierge@darkpower.in'}</span>
+            <span>{settings?.contactEmail || 'darkpower849@gmail.com'}</span>
           </p>
           <p className="flex items-center gap-3">
             <Clock className="w-4 h-4 text-[#946B4A] shrink-0" />

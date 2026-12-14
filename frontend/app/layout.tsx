@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
     'Dark Power | Dates Chocolate Online India — Vanilla, Mango & Rose';
   const description =
     seo?.homepageDescription?.trim() ||
-    'Meet Dark Power—Belgian chocolate coated Royal Medjool dates in Vanilla, Mango, and Rose flavours with zero refined sugar delivered across All India.';
+    'Discover the rich taste of premium dates wrapped in delicious dark chocolate. Available in three delightful flavours — Mango, Vanilla, and Rose.';
   const gscRaw = (
     seo?.googleSearchConsoleVerification ||
     process.env.NEXT_PUBLIC_GSC_VERIFICATION ||
@@ -64,13 +64,9 @@ export async function generateMetadata(): Promise<Metadata> {
       shortcut: ['/favicon.ico'],
       apple: [{ url: '/apple-icon.png', type: 'image/png', sizes: '180x180' }],
     },
-    alternates: {
-      canonical: '/',
-    },
     openGraph: {
       type: 'website',
       siteName: bootstrap?.settings?.brandName || 'Dark Power',
-      url: baseUrl,
       title,
       description,
       images: [{ url: ogImg, alt: title }],

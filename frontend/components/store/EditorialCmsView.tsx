@@ -2,14 +2,7 @@ import React, { cache } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { API_BASE_URL, isRemoteImageUrl } from '@/lib/api';
-
-interface CmsPageData {
-  slug: string;
-  title: string;
-  subtitle?: string;
-  content: string;
-  heroImage?: string;
-}
+import { CmsPageData } from '@/types';
 
 export const fetchCmsPage = cache(async (slug: string): Promise<CmsPageData | null> => {
   try {

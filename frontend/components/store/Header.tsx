@@ -12,7 +12,7 @@ import { Product } from '@/types';
 import { useStore } from '@/context/StoreContext';
 import { DarkPowerLogo } from './DarkPowerLogo';
 
-const QUICK_SEARCH_TERMS = ['Mango', 'Vanilla', 'Rose', 'Medjool'];
+const QUICK_SEARCH_TERMS = ['Mango', 'Vanilla', 'Rose', 'Combos'];
 
 export function Header() {
   const { settings, cart, setCartOpen, user, wishlistIds } = useStore();
@@ -127,7 +127,7 @@ export function Header() {
           <div className="bg-[#7A2326] text-[#FFFDF9] text-[11px] sm:text-xs py-2 px-4 text-center tracking-wide">
             <span>
               {settings?.announcementBar?.text ||
-                'Free Chilled All-India Delivery on Orders Above ₹1,499 • Use DARKPOWER10'}
+                'Premium Chocolate-Covered Dates — Mango, Vanilla & Rose • Free Delivery Across India'}
             </span>
             {settings?.announcementBar?.linkHref && (
               <Link
@@ -281,7 +281,7 @@ export function Header() {
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search Mango, Vanilla, Rose, Medjool..."
+                    placeholder="Search Mango, Vanilla, Rose, Combos..."
                     className="flex-1 min-w-0 bg-transparent text-sm text-[#472807] placeholder-[#946B4A]/70 focus:outline-none py-1.5"
                   />
                   {searchQuery && (

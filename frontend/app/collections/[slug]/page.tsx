@@ -1,7 +1,8 @@
 import React, { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { API_BASE_URL } from '@/lib/api';
+import { API_BASE_URL, getCanonicalBaseUrl, toAbsolutePublicUrl } from '@/lib/api';
+import { getStorefrontBootstrap } from '@/lib/bootstrap';
 import { Category, Product } from '@/types';
 import {
   CollectionFallbackLoader,
@@ -43,14 +44,25 @@ export async function generateMetadata({
   if (result.status !== 'ok') return { title: 'Dark Power | Signature Collection' };
 
   const c = result.data.category;
+  const bootstrap = await getStorefrontBootstrap();
+  const baseUrl = getCanonicalBaseUrl(bootstrap?.seo?.canonicalBaseUrl);
+  const canonicalUrl = c.seo?.canonicalUrl
+    ? toAbsolutePublicUrl(c.seo.canonicalUrl, baseUrl)
+    : `${baseUrl}/collections/${c.slug}`;
+  const ogImg = toAbsolutePublicUrl(
+    c.seo?.ogImage || c.image || '/images/products/darkpower-vanilla.jpg',
+    baseUrl
+  );
+
   return {
     title: c.seo?.title || `Dark Power ${c.name} | Dates Chocolates`,
     description: c.seo?.description || c.description,
-    alternates: { canonical: c.seo?.canonicalUrl || `/collections/${c.slug}` },
+    alternates: { canonical: canonicalUrl },
     openGraph: {
       title: c.seo?.title || `Dark Power ${c.name}`,
       description: c.seo?.description || c.description,
-      images: [c.seo?.ogImage || c.image || '/images/products/darkpower-vanilla.jpg'],
+      url: `${baseUrl}/collections/${c.slug}`,
+      images: [ogImg],
     },
   };
 }

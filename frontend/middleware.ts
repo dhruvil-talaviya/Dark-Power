@@ -40,7 +40,22 @@ async function getActiveRedirects(): Promise<RedirectRule[]> {
 }
 
 export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
+  const rawHost = (
+    request.headers.get('x-forwarded-host') ||
+    request.headers.get('host') ||
+    request.nextUrl.host ||
+    ''
+  )
+    .split(':')[0]
+    .trim()
+    .toLowerCase();
+
+  // Permanently redirect non-www apex domain to primary www domain without looping
+  if (rawHost === 'darkpowerchocolate.com') {
+    const targetUrl = new URL(`${pathname}${search}`, 'https://www.darkpowerchocolate.com');
+    return NextResponse.redirect(targetUrl, 301);
+  }
 
   if (
     pathname.startsWith('/_next') ||

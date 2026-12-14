@@ -258,6 +258,13 @@ export interface CmsPageData {
   heroImage?: string;
   sections?: CmsPageSection[];
   timeline?: CmsTimelineItem[];
+  seo?: {
+    title?: string;
+    description?: string;
+    canonicalUrl?: string;
+    ogImage?: string;
+    noIndex?: boolean;
+  };
 }
 
 export interface SEOSettings {

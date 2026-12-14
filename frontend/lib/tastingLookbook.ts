@@ -1,74 +1,74 @@
 import { MarqueeItem, TastingLookbookConfig, TastingLookbookItem } from '@/types';
 
 export const DEFAULT_MARQUEE_ITEMS: MarqueeItem[] = [
-  { text: 'Small-Batch Marble Tempered', tone: 'rose' },
-  { text: 'Hand-Pitted Royal Medjool Dates', tone: 'ivory' },
-  { text: 'Zero Refined Sugar Added', tone: 'gold' },
+  { text: 'Premium Chocolate-Covered Dates', tone: 'rose' },
   { text: 'Mango • Vanilla • Rose', tone: 'ivory' },
-  { text: 'Chilled All-India Delivery', tone: 'ivory' },
+  { text: 'Homemade in Surat, Gujarat', tone: 'gold' },
+  { text: 'Rich Dark Chocolate', tone: 'ivory' },
+  { text: 'Thoughtful Everyday Gifting', tone: 'ivory' },
 ];
 
 export const DEFAULT_TASTING_LOOKBOOK_ITEMS: TastingLookbookItem[] = [
   {
     key: 'mango',
     shortLabel: 'Mango',
-    label: 'Alphonso Mango',
-    chapter: 'Flavour I • Ratnagiri Harvest',
-    headline: 'Alphonso Mango & Dark Chocolate',
+    label: 'Mango Flavour',
+    chapter: 'Flavour I • Mango Chocolate Dates',
+    headline: 'Mango Chocolate Dates',
     productSlug: 'mango-chocolate-dates',
     image: '/images/products/darkpower-mango.jpg',
     description:
-      'Sun-ripened Ratnagiri Alphonso mango cream folded into hand-pitted Royal Medjool dates and finished beneath a satin dark chocolate coat.',
-    ctaLabel: 'Discover Alphonso Mango',
+      'Premium dates covered in rich dark chocolate with delicious mango flavour — pairing natural date sweetness with smooth mango notes.',
+    ctaLabel: 'Discover Mango Chocolate Dates',
     specs: [
-      { label: 'Outer Shell', value: 'Single-origin marble-tempered dark chocolate' },
-      { label: 'Fruit Heart', value: 'Whole hand-pitted Royal Medjool date' },
-      { label: 'Signature Filling', value: 'Silky Alphonso mango ganache, zero sugar syrup' },
-      { label: 'Serving & Boxes', value: 'Serve cool (16°C–20°C) • 180g, 360g & 720g' },
+      { label: 'Product', value: 'Mango Chocolate Dates' },
+      { label: 'Core Ingredients', value: 'Premium Dates, Dark Chocolate, Mango Flavour' },
+      { label: 'Experience', value: 'Sweet, smooth, and satisfying chocolate bite' },
+      { label: 'Storage', value: 'Store cool & dry (16°C–20°C)' },
     ],
   },
   {
     key: 'vanilla',
     shortLabel: 'Vanilla',
-    label: 'Ivory Vanilla',
-    chapter: 'Flavour II • Madagascar Bourbon',
-    headline: 'Vanilla Bean & Roasted Almond Praline',
+    label: 'Vanilla Flavour',
+    chapter: 'Flavour II • Vanilla Chocolate Dates',
+    headline: 'Vanilla Chocolate Dates',
     productSlug: 'vanilla-chocolate-dates',
     image: '/images/products/darkpower-vanilla.jpg',
     description:
-      'Fragrant Madagascar vanilla bean cream and slow-roasted almond praline tucked inside tender Medjool dates, cloaked in smooth chocolate.',
-    ctaLabel: 'Discover Ivory Vanilla',
+      'Premium dates wrapped in delicious dark chocolate with gentle vanilla flavour for a classic, smooth chocolate treat.',
+    ctaLabel: 'Discover Vanilla Chocolate Dates',
     specs: [
-      { label: 'Outer Shell', value: 'Silky chocolate with signature white drizzle' },
-      { label: 'Fruit Heart', value: 'Whole hand-pitted Royal Medjool date' },
-      { label: 'Signature Filling', value: 'Vanilla bean cremeux & crushed roasted almonds' },
-      { label: 'Serving & Boxes', value: 'Pair with espresso • 180g, 360g & 720g' },
+      { label: 'Product', value: 'Vanilla Chocolate Dates' },
+      { label: 'Core Ingredients', value: 'Premium Dates, Dark Chocolate, Vanilla Flavour' },
+      { label: 'Experience', value: 'Balanced date sweetness and rich dark chocolate' },
+      { label: 'Storage', value: 'Store cool & dry (16°C–20°C)' },
     ],
   },
   {
     key: 'rose',
     shortLabel: 'Rose',
-    label: 'Damask Rose',
-    chapter: 'Flavour III • Kannauj Floral',
-    headline: 'Damask Rose & Green Pistachio',
+    label: 'Rose Flavour',
+    chapter: 'Flavour III • Rose Chocolate Dates',
+    headline: 'Rose Chocolate Dates',
     productSlug: 'rose-chocolate-dates',
-    image: '/images/products/rose-pistachio-dates.jpg',
+    image: '/images/products/darkpower-rose-box.jpg',
     description:
-      'Aromatic Damask rose ganache and crisp roasted pistachios wrapped in plump Medjool dates and crowned with dried rose petals.',
-    ctaLabel: 'Discover Damask Rose',
+      'Premium dates covered in smooth dark chocolate with delicate rose flavour, crafted for everyday cravings and gifting.',
+    ctaLabel: 'Discover Rose Chocolate Dates',
     specs: [
-      { label: 'Outer Shell', value: 'Silky chocolate topped with crimson rose petals' },
-      { label: 'Fruit Heart', value: 'Whole hand-pitted Royal Medjool date' },
-      { label: 'Signature Filling', value: 'Kannauj rose cream & roasted green pistachios' },
-      { label: 'Serving & Boxes', value: 'Festive & hospitality gifting • 180g, 360g & 720g' },
+      { label: 'Product', value: 'Rose Chocolate Dates' },
+      { label: 'Core Ingredients', value: 'Premium Dates, Dark Chocolate, Rose Flavour' },
+      { label: 'Experience', value: 'Floral rose notes with rich dark chocolate' },
+      { label: 'Storage', value: 'Store cool & dry (16°C–20°C)' },
     ],
   },
 ];
 
 export const DEFAULT_TASTING_LOOKBOOK: TastingLookbookConfig = {
   eyebrow: 'Flavour Tasting Guide',
-  heading: 'Crafted Layer by Layer',
-  subtitle: 'Select a flavour to explore its ingredients and chocolate layers.',
+  heading: 'Three Signature Flavours',
+  subtitle: 'Explore Mango Chocolate Dates, Vanilla Chocolate Dates, and Rose Chocolate Dates.',
   marqueeEnabled: true,
   marqueeItems: DEFAULT_MARQUEE_ITEMS,
   items: DEFAULT_TASTING_LOOKBOOK_ITEMS,
@@ -78,8 +78,14 @@ export const DEFAULT_TASTING_LOOKBOOK: TastingLookbookConfig = {
 export function resolveTastingLookbook(
   config?: Partial<TastingLookbookConfig> | null
 ): TastingLookbookConfig {
+  const hasLegacyContent =
+    config &&
+    /almond|pistachio|medjool|ratnagiri|madagascar|kannauj|couverture|marble|zero refined|zero sugar|chilled/i.test(
+      JSON.stringify(config)
+    );
+
   const items =
-    config?.items && config.items.length > 0
+    !hasLegacyContent && config?.items && config.items.length > 0
       ? config.items.map((item, idx) => ({
           key: item.key || `flavour-${idx + 1}`,
           shortLabel: item.shortLabel || `Flavour ${idx + 1}`,
@@ -95,7 +101,7 @@ export function resolveTastingLookbook(
       : DEFAULT_TASTING_LOOKBOOK_ITEMS;
 
   const marqueeItems: MarqueeItem[] =
-    config?.marqueeItems && config.marqueeItems.length > 0
+    !hasLegacyContent && config?.marqueeItems && config.marqueeItems.length > 0
       ? config.marqueeItems
           .map((m) => ({
             text: (m.text || '').trim(),

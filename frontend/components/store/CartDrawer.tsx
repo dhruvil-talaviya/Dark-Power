@@ -75,12 +75,12 @@ export function CartDrawer() {
           <div className="px-5 sm:px-6 py-3 bg-[#FFDEC1] border-b border-[#E3BE9E] text-xs text-[#946B4A]">
             {remainingForFree === 0 ? (
               <p className="text-[#472807] font-medium">
-                Free chilled All-India delivery unlocked.
+                Free All-India delivery unlocked.
               </p>
             ) : (
               <p>
                 Add <strong className="text-[#472807]">{formatINR(remainingForFree)}</strong> more
-                for free chilled delivery.
+                for free delivery.
               </p>
             )}
           </div>
@@ -92,7 +92,7 @@ export function CartDrawer() {
               <ShoppingBag className="w-10 h-10 text-[#946B4A] stroke-[1.4]" />
               <p className="font-serif text-xl text-[#472807]">Your bag is empty</p>
               <p className="text-sm text-[#946B4A] max-w-xs">
-                Explore Mango, Vanilla, and Rose Chocolate Dates crafted with Royal Medjool dates.
+                Explore Mango, Vanilla, and Rose Chocolate Dates made with premium dates and rich dark chocolate.
               </p>
               <Link
                 href="/products"
@@ -200,7 +200,7 @@ export function CartDrawer() {
                 </div>
               )}
               <div className="flex justify-between">
-                <span>Chilled Delivery</span>
+                <span>Delivery</span>
                 <span className="text-[#472807]">
                   {cart.shippingCharge === 0 ? 'Free' : formatINR(cart.shippingCharge)}
                 </span>

@@ -163,14 +163,14 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
     supportHours: { type: String, default: 'Mon–Sat, 10:00 AM – 7:00 PM IST' },
     atelierAddress: {
       type: String,
-      default: 'Fort, Mumbai 400001, Maharashtra',
+      default: 'Surat, Gujarat, India',
     },
-    gstNumber: { type: String, default: '27AABCD8942K1Z5' },
-    legalEntityName: { type: String, default: 'Dark Power Confectionery Pvt. Ltd.' },
+    gstNumber: { type: String, default: '' },
+    legalEntityName: { type: String, default: 'Dark Power Chocolate' },
     invoicePrefix: { type: String, default: 'INV/DP' },
     invoiceFooterNote: {
       type: String,
-      default: 'Crafted in small batches in Mumbai. Store in a cool, dry place between 16°C–20°C.',
+      default: 'Homemade with care in Surat, Gujarat. Store in a cool, dry place between 16°C–20°C.',
     },
     currency: { type: String, default: 'INR' },
     timezone: { type: String, default: 'Asia/Kolkata' },
@@ -206,7 +206,7 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
       enabled: { type: Boolean, default: false },
       text: {
         type: String,
-        default: 'Free Chilled All-India Delivery on Orders Above ₹1,499 • Use DARKPOWER10',
+        default: 'Premium Chocolate-Covered Dates — Mango, Vanilla & Rose • Free Delivery Across India',
       },
       linkText: { type: String, default: 'Explore Products' },
       linkHref: { type: String, default: '/products' },
@@ -231,11 +231,11 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
       aboutText: {
         type: String,
         default:
-          'Dark Power pairs hand-selected Royal Medjool dates with rich Belgian chocolate in three signature flavours—Vanilla, Mango, and Rose—crafted without refined sugar.',
+          'Discover the rich taste of premium dates wrapped in delicious dark chocolate. Available in three delightful flavours — Mango, Vanilla, and Rose.',
       },
       copyrightText: {
         type: String,
-        default: '© 2026 Dark Power Confectionery Pvt. Ltd. All rights reserved.',
+        default: '© 2026 Dark Power Chocolate. All rights reserved.',
       },
       links: {
         type: [
@@ -277,32 +277,7 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
           productName: String,
         },
       ],
-      default: [
-        {
-          name: 'Ananya Deshmukh',
-          city: 'Mumbai',
-          quote:
-            'Dark Power Vanilla tastes like a fine Belgian truffle without the heavy sugar crash. Rich Medjool sweetness balanced by pure dark cacao.',
-          rating: 5,
-          productName: 'Dark Power Vanilla',
-        },
-        {
-          name: 'Rohan Malhotra',
-          city: 'New Delhi',
-          quote:
-            'Dark Power Mango arrived chilled in insulated packaging even in peak heat. The Alphonso mango caramel center inside the date is extraordinary.',
-          rating: 5,
-          productName: 'Dark Power Mango',
-        },
-        {
-          name: 'Meera Krishnan',
-          city: 'Bengaluru',
-          quote:
-            'Dark Power Rose is effortlessly elegant—fragrant Damask rose petals, pistachios, and zero refined sugar.',
-          rating: 5,
-          productName: 'Dark Power Rose',
-        },
-      ],
+      default: [],
     },
     instagramGallery: {
       type: [
@@ -315,22 +290,22 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
       default: [
         {
           imageUrl: '/images/products/darkpower-vanilla.jpg',
-          caption: 'Dark Power Vanilla — Madagascar bourbon vanilla bean cream inside Royal Medjool dates.',
+          caption: 'Vanilla Chocolate Dates — Premium dates covered in rich dark chocolate with smooth vanilla flavour.',
           handle: '@darkpowerchocolates',
         },
         {
           imageUrl: '/images/products/darkpower-mango.jpg',
-          caption: 'Dark Power Mango — Ratnagiri Alphonso mango core wrapped in 72% Belgian dark chocolate.',
+          caption: 'Mango Chocolate Dates — Premium dates coated in delicious dark chocolate with vibrant mango flavour.',
           handle: '@darkpowerchocolates',
         },
         {
-          imageUrl: '/images/products/rose-pistachio-dates.jpg',
-          caption: 'Dark Power Rose — Kannauj Damask rose petals meet roasted pistachios & silky chocolate.',
+          imageUrl: '/images/products/darkpower-rose-box.jpg',
+          caption: 'Rose Chocolate Dates — Natural date sweetness paired with dark chocolate and fragrant rose flavour.',
           handle: '@darkpowerchocolates',
         },
         {
-          imageUrl: '/images/story/cacao-craftsmanship.jpg',
-          caption: 'Tempered on marble slabs in small morning batches at our Mumbai kitchen.',
+          imageUrl: '/images/hero/hero-tempering-craft.jpg',
+          caption: 'Homemade chocolate-covered dates prepared in small batches in Surat, Gujarat.',
           handle: '@darkpowerchocolates',
         },
       ],
@@ -353,30 +328,30 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
     editorialContent: {
       brandStoryHeading: {
         type: String,
-        default: 'Dedicated to Crafting Chocolate-Coated Dates',
+        default: 'Started From Home With Passion & Belief',
       },
       brandStoryBody: {
         type: String,
         default:
-          'Dark Power began with a simple idea—pairing soft Medjool dates with smooth tempered chocolate and natural flavours. Every box is made to feel special at a quiet evening table or family celebration.',
+          'Founded by Sanjaybhai Hapani in Surat, Gujarat, Dark Power began in mid-2024 as a small homemade dream—pairing carefully selected dates with rich chocolate across Mango, Vanilla, and Rose.',
       },
       howWeStartedHeading: {
         type: String,
-        default: 'From One Copper Tempering Bowl to Three Signature Flavours',
+        default: 'From a Small Home Setup to a Growing Brand',
       },
       howWeStartedBody: {
         type: String,
         default:
-          'What started as weekend tastings among family in Mumbai quickly showed how delicious whole dates taste when paired with pure chocolate instead of heavy sugar syrups. We perfected three signature flavours—Mango, Vanilla, and Rose—and built our dedicated kitchen around them.',
+          'Leaving the comfort of Surat’s diamond industry to pursue entrepreneurship from home, Sanjaybhai personally crafts, tests, and presents every Dark Power batch with honest ingredients and care.',
       },
       craftsmanshipHeading: {
         type: String,
-        default: 'Small-Batch Tempering & Hand-Selected Harvests',
+        default: 'Carefully Selected Dates & Rich Chocolate',
       },
       craftsmanshipBody: {
         type: String,
         default:
-          'Each date is graded by hand, pitted individually, filled with slow-prepared centres, and dipped in marble-tempered chocolate. Chilled packaging protects the crisp finish and aroma on every delivery across All India.',
+          'Every batch begins with quality dates, smooth chocolate, clean preparation, and thoughtful gift-ready presentation.',
       },
       giftingHeading: {
         type: String,
@@ -385,7 +360,7 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
       giftingBody: {
         type: String,
         default:
-          'Choose from 180g Tasting Boxes, 360g Signature Boxes, and 720g Grand Presentation Boxes across Mango, Vanilla, and Rose—finished with gold-foil detailing and personalized message cards.',
+          'Choose from 250g boxes (25 pieces each) across Mango, Vanilla, and Rose, or our 750g 3-box combo (75 pieces).',
       },
       giftingCtaLabel: {
         type: String,
@@ -417,7 +392,7 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
         default: [
           {
             imageUrl: '/images/hero/hero-dates-chocolate.jpg',
-            caption: 'Hand-Pitted Royal Medjool Chocolate Dates',
+            caption: 'Premium Dates Covered in Rich Dark Chocolate',
           },
           {
             imageUrl: '/images/hero/hero-trio-flavours.jpg',
@@ -425,21 +400,21 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
           },
           {
             imageUrl: '/images/hero/hero-tempering-craft.jpg',
-            caption: 'Small-Batch Marble Tempering Craftsmanship',
+            caption: 'Homemade Craftsmanship in Small Batches',
           },
           {
             imageUrl: '/images/hero/hero-royal-gifting.jpg',
-            caption: 'Custom Gift Boxes & Hampers',
+            caption: 'Thoughtful Gift Boxes & Assortments',
           },
         ],
       },
     },
     tastingLookbook: {
       eyebrow: { type: String, default: 'Flavour Tasting Guide' },
-      heading: { type: String, default: 'Crafted Layer by Layer' },
+      heading: { type: String, default: 'Three Signature Flavours' },
       subtitle: {
         type: String,
-        default: 'Select a flavour to explore its ingredients and chocolate layers.',
+        default: 'Explore Mango Chocolate Dates, Vanilla Chocolate Dates, and Rose Chocolate Dates.',
       },
       marqueeEnabled: { type: Boolean, default: true },
       marqueeItems: {
@@ -450,11 +425,11 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
           },
         ],
         default: [
-          { text: 'Small-Batch Marble Tempered', tone: 'rose' },
-          { text: 'Hand-Pitted Royal Medjool Dates', tone: 'ivory' },
-          { text: 'Zero Refined Sugar Added', tone: 'gold' },
+          { text: 'Premium Chocolate-Covered Dates', tone: 'rose' },
           { text: 'Mango • Vanilla • Rose', tone: 'ivory' },
-          { text: 'Chilled All-India Delivery', tone: 'ivory' },
+          { text: 'Homemade in Surat, Gujarat', tone: 'gold' },
+          { text: 'Rich Dark Chocolate', tone: 'ivory' },
+          { text: 'Thoughtful Everyday Gifting', tone: 'ivory' },
         ],
       },
       items: {
@@ -484,55 +459,55 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
           {
             key: 'mango',
             shortLabel: 'Mango',
-            label: 'Alphonso Mango',
-            chapter: 'Flavour I • Ratnagiri Harvest',
-            headline: 'Alphonso Mango & Dark Chocolate',
+            label: 'Mango Flavour',
+            chapter: 'Flavour I • Mango Chocolate Dates',
+            headline: 'Mango Chocolate Dates',
             productSlug: 'mango-chocolate-dates',
             image: '/images/products/darkpower-mango.jpg',
             description:
-              'Sun-ripened Ratnagiri Alphonso mango cream folded into hand-pitted Royal Medjool dates and finished beneath a satin dark chocolate coat.',
-            ctaLabel: 'Discover Alphonso Mango',
+              'Premium dates covered in rich dark chocolate with delicious mango flavour — pairing natural date sweetness with smooth mango notes.',
+            ctaLabel: 'Discover Mango Chocolate Dates',
             specs: [
-              { label: 'Outer Shell', value: 'Single-origin marble-tempered dark chocolate' },
-              { label: 'Fruit Heart', value: 'Whole hand-pitted Royal Medjool date' },
-              { label: 'Signature Filling', value: 'Silky Alphonso mango ganache, zero sugar syrup' },
-              { label: 'Serving & Boxes', value: 'Serve cool (16°C–20°C) • 180g, 360g & 720g' },
+              { label: 'Product', value: 'Mango Chocolate Dates' },
+              { label: 'Core Ingredients', value: 'Premium Dates, Dark Chocolate, Mango Flavour' },
+              { label: 'Experience', value: 'Sweet, smooth, and satisfying chocolate bite' },
+              { label: 'Storage', value: 'Store cool & dry (16°C–20°C)' },
             ],
           },
           {
             key: 'vanilla',
             shortLabel: 'Vanilla',
-            label: 'Ivory Vanilla',
-            chapter: 'Flavour II • Madagascar Bourbon',
-            headline: 'Vanilla Bean & Roasted Almond Praline',
+            label: 'Vanilla Flavour',
+            chapter: 'Flavour II • Vanilla Chocolate Dates',
+            headline: 'Vanilla Chocolate Dates',
             productSlug: 'vanilla-chocolate-dates',
             image: '/images/products/darkpower-vanilla.jpg',
             description:
-              'Fragrant Madagascar vanilla bean cream and slow-roasted almond praline tucked inside tender Medjool dates, cloaked in smooth chocolate.',
-            ctaLabel: 'Discover Ivory Vanilla',
+              'Premium dates wrapped in delicious dark chocolate with gentle vanilla flavour for a classic, smooth chocolate treat.',
+            ctaLabel: 'Discover Vanilla Chocolate Dates',
             specs: [
-              { label: 'Outer Shell', value: 'Silky chocolate with signature white drizzle' },
-              { label: 'Fruit Heart', value: 'Whole hand-pitted Royal Medjool date' },
-              { label: 'Signature Filling', value: 'Vanilla bean cremeux & crushed roasted almonds' },
-              { label: 'Serving & Boxes', value: 'Pair with espresso • 180g, 360g & 720g' },
+              { label: 'Product', value: 'Vanilla Chocolate Dates' },
+              { label: 'Core Ingredients', value: 'Premium Dates, Dark Chocolate, Vanilla Flavour' },
+              { label: 'Experience', value: 'Balanced date sweetness and rich dark chocolate' },
+              { label: 'Storage', value: 'Store cool & dry (16°C–20°C)' },
             ],
           },
           {
             key: 'rose',
             shortLabel: 'Rose',
-            label: 'Damask Rose',
-            chapter: 'Flavour III • Kannauj Floral',
-            headline: 'Damask Rose & Green Pistachio',
+            label: 'Rose Flavour',
+            chapter: 'Flavour III • Rose Chocolate Dates',
+            headline: 'Rose Chocolate Dates',
             productSlug: 'rose-chocolate-dates',
-            image: '/images/products/rose-pistachio-dates.jpg',
+            image: '/images/products/darkpower-rose-box.jpg',
             description:
-              'Aromatic Damask rose ganache and crisp roasted pistachios wrapped in plump Medjool dates and crowned with dried rose petals.',
-            ctaLabel: 'Discover Damask Rose',
+              'Premium dates covered in smooth dark chocolate with delicate rose flavour, crafted for everyday cravings and gifting.',
+            ctaLabel: 'Discover Rose Chocolate Dates',
             specs: [
-              { label: 'Outer Shell', value: 'Silky chocolate topped with crimson rose petals' },
-              { label: 'Fruit Heart', value: 'Whole hand-pitted Royal Medjool date' },
-              { label: 'Signature Filling', value: 'Kannauj rose cream & roasted green pistachios' },
-              { label: 'Serving & Boxes', value: 'Festive & hospitality gifting • 180g, 360g & 720g' },
+              { label: 'Product', value: 'Rose Chocolate Dates' },
+              { label: 'Core Ingredients', value: 'Premium Dates, Dark Chocolate, Rose Flavour' },
+              { label: 'Experience', value: 'Floral rose notes with rich dark chocolate' },
+              { label: 'Storage', value: 'Store cool & dry (16°C–20°C)' },
             ],
           },
         ],

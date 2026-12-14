@@ -34,40 +34,40 @@ const COLLECTION_IDENTITIES = [
     slug: 'mango',
     productSlug: 'mango-chocolate-dates',
     title: 'Mango Chocolate Dates',
-    eyebrow: 'Collection I • Alphonso Mango',
+    eyebrow: 'Collection I • Mango Flavour',
     description:
-      'Sun-ripened Alphonso mango ganache nestled inside soft Royal Medjool dates and coated in satin chocolate with a mango-yellow and champagne gold identity.',
+      'Premium dates wrapped in delicious dark chocolate with vibrant mango flavour — pairing natural date sweetness with rich chocolate taste.',
     image: '/images/products/darkpower-mango-box.jpg',
     accentBg: 'bg-[#E9B84A]/18',
     accentBorder: 'border-[#E9B84A]/60',
     accentTag: 'bg-[#E9B84A] text-[#472807]',
-    notes: ['Alphonso Mango Ganache', 'Royal Medjool Dates', 'Mango Gold Box'],
+    notes: ['Premium Dates', 'Dark Chocolate', 'Mango Flavour'],
   },
   {
     slug: 'vanilla',
     productSlug: 'vanilla-chocolate-dates',
     title: 'Vanilla Chocolate Dates',
-    eyebrow: 'Collection II • Ivory Vanilla Bean',
+    eyebrow: 'Collection II • Vanilla Flavour',
     description:
-      'Velvety vanilla bean cream paired with roasted almond praline inside whole Medjool dates, draped in smooth chocolate inside an ivory & champagne gold box.',
+      'Premium dates covered in smooth dark chocolate with gentle vanilla flavour — offering a delightful, satisfying chocolate bite.',
     image: '/images/products/darkpower-vanilla-box.jpg',
     accentBg: 'bg-[#E3BE9E]/45',
     accentBorder: 'border-[#946B4A]/60',
     accentTag: 'bg-[#E3BE9E] text-[#472807]',
-    notes: ['Vanilla Bean Infusion', 'Roasted Almond Praline', 'Ivory & Champagne Box'],
+    notes: ['Premium Dates', 'Dark Chocolate', 'Vanilla Flavour'],
   },
   {
     slug: 'rose',
     productSlug: 'rose-chocolate-dates',
     title: 'Rose Chocolate Dates',
-    eyebrow: 'Collection III • Damask Rose',
+    eyebrow: 'Collection III • Rose Flavour',
     description:
-      'Delicate Damask rose petals and roasted pistachios folded into whole Medjool dates and coated in rose-ivory chocolate inside a dusty pink & rose gold box.',
+      'Premium dates coated in rich dark chocolate with aromatic rose flavour — a thoughtful treat for everyday moments and special occasions.',
     image: '/images/products/darkpower-rose-box.jpg',
     accentBg: 'bg-[#FF8AA2]/20',
     accentBorder: 'border-[#FF8AA2]/70',
     accentTag: 'bg-[#FF8AA2] text-[#472807]',
-    notes: ['Dried Rose Petals', 'Roasted Pistachios', 'Dusty Pink & Rose Gold Box'],
+    notes: ['Premium Dates', 'Dark Chocolate', 'Rose Flavour'],
   },
 ];
 
@@ -88,6 +88,11 @@ export function HomeClient({
   const [bestSellers, setBestSellers] = useState<Product[]>(initialBestSellers);
   const [topReviews, setTopReviews] = useState<Review[]>(initialTopReviews);
   const [totalReviewsCount, setTotalReviewsCount] = useState<number>(initialTotalReviewsCount);
+  const [productsReady, setProductsReady] = useState<boolean>(
+    initialFeatured.length > 0 || initialBestSellers.length > 0
+  );
+  const awaitingLiveProducts =
+    !productsReady && featured.length === 0 && bestSellers.length === 0;
 
   useEffect(() => {
     setBanners(initialBanners);
@@ -95,10 +100,18 @@ export function HomeClient({
     setBestSellers(initialBestSellers);
     setTopReviews(initialTopReviews);
     setTotalReviewsCount(initialTotalReviewsCount);
+    if (initialFeatured.length > 0 || initialBestSellers.length > 0) {
+      setProductsReady(true);
+    }
   }, [initialBanners, initialFeatured, initialBestSellers, initialTopReviews, initialTotalReviewsCount]);
 
   useEffect(() => {
-    if (storefrontVersion === 0) return;
+    if (
+      storefrontVersion === 0 &&
+      (initialFeatured.length > 0 || initialBestSellers.length > 0)
+    ) {
+      return;
+    }
     let active = true;
     apiFetch<{
       banners?: Banner[];
@@ -120,25 +133,28 @@ export function HomeClient({
       })
       .catch(() => {
         // Keep currently rendered content if background refresh fails
+      })
+      .finally(() => {
+        if (active) setProductsReady(true);
       });
     return () => {
       active = false;
     };
-  }, [storefrontVersion]);
+  }, [storefrontVersion, initialFeatured.length, initialBestSellers.length]);
 
   const [activeTastingKey, setActiveTastingKey] = useState<string>('mango');
   const [reviewsPaused, setReviewsPaused] = useState(false);
 
   const heroBanner = banners.find((b) => b.placement === 'hero') || {
-    title: 'Luxury Chocolate Dates, Perfected in Three Signature Flavours.',
+    title: 'Premium Chocolate-Covered Dates in Three Signature Flavours.',
     subtitle:
-      'Discover Dark Power—hand-pitted Royal Medjool dates coated in rich chocolate across Mango, Vanilla, and Rose. Crafted for everyday enjoyment and thoughtful gifting across All India.',
+      'Discover the rich taste of premium dates wrapped in delicious dark chocolate. Available in three delightful flavours — Mango, Vanilla, and Rose — each creation brings together the natural sweetness of dates and the indulgent richness of chocolate.',
     ctaLabel: 'Explore Products',
     ctaHref: '/products',
     secondaryCtaLabel: 'Our Story',
     secondaryCtaHref: '/about',
     imageUrl: '/images/hero/hero-dates-chocolate.jpg',
-    imageAlt: 'Dark Power Luxury Chocolate Dates',
+    imageAlt: 'Dark Power Chocolate-Covered Dates',
   };
 
   const sections = resolvedSettings?.homepageSections || {};
@@ -165,23 +181,23 @@ export function HomeClient({
     mobileImageUrl?: string;
     caption?: string;
   }> = [
-    {
-      imageUrl: heroBanner.imageUrl || '/images/hero/hero-dates-chocolate.jpg',
-      caption: 'Hand-Pitted Royal Medjool Chocolate Dates',
-    },
-    {
-      imageUrl: '/images/hero/hero-trio-flavours.jpg',
-      caption: 'Three Signature Flavours — Mango, Vanilla & Rose',
-    },
-    {
-      imageUrl: '/images/hero/hero-tempering-craft.jpg',
-      caption: 'Small-Batch Marble Tempering Craftsmanship',
-    },
-    {
-      imageUrl: '/images/hero/hero-royal-gifting.jpg',
-      caption: 'Custom Gift Boxes & Hampers',
-    },
-  ];
+      {
+        imageUrl: heroBanner.imageUrl || '/images/hero/hero-dates-chocolate.jpg',
+        caption: 'Premium Dates Covered in Rich Dark Chocolate',
+      },
+      {
+        imageUrl: '/images/hero/hero-trio-flavours.jpg',
+        caption: 'Three Signature Flavours — Mango, Vanilla & Rose',
+      },
+      {
+        imageUrl: '/images/hero/hero-tempering-craft.jpg',
+        caption: 'Homemade Craftsmanship in Small Batches',
+      },
+      {
+        imageUrl: '/images/hero/hero-royal-gifting.jpg',
+        caption: 'Thoughtful Gift Boxes & Assortments',
+      },
+    ];
 
   const heroSlides =
     carouselCfg?.slides && carouselCfg.slides.length > 0
@@ -383,8 +399,8 @@ export function HomeClient({
                 Mango, Vanilla &amp; Rose
               </h2>
               <p className="text-xs sm:text-base text-[#946B4A]">
-                Each flavour comes in its own signature gift box with a balanced blend of soft
-                Medjool dates and rich chocolate.
+                Each flavour pairs natural date sweetness with rich dark chocolate for a smooth,
+                satisfying bite.
               </p>
             </div>
 
@@ -422,14 +438,21 @@ export function HomeClient({
                       href={`/products/${col.productSlug}`}
                       className="relative block w-full aspect-[4/5] overflow-hidden bg-[#FFFDF9]"
                     >
-                      <Image
-                        src={collectionImage}
-                        alt={col.title}
-                        fill
-                        unoptimized={isRemoteImageUrl(collectionImage)}
-                        sizes="(max-width: 1024px) 50vw, 33vw"
-                        className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
-                      />
+                      {awaitingLiveProducts ? (
+                        <div
+                          aria-hidden="true"
+                          className="w-full h-full animate-pulse bg-gradient-to-r from-[#F1E8DA] via-[#FBF8F1] to-[#F1E8DA]"
+                        />
+                      ) : (
+                        <Image
+                          src={collectionImage}
+                          alt={col.title}
+                          fill
+                          unoptimized={isRemoteImageUrl(collectionImage)}
+                          sizes="(max-width: 1024px) 50vw, 33vw"
+                          className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                        />
+                      )}
                       <span
                         className={`absolute top-2 left-2 sm:top-3.5 sm:left-3.5 text-[10px] sm:text-xs capitalize tracking-wide font-semibold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full ${col.accentTag}`}
                       >
@@ -445,7 +468,7 @@ export function HomeClient({
                     <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between gap-2.5 sm:gap-4">
                       <div className="space-y-1 sm:space-y-2">
                         <p className="text-[10px] sm:text-xs tracking-wide text-[#946B4A] font-medium truncate">
-                          Royal Medjool
+                          Premium Dates
                         </p>
                         <Link href={`/products/${col.productSlug}`} className="block">
                           <h3 className="font-serif text-base sm:text-xl lg:text-2xl text-[#472807] group-hover:text-[#7A2326] transition-colors leading-snug line-clamp-2">
@@ -456,12 +479,18 @@ export function HomeClient({
                           {col.description}
                         </p>
                         <div className="flex flex-wrap gap-1 pt-0.5">
-                          {['180g', '360g', '720g'].map((size) => (
+                          {(matchedProduct?.variants?.length
+                            ? matchedProduct.variants.map(
+                              (v) =>
+                                `${v.weightGrams}g${v.piecesCount ? ` (${v.piecesCount} Pcs)` : ''}`
+                            )
+                            : ['250g (25 Pcs)']
+                          ).map((sizeLabel) => (
                             <span
-                              key={size}
+                              key={sizeLabel}
                               className="text-[9px] sm:text-[10px] px-1.5 sm:px-2.5 py-0.5 rounded-full bg-[#FFDEC1]/60 border border-[#E3BE9E] text-[#7A2326] font-medium"
                             >
-                              {size}
+                              {sizeLabel}
                             </span>
                           ))}
                         </div>
@@ -502,6 +531,230 @@ export function HomeClient({
           </div>
         </section>
       )}
+
+      {/* 6B. COMBOS SHOWCASE (Directly after Products — opens /combos on click) */}
+      {(() => {
+        const comboProductsMap = new Map<string, Product>();
+        [...featured, ...bestSellers].forEach((prod) => {
+          if (
+            prod.flavour === 'assorted' ||
+            prod.slug?.toLowerCase().includes('combo')
+          ) {
+            comboProductsMap.set(prod._id, prod);
+          }
+        });
+        const comboProducts = Array.from(comboProductsMap.values());
+        const primaryCombo = comboProducts[0];
+        const comboImage =
+          primaryCombo?.images?.find((img) => img.isPrimary)?.url ||
+          primaryCombo?.images?.[0]?.url ||
+          '/images/hero/hero-trio-flavours.jpg';
+        const comboVariant =
+          primaryCombo?.variants?.find((v) => v.isDefault) ||
+          primaryCombo?.variants?.[0];
+        const comboRawPrice = comboVariant?.price ?? primaryCombo?.basePrice;
+        const comboRawDiscount =
+          comboVariant?.discountPrice ?? primaryCombo?.discountPrice;
+        const comboDisplayPrice =
+          comboRawDiscount &&
+            comboRawPrice &&
+            comboRawDiscount > 0 &&
+            comboRawDiscount < comboRawPrice
+            ? comboRawDiscount
+            : comboRawPrice;
+        const comboHasDiscount = Boolean(
+          comboRawPrice && comboDisplayPrice && comboDisplayPrice < comboRawPrice
+        );
+
+        return (
+          <section id="combos" className="py-8 sm:py-14 bg-[#FBF8F1] border-t border-[#E3BE9E]">
+            <div className="luxury-container space-y-6 sm:space-y-8">
+              <div className="text-center max-w-2xl mx-auto space-y-2">
+                <p className="text-xs sm:text-sm tracking-wide text-[#946B4A] font-semibold">
+                  Assorted Gift Boxes &amp; Combos
+                </p>
+                <h2 className="font-serif text-2xl sm:text-4xl text-[#472807]">
+                  Dark Power Combos
+                </h2>
+              </div>
+
+              {comboProducts.length > 1 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
+                  {comboProducts.map((combo) => {
+                    const img =
+                      combo.images?.find((i) => i.isPrimary)?.url ||
+                      combo.images?.[0]?.url ||
+                      '/images/hero/hero-trio-flavours.jpg';
+                    const defVar =
+                      combo.variants?.find((v) => v.isDefault) || combo.variants?.[0];
+                    const rPrice = defVar?.price ?? combo.basePrice;
+                    const dPrice = defVar?.discountPrice ?? combo.discountPrice;
+                    const showPrice =
+                      dPrice && rPrice && dPrice > 0 && dPrice < rPrice ? dPrice : rPrice;
+                    const hasDisc = Boolean(rPrice && showPrice && showPrice < rPrice);
+
+                    return (
+                      <motion.article
+                        key={combo._id}
+                        whileHover={{ y: -4 }}
+                        transition={{ duration: 0.2, ease: 'easeOut' }}
+                        className="group flex flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-[#E3BE9E] bg-[#FFFDF9] shadow-[0_8px_24px_rgba(71,40,7,0.06)]"
+                      >
+                        <Link
+                          href="/combos"
+                          className="relative block w-full aspect-[4/5] overflow-hidden bg-[#FFFDF9]"
+                        >
+                          <Image
+                            src={img}
+                            alt={combo.name}
+                            fill
+                            unoptimized={isRemoteImageUrl(img)}
+                            sizes="(max-width: 1024px) 100vw, 33vw"
+                            className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                          />
+                          <span className="absolute top-3 left-3 text-[10px] sm:text-xs tracking-wide font-semibold px-3 py-1 rounded-full bg-[#472807] text-[#FFDEC1]">
+                            Combo Box
+                          </span>
+                          {hasDisc && rPrice && showPrice && (
+                            <span className="absolute top-3 right-3 bg-[#7A2326] text-[#FFFDF9] text-[10px] tracking-wide px-2.5 py-1 rounded-full font-medium">
+                              Save {Math.round(((rPrice - showPrice) / rPrice) * 100)}%
+                            </span>
+                          )}
+                        </Link>
+                        <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+                          <div className="space-y-1.5">
+                            <p className="text-[11px] tracking-wide text-[#946B4A] font-medium">
+                              All Three Flavours
+                            </p>
+                            <Link href="/combos" className="block">
+                              <h3 className="font-serif text-lg sm:text-xl text-[#472807] group-hover:text-[#7A2326] transition-colors">
+                                {combo.name}
+                              </h3>
+                            </Link>
+                            <p className="text-xs sm:text-sm text-[#472807]/75 line-clamp-2">
+                              {combo.shortDescription}
+                            </p>
+                          </div>
+                          <div className="pt-2.5 border-t border-[#E3BE9E]/70 flex items-center justify-between gap-2">
+                            {showPrice ? (
+                              <div className="flex items-baseline gap-1.5">
+                                <span className="text-base sm:text-lg font-semibold text-[#472807]">
+                                  {formatINR(showPrice)}
+                                </span>
+                                {hasDisc && rPrice && (
+                                  <span className="text-xs text-[#946B4A]/70 line-through">
+                                    {formatINR(rPrice)}
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-xs text-[#946B4A]">Assorted Combo</span>
+                            )}
+                            <Link
+                              href="/combos"
+                              className="group/shop inline-flex items-center justify-center gap-1 px-4 py-2 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs font-semibold hover:bg-[#472807] transition-all shrink-0"
+                            >
+                              Shop <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover/shop:translate-x-0.5" />
+                            </Link>
+                          </div>
+                        </div>
+                      </motion.article>
+                    );
+                  })}
+                </div>
+              ) : (
+                <motion.article
+                  whileHover={{ y: -3 }}
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
+                  className="group grid grid-cols-1 lg:grid-cols-12 items-center overflow-hidden rounded-2xl border border-[#E3BE9E] bg-[#FFFDF9] shadow-[0_12px_32px_rgba(71,40,7,0.07)] max-w-5xl mx-auto"
+                >
+                  <Link
+                    href="/combos"
+                    className="lg:col-span-6 relative block w-full aspect-[4/3] lg:aspect-[16/11] overflow-hidden bg-[#FFFDF9]"
+                  >
+                    {awaitingLiveProducts ? (
+                      <div
+                        aria-hidden="true"
+                        className="w-full h-full animate-pulse bg-gradient-to-r from-[#F1E8DA] via-[#FBF8F1] to-[#F1E8DA]"
+                      />
+                    ) : (
+                      <Image
+                        src={comboImage}
+                        alt={primaryCombo?.name || 'Dark Power Combos'}
+                        fill
+                        unoptimized={isRemoteImageUrl(comboImage)}
+                        sizes="(max-width: 1024px) 100vw, 45vw"
+                        className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                      />
+                    )}
+                    <span className="absolute top-3.5 left-3.5 text-xs tracking-wide font-semibold px-3 py-1 rounded-full bg-[#472807] text-[#FFDEC1]">
+                      Combo Box
+                    </span>
+                    {comboHasDiscount && comboRawPrice && comboDisplayPrice && (
+                      <span className="absolute top-3.5 right-3.5 bg-[#7A2326] text-[#FFFDF9] text-[10px] sm:text-xs tracking-wide px-2.5 py-1 rounded-full font-medium">
+                        Save {Math.round(((comboRawPrice - comboDisplayPrice) / comboRawPrice) * 100)}%
+                      </span>
+                    )}
+                  </Link>
+
+                  <div className="lg:col-span-6 p-5 sm:p-8 lg:p-10 space-y-4">
+                    <p className="text-xs tracking-wide text-[#946B4A] font-semibold">
+                      Assorted Collection • Mango, Vanilla &amp; Rose
+                    </p>
+                    <Link href="/combos" className="block">
+                      <h3 className="font-serif text-2xl sm:text-3xl text-[#472807] group-hover:text-[#7A2326] transition-colors">
+                        {primaryCombo?.name || 'Combo of All Three Flavours'}
+                      </h3>
+                    </Link>
+                    <p className="text-sm text-[#472807]/80 leading-relaxed">
+                      {primaryCombo?.shortDescription ||
+                        'Can’t pick just one flavour? Enjoy Mango, Vanilla, and Rose chocolate dates together in a thoughtfully packed combo box.'}
+                    </p>
+
+                    <div className="flex flex-wrap gap-2 text-xs text-[#7A2326] font-medium">
+                      <span className="px-3 py-1 rounded-full bg-[#FFDEC1]/60 border border-[#E3BE9E]">
+                        {comboVariant?.weightGrams
+                          ? `3 Boxes • ${comboVariant.weightGrams}g (${comboVariant.piecesCount || 75} Pcs)`
+                          : '3 Boxes • 750g (75 Pcs)'}
+                      </span>
+                      <span className="px-3 py-1 rounded-full bg-[#FFDEC1]/60 border border-[#E3BE9E]">
+                        Mango + Vanilla + Rose
+                      </span>
+                    </div>
+
+                    <div className="pt-3 border-t border-[#E3BE9E]/80 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        {comboDisplayPrice ? (
+                          <div className="flex items-baseline gap-2">
+                            <span className="text-xl sm:text-2xl font-semibold text-[#472807]">
+                              {formatINR(comboDisplayPrice)}
+                            </span>
+                            {comboHasDiscount && comboRawPrice && (
+                              <span className="text-sm text-[#946B4A]/70 line-through">
+                                {formatINR(comboRawPrice)}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-sm text-[#946B4A] font-medium">
+                            All 3 Signature Flavours
+                          </span>
+                        )}
+                      </div>
+
+                      <AnimatedLuxuryButton
+                        href="/combos"
+                        label="Explore Combos"
+                        variant="primary"
+                      />
+                    </div>
+                  </div>
+                </motion.article>
+              )}
+            </div>
+          </section>
+        );
+      })()}
 
       {/* 7. ANIMATED MARQUEE & INTERACTIVE THREE-LAYER TASTING TEMPLATE */}
       {sections.showBestSellers !== false && (
@@ -561,9 +814,8 @@ export function HomeClient({
                       key={item.key}
                       type="button"
                       onClick={() => setActiveTastingKey(item.key)}
-                      className={`relative pb-3 text-sm sm:text-base font-serif tracking-wide transition-colors whitespace-nowrap ${
-                        selected ? 'text-[#7A2326] font-semibold' : 'text-[#946B4A] hover:text-[#472807]'
-                      }`}
+                      className={`relative pb-3 text-sm sm:text-base font-serif tracking-wide transition-colors whitespace-nowrap ${selected ? 'text-[#7A2326] font-semibold' : 'text-[#946B4A] hover:text-[#472807]'
+                        }`}
                     >
                       {item.shortLabel}
                       {selected && (
@@ -655,8 +907,8 @@ export function HomeClient({
                       }
                       flavour={
                         activeTaste.key === 'mango' ||
-                        activeTaste.key === 'vanilla' ||
-                        activeTaste.key === 'rose'
+                          activeTaste.key === 'vanilla' ||
+                          activeTaste.key === 'rose'
                           ? (activeTaste.key as ButtonFlavour)
                           : undefined
                       }
@@ -677,8 +929,8 @@ export function HomeClient({
             <div className="lg:col-span-5">
               <div className="relative aspect-[16/10] sm:aspect-[4/3] rounded-2xl overflow-hidden border border-[#E3BE9E]">
                 <Image
-                  src="/images/story/cacao-craftsmanship.jpg"
-                  alt="Dark Power chocolatiers tempering chocolate"
+                  src="/images/hero/hero-tempering-craft.jpg"
+                  alt="Handmade Dark Power chocolate-covered dates crafted in small batches"
                   fill
                   sizes="(max-width: 1024px) 100vw, 42vw"
                   className="object-cover object-center"
@@ -687,25 +939,25 @@ export function HomeClient({
             </div>
             <div className="lg:col-span-7 space-y-4">
               <p className="text-xs sm:text-sm tracking-wide text-[#946B4A] font-semibold">
-                Our Story
+                Our Story • Surat, Gujarat
               </p>
               <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#472807] leading-tight">
                 {editorial.brandStoryHeading ||
-                  'Dedicated to Crafting Chocolate-Coated Dates'}
+                  'Started From Home With Passion & Belief'}
               </h2>
               <p className="text-xs sm:text-base text-[#472807]/80 leading-relaxed max-w-2xl line-clamp-3">
                 {editorial.brandStoryBody ||
-                  'Dark Power pairs hand-pitted Royal Medjool dates with marble-tempered chocolate across three perfected flavours—Mango, Vanilla, and Rose.'}
+                  'Founded by Sanjaybhai Hapani in Surat, Gujarat, Dark Power began in mid-2024 as a small homemade dream—pairing carefully selected dates with rich chocolate across Mango, Vanilla, and Rose.'}
               </p>
               <div className="flex flex-wrap gap-2 pt-0.5 text-[11px] sm:text-xs text-[#7A2326] font-medium">
                 <span className="px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#E3BE9E]">
-                  Hand-Pitted Royal Medjool
+                  Homemade in Small Batches
                 </span>
                 <span className="px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#E3BE9E]">
-                  Small-Batch Pure Chocolate
+                  Carefully Selected Dates
                 </span>
                 <span className="px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#E3BE9E]">
-                  Chilled All-India Delivery
+                  Free Delivery Across India
                 </span>
               </div>
               <div className="pt-2">
@@ -862,7 +1114,7 @@ export function HomeClient({
                   Planning Wedding, Festive or Corporate Gift Boxes?
                 </h2>
                 <p className="text-xs sm:text-sm text-[#FFDEC1]/85 max-w-xl">
-                  Connect with our team for custom gift hampers and chilled All-India delivery.
+                  Connect with our team for bulk gifting boxes and delivery inquiries across India.
                 </p>
               </div>
               <AnimatedLuxuryButton

@@ -415,15 +415,15 @@ export function ProductDetailClient({
 
           <div className="grid grid-cols-3 gap-2.5 border-y border-[#3B2118]/15 py-4 text-center">
             <div className="border-r border-[#3B2118]/10 px-2.5">
-              <p className="text-[11px] tracking-wide text-[#946B4A]">Date Variety</p>
+              <p className="text-[11px] tracking-wide text-[#946B4A]">Date Base</p>
               <p className="text-xs font-semibold text-[#472807] mt-0.5">
-                {product.dateVariety || 'Royal Medjool'}
+                {product.dateVariety || 'Premium Dates'}
               </p>
             </div>
             <div className="border-r border-[#3B2118]/10 px-2.5">
-              <p className="text-[11px] tracking-wide text-[#946B4A]">Chocolate Base</p>
+              <p className="text-[11px] tracking-wide text-[#946B4A]">Chocolate</p>
               <p className="text-xs font-semibold text-[#472807] capitalize mt-0.5">
-                {product.chocolateType} {product.cacaoPercentage ? `(${product.cacaoPercentage}%)` : ''}
+                {product.chocolateType || 'dark'} Chocolate
               </p>
             </div>
             <div className="px-2.5">
@@ -467,7 +467,7 @@ export function ProductDetailClient({
                           active ? 'text-[#E3BE9E]' : 'text-[#946B4A]'
                         }`}
                       >
-                        {v.weightGrams}g
+                        {v.weightGrams}g{v.piecesCount ? ` • ${v.piecesCount} Pieces` : ''}
                       </p>
                     </button>
                   );
@@ -630,8 +630,8 @@ export function ProductDetailClient({
                     </div>
                     <div className="flex justify-between">
                       <span>Selected Weight</span>
-                      <span className="text-[#472807]">
-                        {selectedVariant?.weightGrams || 360}g
+                      <span>
+                        {selectedVariant?.weightGrams || 250}g
                       </span>
                     </div>
                     <div className="flex justify-between">
@@ -750,7 +750,7 @@ export function ProductDetailClient({
                   type="text"
                   value={reviewCity}
                   onChange={(e) => setReviewCity(e.target.value)}
-                  placeholder="Mumbai, Delhi..."
+                  placeholder="Surat, Ahmedabad, Mumbai..."
                   className="w-full px-3.5 py-2.5 bg-[#FFDEC1]/30 border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
                 />
               </div>

@@ -182,26 +182,26 @@ function FooterContent({
           </div>
           <p className="text-sm leading-relaxed text-[#FFDEC1]/80 max-w-sm">
             {settings?.footer?.aboutText ||
-              'Dark Power pairs hand-selected Royal Medjool dates with finely tempered chocolate across three signature flavours—Mango, Vanilla, and Rose.'}
+              'Discover the rich taste of premium dates wrapped in delicious dark chocolate. Available in three delightful flavours — Mango, Vanilla, and Rose.'}
           </p>
           <div className="space-y-2.5 pt-2 border-t border-[#946B4A]/25 text-xs text-[#FFDEC1]/80 max-w-sm">
             <p className="flex items-start gap-2.5">
               <MapPin className="w-3.5 h-3.5 text-[#D9AE61] mt-0.5 shrink-0" />
-              <span>{settings?.atelierAddress || 'Fort, Mumbai 400001, Maharashtra'}</span>
+              <span>{settings?.atelierAddress || 'Surat, Gujarat, India'}</span>
             </p>
             <a
-              href={`tel:${(settings?.contactPhone || '+912248902710').replace(/[^0-9+]/g, '')}`}
+              href={`tel:${(settings?.contactPhone || '+919173867329').replace(/[^0-9+]/g, '')}`}
               className="flex items-center gap-2.5 hover:text-[#FFFDF9] transition-colors w-fit"
             >
               <Phone className="w-3.5 h-3.5 text-[#D9AE61] shrink-0" />
-              <span>{settings?.contactPhone || '+91 22 4890 2710'}</span>
+              <span>{settings?.contactPhone || '+91 9173867329'}</span>
             </a>
             <a
-              href={`mailto:${settings?.contactEmail || 'concierge@darkpower.in'}`}
+              href={`mailto:${settings?.contactEmail || 'darkpower849@gmail.com'}`}
               className="flex items-center gap-2.5 hover:text-[#FFFDF9] transition-colors w-fit"
             >
               <Mail className="w-3.5 h-3.5 text-[#D9AE61] shrink-0" />
-              <span>{settings?.contactEmail || 'concierge@darkpower.in'}</span>
+              <span>{settings?.contactEmail || 'darkpower849@gmail.com'}</span>
             </a>
           </div>
         </div>
@@ -258,7 +258,7 @@ function FooterContent({
             </h4>
             <p className="text-xs text-[#FFDEC1]/75 leading-relaxed">
               {settings?.invoiceFooterNote?.trim() ||
-                'Hand-tempered in small batches. Store cool & dry (16°C–20°C).'}
+                'Store in a cool, dry place between 16°C and 20°C.'}
             </p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               {policyLinks.map((policy) => {
@@ -312,11 +312,16 @@ function FooterContent({
             settings.footer.copyrightText !==
               '© 2026 Dark Power Confectionery Pvt. Ltd. All rights reserved.'
               ? settings.footer.copyrightText
-              : `© 2026 ${settings?.legalEntityName?.trim() || 'Dark Power Confectionery Pvt. Ltd.'}. All rights reserved.`}
+              : `© 2026 ${
+                  settings?.legalEntityName &&
+                  settings.legalEntityName !== 'Dark Power Confectionery Pvt. Ltd.'
+                    ? settings.legalEntityName
+                    : 'Dark Power Chocolate'
+                }. All rights reserved.`}
           </p>
           <span className="flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-[#D9AE61]" />
-            Small-Batch Handcrafted • Chilled All-India Delivery
+            Homemade in Surat, Gujarat • Free All-India Delivery
           </span>
         </div>
       </div>

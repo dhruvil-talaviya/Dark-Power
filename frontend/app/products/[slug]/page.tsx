@@ -60,11 +60,15 @@ export async function generateMetadata({
     baseUrl
   );
 
+  const canonicalUrl = p.seo?.canonicalUrl
+    ? toAbsolutePublicUrl(p.seo.canonicalUrl, baseUrl)
+    : `${baseUrl}/products/${p.slug}`;
+
   return {
     title,
     description,
     keywords: p.seo?.keywords,
-    alternates: { canonical: p.seo?.canonicalUrl || `${baseUrl}/products/${p.slug}` },
+    alternates: { canonical: canonicalUrl },
     openGraph: {
       title,
       description,

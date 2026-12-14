@@ -129,7 +129,7 @@ export function ProductCard({
 
         <div className="p-3 sm:p-5 space-y-1.5 sm:space-y-2.5">
           <div className="flex items-center justify-between text-[10px] sm:text-xs tracking-wide text-[#946B4A]">
-            <span className="truncate">{product.dateVariety || 'Royal Medjool'}</span>
+            <span className="truncate">{product.dateVariety || 'Premium Dates'}</span>
             {product.reviewCount > 0 && (
               <span className="flex items-center gap-0.5 sm:gap-1 text-[#472807] font-medium shrink-0">
                 <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-[#946B4A] text-[#946B4A]" />
@@ -155,7 +155,7 @@ export function ProductCard({
                   key={v._id}
                   className="text-[9px] sm:text-[10px] px-1.5 sm:px-2.5 py-0.5 rounded-full bg-[#FFDEC1] border border-[#E3BE9E] text-[#7A2326]"
                 >
-                  {v.weightGrams}g
+                  {v.weightGrams}g{v.piecesCount ? ` • ${v.piecesCount} Pcs` : ''}
                 </span>
               ))}
             </div>

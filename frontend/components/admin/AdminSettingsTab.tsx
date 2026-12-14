@@ -54,14 +54,14 @@ interface StoreSettingsFormState {
 const DEFAULT_FORM_STATE: StoreSettingsFormState = {
   brandName: 'Dark Power',
   slogan: 'Luxury Chocolate Dates',
-  contactEmail: 'concierge@darkpower.in',
-  contactPhone: '+91 22 4890 2710',
+  contactEmail: 'darkpower849@gmail.com',
+  contactPhone: '+91 9173867329',
   supportHours: 'Mon–Sat, 10:00 AM – 7:00 PM IST',
-  atelierAddress: 'Fort, Mumbai 400001, Maharashtra',
+  atelierAddress: 'Surat, Gujarat, India',
   gstNumber: '',
-  legalEntityName: 'Dark Power Confectionery Pvt. Ltd.',
+  legalEntityName: 'Dark Power Chocolate',
   invoicePrefix: 'INV/DP',
-  invoiceFooterNote: 'Crafted in small batches in Mumbai. Store in a cool, dry place between 16°C–20°C.',
+  invoiceFooterNote: 'Homemade in Surat, Gujarat. Store in a cool, dry place between 16°C–20°C.',
   gstRatePercent: '18',
   pricesIncludeGst: false,
   originPincode: '400001',
@@ -262,7 +262,7 @@ export function AdminSettingsTab() {
     if (freeThreshold === null) return;
     const standardCharge = parseNonNegative(form.standardShippingCharge, 'Standard Delivery Charge');
     if (standardCharge === null) return;
-    const expressCharge = parseNonNegative(form.expressShippingCharge, 'Express Cold-Chain Charge');
+    const expressCharge = parseNonNegative(form.expressShippingCharge, 'Express Delivery Charge');
     if (expressCharge === null) return;
     const codMax = parseNonNegative(form.codMaxOrderValue, 'COD Max Order Value');
     if (codMax === null) return;
@@ -652,7 +652,7 @@ export function AdminSettingsTab() {
             </div>
             <div>
               <label className="uppercase tracking-wider text-[#946B4A] font-semibold block mb-1.5">
-                Express Cold-Chain (₹)
+                Express Delivery (₹)
               </label>
               <input
                 type="text"

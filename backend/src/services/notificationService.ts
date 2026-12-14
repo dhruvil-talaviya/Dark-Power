@@ -58,7 +58,7 @@ class NotificationService {
           <p style="font-family:Arial,sans-serif;font-size:15px;line-height:1.7;color:#5B352B;">${message}</p>
           <div style="margin-top:32px;padding-top:20px;border-top:1px solid #E9DCCB;text-align:center;font-family:Arial,sans-serif;font-size:12px;color:#5B352B;">
             <p style="margin:0;">A Little Luxury, Naturally Sweet.</p>
-            <p style="margin:6px 0 0;">Dark Power Confectionery Pvt. Ltd. • Fort, Mumbai</p>
+            <p style="margin:6px 0 0;">Dark Power Chocolate • Surat, Gujarat</p>
           </div>
         </div>
       </div>

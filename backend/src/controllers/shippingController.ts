@@ -296,7 +296,7 @@ export const getSandboxShippingDocument = asyncHandler(async (req: Request, res:
           <h1 style="margin:0 0 8px;">DARK POWER — ${docType.toUpperCase()}</h1>
           <p style="margin:0 0 16px;color:#5B352B;">Shiprocket Sandbox Logistics Document</p>
           <p><strong>Shipment ID(s):</strong> ${ids}</p>
-          <p><strong>Pickup Origin:</strong> Fort, Mumbai 400001</p>
+          <p><strong>Pickup Origin:</strong> Surat, Gujarat</p>
           <p><strong>Handling Instruction:</strong> Fresh Chocolate Dates — Keep Cool (16°C–20°C)</p>
         </div>
       </body>

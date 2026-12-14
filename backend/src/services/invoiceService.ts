@@ -40,11 +40,11 @@ export async function generateGstInvoicePdf(
     doc.on('error', reject);
 
     const brandName = settings?.brandName || 'Dark Power';
-    const legalName = settings?.legalEntityName || 'Dark Power Confectionery Pvt. Ltd.';
-    const gstin = settings?.gstNumber || '27AABCM8942K1Z5';
+    const legalName = settings?.legalEntityName || 'Dark Power Chocolate';
+    const gstin = settings?.gstNumber || '';
     const address =
       settings?.atelierAddress ||
-      'Fort, Mumbai 400001, Maharashtra';
+      'Surat, Gujarat, India';
 
     // Header
     doc.rect(0, 0, doc.page.width, 96).fill('#351B16');
@@ -153,7 +153,7 @@ export async function generateGstInvoicePdf(
       .fillColor('#5B352B')
       .text(
         settings?.invoiceFooterNote ||
-          'Crafted in small batches in Mumbai. Store in a cool, dry place between 16°C–20°C.',
+          'Homemade in Surat, Gujarat. Store in a cool, dry place between 16°C–20°C.',
         48,
         y,
         { width: 499, align: 'center' }

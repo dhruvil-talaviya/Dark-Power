@@ -33,6 +33,7 @@ import {
   Youtube,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
+import { createAboutTemplatePage, isLegacyAboutPage } from '@/lib/aboutStory';
 import { prepareImageForUpload } from '@/lib/imageUpload';
 import { notifyStorefrontSettingsUpdated } from '@/lib/storefrontSync';
 import { DEFAULT_TASTING_LOOKBOOK, resolveTastingLookbook } from '@/lib/tastingLookbook';
@@ -96,7 +97,7 @@ const HOMEPAGE_SECTION_META: Array<{
   {
     key: 'showGifting',
     label: 'Premium Gifting Block',
-    desc: 'Showcases 180g / 360g / 720g gifting boxes',
+    desc: 'Showcases 250g boxes & 750g 3-box combo',
     icon: Gift,
   },
   {
@@ -178,7 +179,7 @@ export function AdminCmsTab() {
                 : [
                     {
                       imageUrl: '/images/hero/hero-dates-chocolate.jpg',
-                      caption: 'Hand-Pitted Royal Medjool Chocolate Dates',
+                      caption: 'Premium Dates Covered in Rich Dark Chocolate',
                     },
                     {
                       imageUrl: '/images/hero/hero-trio-flavours.jpg',
@@ -186,11 +187,11 @@ export function AdminCmsTab() {
                     },
                     {
                       imageUrl: '/images/hero/hero-tempering-craft.jpg',
-                      caption: 'Small-Batch Marble Tempering Craftsmanship',
+                      caption: 'Homemade Craftsmanship in Small Batches',
                     },
                     {
                       imageUrl: '/images/hero/hero-royal-gifting.jpg',
-                      caption: 'Custom Gift Boxes & Hampers',
+                      caption: 'Thoughtful Gift Boxes & Assortments',
                     },
                   ],
           },
@@ -205,7 +206,11 @@ export function AdminCmsTab() {
       setBanners(res.banners);
       setFaqs(res.faqs);
       setFaqPage(1);
-      setPages(res.pages);
+      setPages(
+        res.pages.map((p) =>
+          p.slug === 'about' && isLegacyAboutPage(p) ? createAboutTemplatePage(p) : p
+        )
+      );
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Could not load website content.', 'error');
     }
@@ -857,8 +862,8 @@ export function AdminCmsTab() {
                           description: 'Describe this chocolate date flavour and texture.',
                           ctaLabel: `Discover Flavour ${items.length + 1}`,
                           specs: [
-                            { label: 'Outer Shell', value: 'Single-origin tempered chocolate' },
-                            { label: 'Fruit Heart', value: 'Whole hand-pitted Royal Medjool date' },
+                            { label: 'Outer Shell', value: 'Rich Dark Chocolate' },
+                            { label: 'Core', value: 'Premium Dates' },
                           ],
                         },
                       ];
@@ -1025,7 +1030,7 @@ export function AdminCmsTab() {
                           onChange={(e) =>
                             updateLookbookItem(activeIdx, { chapter: e.target.value })
                           }
-                          placeholder="Flavour I • Ratnagiri Harvest"
+                          placeholder="Flavour I • Mango Chocolate Dates"
                           className="w-full px-3.5 py-2.5 bg-[#FFFDF9] border border-[#E3BE9E] rounded-xl text-sm text-[#472807]"
                         />
                       </div>
@@ -1225,7 +1230,7 @@ export function AdminCmsTab() {
                           updateTastingLookbook({
                             marqueeItems: [
                               ...(lookbook.marqueeItems || []),
-                              { text: 'Freshly Packed in Mumbai', tone: 'ivory' },
+                              { text: 'Homemade in Surat, Gujarat', tone: 'ivory' },
                             ],
                           })
                         }
@@ -1500,21 +1505,55 @@ export function AdminCmsTab() {
               </div>
               <div>
                 <h2 className="font-serif text-xl text-[#472807]">
-                  About Us Page &amp; Company Timeline (/about)
+                  About Us Page &amp; Journey Timeline (/about)
                 </h2>
                 <p className="text-xs text-[#946B4A]">
-                  Edit all 8 company story cards and vertical timeline milestones displayed on your About page.
+                  Edit your Surat founder story sections, optional Founder Portrait photo, and timeline milestones on /about.
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => handleSavePage(aboutPage)}
-              disabled={savingAction === `page:${aboutPage._id}`}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807] disabled:cursor-wait disabled:opacity-60"
-            >
-              <Save className="w-3.5 h-3.5" /> {savingAction === `page:${aboutPage._id}` ? 'Saving...' : 'Save About Page'}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => updateAboutPage((p) => createAboutTemplatePage(p))}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FFF5EC] border border-[#E3BE9E] text-[#472807] rounded-full text-xs font-medium hover:bg-[#FFDEC1]"
+              >
+                Reset Founder Story Template
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSavePage(aboutPage)}
+                disabled={savingAction === `page:${aboutPage._id}`}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#7A2326] text-[#FFFDF9] rounded-full text-xs sm:text-sm tracking-wide font-semibold hover:bg-[#472807] disabled:cursor-wait disabled:opacity-60"
+              >
+                <Save className="w-3.5 h-3.5" /> {savingAction === `page:${aboutPage._id}` ? 'Saving...' : 'Save About Page'}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-[#946B4A]">
+                Hero Subtitle
+              </label>
+              <input
+                type="text"
+                value={aboutPage.subtitle || ''}
+                onChange={(e) => updateAboutPage((p) => ({ ...p, subtitle: e.target.value }))}
+                className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-lg text-[#472807]"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-[#946B4A]">
+                Central Brand Message Quote
+              </label>
+              <input
+                type="text"
+                value={aboutPage.content || ''}
+                onChange={(e) => updateAboutPage((p) => ({ ...p, content: e.target.value }))}
+                className="w-full px-3 py-2 bg-[#FFFDF9] border border-[#E3BE9E] rounded-lg text-[#472807]"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
@@ -1535,7 +1574,7 @@ export function AdminCmsTab() {
                 />
                 <AdminTextarea
                   rows={3}
-                  maxLength={500}
+                  maxLength={700}
                   value={sec.body}
                   onChange={(e) =>
                     updateAboutPage((p) => ({
@@ -1546,6 +1585,63 @@ export function AdminCmsTab() {
                     }))
                   }
                 />
+                {sec.key === 'founder_story' && (
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <input
+                      type="text"
+                      placeholder="Founder photo URL (optional)"
+                      value={sec.image || ''}
+                      onChange={(e) =>
+                        updateAboutPage((p) => ({
+                          ...p,
+                          sections: (p.sections || []).map((s, i) =>
+                            i === idx ? { ...s, image: e.target.value } : s
+                          ),
+                        }))
+                      }
+                      className="flex-1 min-w-[160px] px-3 py-1.5 bg-[#FFFDF9] border border-[#E3BE9E] rounded-lg text-[11px]"
+                    />
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#472807] text-[#FFDEC1] text-[11px] font-medium cursor-pointer hover:bg-[#7A2326]">
+                      <Upload className="w-3 h-3" />
+                      {uploading === `about-section:${idx}` ? 'Uploading...' : 'Upload Founder Photo'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          setUploading(`about-section:${idx}`);
+                          try {
+                            const fd = new FormData();
+                            fd.append('images', await prepareImageForUpload(file));
+                            const uploaded = await apiFetch<Array<{ url: string }>>('/admin/upload', {
+                              method: 'POST',
+                              body: fd,
+                              isAdmin: true,
+                            });
+                            if (uploaded[0]) {
+                              updateAboutPage((p) => ({
+                                ...p,
+                                sections: (p.sections || []).map((s, i) =>
+                                  i === idx ? { ...s, image: uploaded[0].url } : s
+                                ),
+                              }));
+                              showToast('Founder photo uploaded — click Save About Page.', 'success');
+                            }
+                          } catch (err) {
+                            showToast(
+                              err instanceof Error ? err.message : 'Founder photo upload failed.',
+                              'error'
+                            );
+                          } finally {
+                            setUploading(null);
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                )}
               </div>
             ))}
           </div>

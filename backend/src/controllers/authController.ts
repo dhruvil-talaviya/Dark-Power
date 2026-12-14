@@ -85,7 +85,7 @@ export const registerCustomer = asyncHandler(async (req: Request, res: Response)
     userId: String(user._id),
     eventType: 'registration_confirmation',
     title: 'Welcome to Dark Power',
-    message: `Dear ${user.name}, welcome to Dark Power. Enjoy refined Belgian-crafted dates chocolates delivered across India.`,
+    message: `Dear ${user.name}, welcome to Dark Power. Discover our Mango, Vanilla, and Rose chocolate-covered dates.`,
     recipientEmail: user.email,
     recipientPhone: user.phone,
   });
