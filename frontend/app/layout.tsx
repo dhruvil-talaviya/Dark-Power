@@ -58,9 +58,10 @@ export async function generateMetadata(): Promise<Metadata> {
     ],
     icons: {
       icon: [
-        { url: '/brand/favicon.png', type: 'image/png', sizes: '64x64' },
         { url: '/icon.png', type: 'image/png', sizes: '192x192' },
+        { url: '/favicon.ico', sizes: '48x48' },
       ],
+      shortcut: ['/favicon.ico'],
       apple: [{ url: '/apple-icon.png', type: 'image/png', sizes: '180x180' }],
     },
     alternates: {
@@ -136,7 +137,12 @@ export default async function RootLayout({
               '@type': 'Organization',
               name: settings?.brandName || 'Dark Power',
               url: baseUrl,
-              logo: `${baseUrl}/brand/logo.svg`,
+              logo: {
+                '@type': 'ImageObject',
+                url: `${baseUrl}/icon.png`,
+                width: 192,
+                height: 192,
+              },
               ...(socialSameAs.length > 0 ? { sameAs: socialSameAs } : {}),
               contactPoint: {
                 '@type': 'ContactPoint',

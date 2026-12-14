@@ -277,7 +277,11 @@ export function getCanonicalBaseUrl(configuredUrl?: string): string {
   if (raw && !raw.includes('localhost')) {
     const withProto = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
     try {
-      return new URL(withProto).origin;
+      const parsed = new URL(withProto);
+      if (parsed.hostname === 'darkpowerchocolate.com') {
+        return 'https://www.darkpowerchocolate.com';
+      }
+      return parsed.origin;
     } catch {
       // fall through to SITE_URL
     }
